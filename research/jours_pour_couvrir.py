@@ -30,9 +30,9 @@ import time
 import numpy as np
 import pandas as pd
 
+import survivant_restes as SR  # en premier : son « shorts » est celui de research/ (survivant_comptes ajoute scrapers/ au chemin)
 import survivant_eodhd as SE
 import survivant_facteurs as SF
-import survivant_restes as SR
 import survivant_valeur as SV
 
 log = SE.log
