@@ -291,7 +291,7 @@ def main():
                     by_v[k].append(np.mean(g))
             sc = np.array([VERD[(i, t)][1] for i, _ in xs], float)
             rr = np.array([r for _, r in xs])
-            ics.append(pd.Series(sc).corr(pd.Series(rr), method='spearman'))
+            ics.append(pd.Series(sc).rank().corr(pd.Series(rr).rank()))  # corrélation de rang sans scipy (absent sur GitHub)
             q = np.argsort(sc, kind='stable')
             k5 = max(1, len(q) // 5)
             spr.append(rr[q[-k5:]].mean() - rr[q[:k5]].mean())

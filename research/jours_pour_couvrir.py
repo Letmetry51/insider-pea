@@ -109,7 +109,7 @@ def main():
         f"75 % {pc[3]:.1f} · 90 % {pc[4]:.1f} ; tiers : < {q1:.1f} jours, {q1:.1f} à {q2:.1f}, ≥ {q2:.1f}")
     sv = SHP[known]
     log(f"  part du capital vendue (mêmes semaines) : médiane {np.median(sv):.2f} % ; corrélation de rang avec les jours pour couvrir "
-        f"{pd.Series(sv).corr(pd.Series(v), method='spearman'):.2f}")
+        f"{pd.Series(sv).rank().corr(pd.Series(v).rank()):.2f}")
     for y in (2014, 2017, 2020, 2023, 2026):
         t = min(int(np.searchsorted(dd, f'{y}-06-01')), T - 2)
         n_ok, n_sh = int(ok[:, t].sum()), int(sh[:, t].sum())

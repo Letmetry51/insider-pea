@@ -32,10 +32,11 @@ société et par 13 semaines, t sur les semestres, périodes 2001-2008 / 2009-20
 Règles fixées avant : le pari de Catalyst Hunter ne serait proposé comme stratégie à part que s'il bat la société moyenne dans
 chacune des 3 périodes avec t ≥ 3 (et en sachant que c'est une borne haute) ; la sélection ne changerait (écarter ou préférer les
 laboratoires avant une fin d'essai) que si l'écart dans la zone du 🎯 est du même signe dans chacune des 3 périodes avec t ≥ 3.
-Lancé par « Recherche (à la demande) » (script catalyseurs_biotech.py), environ 20 minutes, environ 6 300 appels EODHD (cours
-hebdomadaires et listes des bourses). Cours en mémoire ; la clé n'est jamais affichée.
+Lancé par « Recherche (à la demande) » (script catalyseurs_biotech.py), environ 20 minutes, environ 6 500 appels EODHD (cours
+hebdomadaires, listes des bourses, secteur des sociétés appariées au secteur inconnu). Cours en mémoire ; la clé n'est jamais affichée.
 """
 import collections
+import concurrent.futures as cf
 import gc
 import re
 import time
@@ -63,6 +64,8 @@ COUNTRY = set('austria germany deutschland france sweden sverige denmark danmark
               'belgium belgique spain espana italy italia ireland portugal uk usa us america scotland switzerland schweiz suisse '
               'luxembourg poland iceland'.split())
 SMALL = 40
+PHARMA_W = set('pharma pharmaceuticals pharmaceutical therapeutics therapeutic biotech biotechnology bio biopharma biopharmaceuticals '
+               'biosciences bioscience oncology vaccines vaccine immunotherapy diagnostics medical laboratories laboratoires'.split())
 
 
 def ct_fetch():
@@ -132,8 +135,9 @@ def names_of(rows):
 
 
 def match(names, studies, secs):
-    """Promoteur → index de société ; sociétés d'un secteur connu autre que la santé écartées (Danone, L'Oréal…) ; renvoie
-    {i: [essais]} et les appariements (pour le journal)."""
+    """Promoteur → index de société ; sociétés d'un secteur connu autre que la santé écartées (Danone, L'Oréal…) ; société au
+    secteur inconnu (souvent disparue) écartée si le promoteur se dit laboratoire et pas elle (« Spectrum Pharmaceuticals » n'est pas
+    Spectrum ASA, « Arcus Biosciences » n'est pas Arcus ASA) ; renvoie {i: [essais]} et les appariements (pour le journal)."""
     by_core, by_join = collections.defaultdict(list), collections.defaultdict(list)
     for i, n in enumerate(names):
         s = str(secs[i])
@@ -164,6 +168,8 @@ def match(names, studies, secs):
                 cand = tuple(c[:k])
                 if cand in by_core and cand not in amb and all(t in GENERIC or t in COUNTRY for t in c[k:]):
                     hit = by_core[cand][0]
+            if hit is not None and str(secs[hit]).startswith('?') and set(tk) & PHARMA_W and not set(toks(names[hit])) & PHARMA_W:
+                hit = None
             cache[sp] = hit
         i = cache[sp]
         if i is not None:
@@ -195,6 +201,21 @@ def main():
         log("  aucun essai lu : arrêt")
         return
     TR, pairs = match(names, studies, secs)
+    unk = [i for i in TR if str(secs[i]).startswith('?')]
+
+    def sec_of(i):
+        x, _e = SE.get('fundamentals/' + cols[i], filter='General::Sector,General::Industry')
+        x = x if isinstance(x, dict) else {}
+        return i, x.get('General::Sector') or '', x.get('General::Industry') or ''
+    drop = []
+    with cf.ThreadPoolExecutor(6) as pool:
+        for i, sc, ind in pool.map(sec_of, unk):
+            if sc and sc != 'Healthcare':
+                drop.append(f"{cols[i]} {names[i][:30]} ({sc} / {ind})")
+                TR.pop(i, None)
+    log(f"  secteur cherché chez EODHD pour {len(unk)} sociétés appariées au secteur inconnu ; écartées hors santé : "
+        f"{'; '.join(drop) or 'aucune'}")
+    pairs = collections.Counter({k: v for k, v in pairs.items() if k[0] in TR})
     ntr = {i: len(v) for i, v in TR.items()}
     small = {i for i, n in ntr.items() if n <= SMALL}
     log(f"  sociétés appariées : {len(TR)} ({len(small)} petits laboratoires à {SMALL} essais de phase 2-3 au plus, "
@@ -258,7 +279,7 @@ def main():
             if typ == 'ACTUAL' and len(pcd) >= 7:
                 big_ends[i].append((week(pcd), 'P3' if any('PHASE3' in x for x in ph) else 'P2'))
     E1b = dedup(big_ends)
-    lq = [liq[i, w - 13] for i, w, _ in E1 if 13 <= w < T and np.isfinite(liq[i, w - 13])]
+    lq = [liq[i, w - 13] for i, w, _ in E1 if 13 <= w < T and okn[i, w - 13] and np.isfinite(liq[i, w - 13])]
     liq_cut = float(np.median(lq)) if lq else np.nan
 
     def era_of(t):
