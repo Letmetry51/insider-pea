@@ -210,7 +210,7 @@ def main():
     drop = []
     with cf.ThreadPoolExecutor(6) as pool:
         for i, sc, ind in pool.map(sec_of, unk):
-            if sc and sc != 'Healthcare':
+            if sc and sc not in ('Healthcare', 'Other'):  # « Other » : secteur vide chez EODHD (ThromboGenics, TiGenix…)
                 drop.append(f"{cols[i]} {names[i][:30]} ({sc} / {ind})")
                 TR.pop(i, None)
     log(f"  secteur cherché chez EODHD pour {len(unk)} sociétés appariées au secteur inconnu ; écartées hors santé : "
