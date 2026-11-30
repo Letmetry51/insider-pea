@@ -2549,6 +2549,16 @@ function psySection() {
   ];
 }
 
+/* part des articles des 7 derniers jours qui poussent dans le sens dominant : seul le pourcentage le plus élevé est affiché */
+function partArticles(p) {
+  const nh = p.hausse || 0,
+    nb = p.baisse || 0,
+    n = nh + nb;
+  if (!n) return 'aucun article';
+  if (nh === nb) return `autant à la hausse qu’à la baisse (${n})`;
+  return `${Math.round((100 * Math.max(nh, nb)) / n)} % des articles à la ${nh > nb ? 'hausse' : 'baisse'} (${Math.max(nh, nb)} sur ${n})`;
+}
+
 function vActualite() {
   const d = GS.data;
   const ac = GS.actu || {};
@@ -2574,12 +2584,14 @@ function vActualite() {
             { class: 'pgrid tight' },
             ['ble', 'orge', 'colza', 'mais', 'engrais']
               .filter((c) => pr[c])
-              .map((c) => pgauge(pr[c].valeur, c === 'engrais' ? 'actuEngrais' : 'actu', ACTU_NOM[c], null, true))
+              .map((c) =>
+                pgauge(pr[c].valeur, c === 'engrais' ? 'actuEngrais' : 'actu', ACTU_NOM[c], partArticles(pr[c]), true)
+              )
           )
         : null,
       h('p', {
         class: 'note',
-        text: `Comment lire le chiffre : chaque nouvelle des 7 derniers jours reçoit un effet de −2 (forte baisse du prix) à +2 (forte hausse), pondéré par son importance (1 à 3), sa nature (un fait pèse plus qu’une rumeur) et son âge (moitié du poids après 3 jours) ; le chiffre est la moyenne de ces effets, ramenée vers 0 quand il y a peu de nouvelles. Il ne grimpe donc pas avec le nombre de titres : il dit dans quel sens et avec quelle force l’actualité pousse. 0 : nouvelles sans effet ou qui s’équilibrent · ±0,5 : plutôt haussière ou baissière · ±1 et au-delà : très haussière ou baissière. Repères : des nouvelles modérées toutes dans le même sens donnent environ +0,8 ; un fait majeur du jour à effet fort, environ +1 ; +1,5 et au-delà demande plusieurs faits importants et concordants. Le chiffre mesure le sens et la force de l’actualité, pas une prévision de prix. Azote : + = plus cher. ${(ac.compte || {}).pertinents || 0} titres retenus sur ${(ac.compte || {}).lus || 0} ; les titres parlent plus des risques de hausse que d’une offre abondante : à lire avec les cours.`,
+        text: `Comment lire le chiffre : chaque nouvelle des 7 derniers jours reçoit un effet de −2 (forte baisse du prix) à +2 (forte hausse), pondéré par son importance (1 à 3), sa nature (un fait pèse plus qu’une rumeur) et son âge (moitié du poids après 3 jours) ; le chiffre est la moyenne de ces effets, ramenée vers 0 quand il y a peu de nouvelles. Il ne grimpe donc pas avec le nombre de titres : il dit dans quel sens et avec quelle force l’actualité pousse. 0 : nouvelles sans effet ou qui s’équilibrent · ±0,5 : plutôt haussière ou baissière · ±1 et au-delà : très haussière ou baissière. Repères : des nouvelles modérées toutes dans le même sens donnent environ +0,8 ; un fait majeur du jour à effet fort, environ +1 ; +1,5 et au-delà demande plusieurs faits importants et concordants. Le chiffre mesure le sens et la force de l’actualité, pas une prévision de prix. Sous chaque jauge : la part des articles des 7 derniers jours qui vont dans le sens le plus fréquent, comptés un par un sans pondération ; elle peut différer du chiffre, qui pèse davantage les faits importants et récents. Azote : + = plus cher. ${(ac.compte || {}).pertinents || 0} titres retenus sur ${(ac.compte || {}).lus || 0} ; les titres parlent plus des risques de hausse que d’une offre abondante : à lire avec les cours.`,
       })
     )
   );
