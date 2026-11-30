@@ -87,7 +87,7 @@ function chart(rows, opts = {}) {
     H = opts.h || (narrow ? 290 : 270),
     P = { l: narrow ? 44 : 40, r: tags ? (narrow ? 66 : 70) : 6, t: 22, b: 22 }; // marge droite : étiquettes de prix
   const n = pts.length + fut;
-  const reg = opts.channel === false ? null : regression(closes, Math.min(63, closes.length));
+  const reg = opts.channel === false ? null : regression(closes, Math.min(opts.channelN || 63, closes.length)); // 63 séances = 3 mois
   const sig = fut ? vol(closes) : null;
   const last = closes[closes.length - 1];
   const all = pts.flatMap((r) => r.slice(1, 5).filter((v) => v !== null && v !== undefined));
@@ -543,8 +543,11 @@ function periodPanel(p) {
       box.append(g3, p.legend3m || chartLegend());
       return g3;
     }
+    // canal sur l'année entière en vue 1 an ; pas en vue 5 ans : sur 5 ans les prix montent puis redescendent (2022), une droite
+    // n'y décrit rien et ses bandes couvriraient tout le graphique
     const g = chart(per === '1a' ? p.long.an : p.long.cinq_ans, {
-      channel: false,
+      channel: per === '1a' ? undefined : false,
+      channelN: 260,
       cone: false,
       dot: false,
       mainColor: p.longMain || 'var(--chart-1)',
@@ -563,9 +566,10 @@ function periodPanel(p) {
           h('span', {}, h('i', { style: `background:${c}` }), t)
         ),
         h('span', {}, h('i', { style: 'background:var(--chart-2)' }), mm[0]),
-        h('span', {}, h('i', { style: 'background:var(--chart-3)' }), mm[1])
+        h('span', {}, h('i', { style: 'background:var(--chart-3)' }), mm[1]),
+        per === '1a' ? h('span', {}, h('i', { style: 'background:var(--channel)' }), 'Canal 1 an') : null
       ),
-      p.noteLong ? h('p', { class: 'note', text: p.noteLong }) : null
+      p.noteLong ? h('p', { class: 'note', text: p.noteLong }) : '' // append() écrirait « null »
     );
     return g;
   };
