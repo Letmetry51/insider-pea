@@ -509,7 +509,7 @@ function pgauge(v, kind, title, note, compact) {
       h('span', { class: 'ilabel', text: lab })
     ),
     gauge(v, 0, 100, k.segs, compact ? [] : k.ticks),
-    note ? h('div', { class: 'pg-n', text: note }) : null
+    note ? h('div', { class: 'pg-n' }, note) : null
   );
 }
 
@@ -2550,13 +2550,20 @@ function psySection() {
 }
 
 /* part des articles des 7 derniers jours qui poussent dans le sens dominant : seul le pourcentage le plus élevé est affiché */
-function partArticles(p) {
+function partArticles(p, achat = false) {
   const nh = p.hausse || 0,
     nb = p.baisse || 0,
     n = nh + nb;
   if (!n) return 'aucun article';
   if (nh === nb) return `autant à la hausse qu’à la baisse (${n})`;
-  return `${Math.round((100 * Math.max(nh, nb)) / n)} % des articles à la ${nh > nb ? 'hausse' : 'baisse'} (${Math.max(nh, nb)} sur ${n})`;
+  // couleur du vendeur pour les grains (hausse = vert), de l'acheteur pour l'azote (hausse = rouge)
+  const bon = nh > nb !== achat;
+  return h(
+    'span',
+    {},
+    h('b', { class: bon ? 'up' : 'down', text: `${Math.round((100 * Math.max(nh, nb)) / n)} %` }),
+    ` des articles à la ${nh > nb ? 'hausse' : 'baisse'} (${Math.max(nh, nb)} sur ${n})`
+  );
 }
 
 function vActualite() {
@@ -2585,7 +2592,13 @@ function vActualite() {
             ['ble', 'orge', 'colza', 'mais', 'engrais']
               .filter((c) => pr[c])
               .map((c) =>
-                pgauge(pr[c].valeur, c === 'engrais' ? 'actuEngrais' : 'actu', ACTU_NOM[c], partArticles(pr[c]), true)
+                pgauge(
+                  pr[c].valeur,
+                  c === 'engrais' ? 'actuEngrais' : 'actu',
+                  ACTU_NOM[c],
+                  partArticles(pr[c], c === 'engrais'),
+                  true
+                )
               )
           )
         : null,
