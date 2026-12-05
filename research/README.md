@@ -210,6 +210,11 @@ d'EODHD (sociétés disparues comprises, liquidité connue à la date) ; sinon c
   aujourd'hui, pas des faillites.
 - **Données Yahoo** : cours ajustés des divisions et des dividendes (dividendes inclus), parfois erronés (sauts non
   ajustés coupés par `_long.py`).
+- **Fin d'EODHD** : François a arrêté ses deux abonnements EODHD (« EOD Historical Data — All World » et « Fundamentals »)
+  le 05/12/2026 ; l'accès reste ouvert jusqu'à la fin des périodes payées, puis la clé passe à la formule gratuite. Les
+  scripts qui lisent EODHD (univers C, 1991-2026, comptes, révisions des analystes…) ne pourront plus être relancés sans
+  reprendre un abonnement : leurs chiffres restent dans ce tableau et dans les journaux des runs. Le calcul du soir et les
+  collecteurs n'utilisent pas EODHD (seul `research.yml` lit sa clé) : rien d'autre ne change.
 - **Frais** : déduits dans le chiffre prudent (1 % par achat-vente) et dans les portefeuilles simulés, pas dans les études
   de règles (elles comparent des groupes entre eux). Impôts : aucun dans un PEA tant que l'argent y reste.
 - **Beaucoup de variantes essayées** : une règle qui ne tient que sur une période peut devoir son résultat au hasard.

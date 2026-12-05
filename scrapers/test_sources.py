@@ -72,6 +72,11 @@ class FakeResp:
             raise AMF.requests.HTTPError(str(self.status_code))
 
 
+# Référence des déclarations simulées : la veille, pas une date fixe. Avec le 22/10/2026 écrit en dur, la collecte de
+# 30 jours s'arrêtait dès la page 1 à partir du 05/12/2026 (déclarations plus vieilles que la fenêtre) et le test échouait.
+J0 = date.today() - timedelta(days=1)
+
+
 def run_amf(pages, fail_from=None, old=None):
     """Collecte AMF simulée : `pages` pages de 10 déclarations, panne à partir de la page `fail_from`."""
     calls = {"n": 0}
@@ -85,7 +90,7 @@ def run_amf(pages, fail_from=None, old=None):
 
     def extract(soup):
         p = int(soup.get_text().split()[1])
-        return [tx(f"P{p}-{k}", (date(2026, 10, 22) - timedelta(days=p)).isoformat()) for k in range(10)]
+        return [tx(f"P{p}-{k}", (J0 - timedelta(days=p)).isoformat()) for k in range(10)]
 
     saved = (AMF.requests.get, AMF._extract_transactions_from_soup, AMF.time.sleep, R.DATA_DIR)
     tmp = Path(tempfile.mkdtemp())
@@ -109,7 +114,7 @@ def _():
     saved = (AMF.requests.get, AMF._extract_transactions_from_soup, AMF.time.sleep)
     try:
         AMF.requests.get = lambda url, params=None, headers=None, timeout=None: FakeResp("x" + ("Page suivante" if params["f_page"] < 2 else ""))
-        AMF._extract_transactions_from_soup = lambda soup: [tx("Z", "2026-10-21")]
+        AMF._extract_transactions_from_soup = lambda soup: [tx("Z", (J0 - timedelta(days=1)).isoformat())]
         AMF.time.sleep = lambda s: None
         AMF.scrape_all_recent(days_back=30, max_pages=5, status=st)
     finally:
@@ -119,7 +124,7 @@ def _():
 
 @case("AMF : collecte interrompue → déclarations de la veille gardées, source partielle")
 def _():
-    old = [tx(f"P{p}-{k}", (date(2026, 10, 22) - timedelta(days=p)).isoformat()) for p in range(1, 6) for k in range(10)]
+    old = [tx(f"P{p}-{k}", (J0 - timedelta(days=p)).isoformat()) for p in range(1, 6) for k in range(10)]
     old = [dict(t, date=(date.today() - timedelta(days=int(t["declaration_number"][1]))).isoformat()) for t in old]
     code, out = run_amf(5, fail_from=3, old=old)
     assert code == 0, code  # pages 1 et 2 lues : étape réussie, source « partielle »
