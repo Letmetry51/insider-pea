@@ -1,0 +1,85 @@
+{
+ "date": "2026-12-04",
+ "at": "2026-12-05T00:44:55+00:00",
+ "engineAt": "2026-12-05T00:44:42.501Z",
+ "rows": 1681,
+ "catalogue": 3728,
+ "diffs": 0,
+ "byField": {},
+ "byLabel": {},
+ "examples": [],
+ "selection": {
+  "same": true,
+  "engine": [
+   "Bonesupport Holding AB (publ)",
+   "JCDecaux SE",
+   "Repsol, S.A.",
+   "Frontline plc",
+   "H. Lundbeck A/S"
+  ],
+  "twin": [
+   "Bonesupport Holding AB (publ)",
+   "JCDecaux SE",
+   "Repsol, S.A.",
+   "Frontline plc",
+   "H. Lundbeck A/S"
+  ]
+ },
+ "pick10": {
+  "same": true,
+  "engine": [
+   "Bonesupport Holding AB (publ)",
+   "JCDecaux SE",
+   "Repsol, S.A.",
+   "Frontline plc",
+   "Wallenius Wilhelmsen ASA",
+   "Lotus Bakeries NV",
+   "Cirsa Enterprises, S.A.",
+   "Eurofins Scientific SE",
+   "Corbion N.V.",
+   "Endesa, S.A."
+  ],
+  "twin": [
+   "Bonesupport Holding AB (publ)",
+   "JCDecaux SE",
+   "Repsol, S.A.",
+   "Frontline plc",
+   "Wallenius Wilhelmsen ASA",
+   "Lotus Bakeries NV",
+   "Cirsa Enterprises, S.A.",
+   "Eurofins Scientific SE",
+   "Corbion N.V.",
+   "Endesa, S.A."
+  ]
+ },
+ "value10": {
+  "same": true,
+  "engine": [
+   "Clariane SE",
+   "CA Immobilien Anlagen AG",
+   "Husqvarna AB (publ)",
+   "Louis Hachette Group S.A.",
+   "Drägerwerk AG & Co. KGaA",
+   "Byggmax Group AB (publ)",
+   "Sveafastigheter AB (publ)",
+   "BHG Group AB (publ)",
+   "Vicat S.A.",
+   "Telecom Italia S.p.A."
+  ],
+  "twin": [
+   "Clariane SE",
+   "CA Immobilien Anlagen AG",
+   "Husqvarna AB (publ)",
+   "Louis Hachette Group S.A.",
+   "Drägerwerk AG & Co. KGaA",
+   "Byggmax Group AB (publ)",
+   "Sveafastigheter AB (publ)",
+   "BHG Group AB (publ)",
+   "Vicat S.A.",
+   "Telecom Italia S.p.A."
+  ]
+ },
+ "gaps": [],
+ "error": null,
+ "seconds": 1.0
+}
