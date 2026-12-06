@@ -1,0 +1,41 @@
+{
+ "status": 200,
+ "contentType": null,
+ "bytes": 682146,
+ "encoding": "cp1252",
+ "head": "\"Transaction\";\"Issuing institution\";\"Notifiable\";\"NotifiableLastName\"\r\n\"2026-12-02 00:00:00\";\"argenx SE\";\"Borgions F.\";\"Borgions\"\r\n\"2026-11-30 00:00:00\";\"ING Groep N.V.\";\"Garssen H.\";\"Garssen\"\r\n\"2026-11-30 00:00:00\";\"Tetragon Financial Group Limited\";\"UBS UK DAF re Paddy and Jane Dear\";\"UBS UK DAF re Paddy and Jane Dear\"\r\n\"2026-11-30 00:00:00\";\"The Magnum Ice Cream Company N.V.\";\"O?Brien M.\";\"O?Brien\"\r\n\"2026-11-30 00:00:00\";\"Coca-Cola Europacific Partners plc\";\"Faure F.\";\"Faure\"\r\n\"2026-11-27 00:00:00\";\"The Magnum Ice Cream Company N.V.\";\"O?Brien M.\";\"O?Brien\"\r\n\"2026-11-27 00:00:00\";\"Ferrari N.",
+ "rawStart": "225472616e73616374696f6e223b2249737375696e672069",
+ "delimiter": ";",
+ "headers": [
+  "Transaction",
+  "Issuing institution",
+  "Notifiable",
+  "NotifiableLastName"
+ ],
+ "sampleRows": [
+  [
+   "2026-12-02 00:00:00",
+   "argenx SE",
+   "Borgions F.",
+   "Borgions"
+  ],
+  [
+   "2026-11-30 00:00:00",
+   "ING Groep N.V.",
+   "Garssen H.",
+   "Garssen"
+  ],
+  [
+   "2026-11-30 00:00:00",
+   "Tetragon Financial Group Limited",
+   "UBS UK DAF re Paddy and Jane Dear",
+   "UBS UK DAF re Paddy and Jane Dear"
+  ]
+ ],
+ "rowCount": 9666,
+ "columnMap": {
+  "issuer": "Issuing institution"
+ },
+ "xmlSample": "<register name=\"transacties-leidinggevenden-mar19-\"><vermelding><meldingid>20261202FBA98AAF-AF2C-4C3F-8066-9986CD2FADBD</meldingid><transactiedatum>12/2/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>argenx SE</uitgevendeinstelling><meldingsplichtige>Borgions F.</meldingsplichtige><meldingsplichtigeachternaam>Borgions</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>Chief Technology Innovation Officer</functie><lei>7245009C5FZE6G9ODQ71</lei><vermelding>argenx SE - Borgions F. - </vermelding></vermelding><vermelding><meldingid>202611305AF26B74-1234-4070-BA2E-6FA8ED79A1FE</meldingid><transactiedatum>11/30/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>ING Groep N.V.</uitgevendeinstelling><meldingsplichtige>Garssen H.</meldingsplichtige><meldingsplichtigeachternaam>Garssen</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>Management Board Banking Member</functie><lei>549300NYKK9MWM7GGW15</lei><vermelding>ING Groep N.V. - Garssen H. - </vermelding></vermelding><vermelding><meldingid>202611309453336B-5DEF-4DB5-B5A4-40CB85779B46</meldingid><transactiedatum>11/30/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>Tetragon Financial Group Limited</uitgevendeinstelling><meldingsplichtige>UBS UK DAF re Paddy and Jane Dear</meldingsplichtige><meldingsplichtigeachternaam>UBS UK DAF re Paddy and Jane Dear</meldingsplichtigeachternaam><nauwgelieerdaan>Dear P.G.G.</nauwgelieerdaan><functie>Director and principal of the Investment Manager</functie><lei>14URO7KANNWKTLQY7F55</lei><vermelding>Tetragon Financial Group Limited - UBS UK DAF re Paddy and Jane Dear - Dear P.G.G.</vermelding></vermelding><vermelding><meldingid>20261130A4144B3A-A3A8-457B-920B-9AD9650F741E</meldingid><transactiedatum>11/30/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>The Magnum Ice Cream Company N.V.</uitgevendeinstelling><meldingsplichtige>O’Brien M.</meldingsplichtige><meldingsplichtigeachternaam>O’Brien</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>Chief Technology &amp; Information Officer</functie><lei>25490052LLF3XH6G9847</lei><vermelding>The Magnum Ice Cream Company N.V. - O’Brien M. - </vermelding></vermelding><vermelding><meldingid>20261130C191F29C-0043-4D4A-B8A8-334A19D41ED3</meldingid><transactiedatum>11/30/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>Coca-Cola Europacific Partners plc</uitgevendeinstelling><meldingsplichtige>Faure F.</meldingsplichtige><meldingsplichtigeachternaam>Faure</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>Chief Information Officer</functie><lei>549300LTH67W4GWMRF57</lei><vermelding>Coca-Cola Europacific Partners plc - Faure F. - </vermelding></vermelding><vermelding><meldingid>20261127A4144B3A-A3A8-457B-920B-9AD9650F741E</meldingid><transactiedatum>11/27/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>The Magnum Ice Cream Company N.V.</uitgevendeinstelling><meldingsplichtige>O’Brien M.</meldingsplich",
+ "at": "2026-12-05T00:10:11.327920+00:00"
+}
