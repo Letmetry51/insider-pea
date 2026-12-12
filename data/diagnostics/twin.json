@@ -1,0 +1,85 @@
+{
+ "date": "2026-12-11",
+ "at": "2026-12-11T23:05:50+00:00",
+ "engineAt": "2026-12-11T23:05:32.211Z",
+ "rows": 1684,
+ "catalogue": 3734,
+ "diffs": 0,
+ "byField": {},
+ "byLabel": {},
+ "examples": [],
+ "selection": {
+  "same": true,
+  "engine": [
+   "Bonesupport Holding AB (publ)",
+   "Zaptec ASA",
+   "Clas Ohlson AB (publ)",
+   "Storytel AB (publ)",
+   "H. Lundbeck A/S"
+  ],
+  "twin": [
+   "Bonesupport Holding AB (publ)",
+   "Zaptec ASA",
+   "Clas Ohlson AB (publ)",
+   "Storytel AB (publ)",
+   "H. Lundbeck A/S"
+  ]
+ },
+ "pick10": {
+  "same": true,
+  "engine": [
+   "Bonesupport Holding AB (publ)",
+   "Zaptec ASA",
+   "Clas Ohlson AB (publ)",
+   "Storytel AB (publ)",
+   "H. Lundbeck A/S",
+   "Wallenius Wilhelmsen ASA",
+   "Lotus Bakeries NV",
+   "JCDecaux SE",
+   "Cirsa Enterprises, S.A.",
+   "Corbion N.V."
+  ],
+  "twin": [
+   "Bonesupport Holding AB (publ)",
+   "Zaptec ASA",
+   "Clas Ohlson AB (publ)",
+   "Storytel AB (publ)",
+   "H. Lundbeck A/S",
+   "Wallenius Wilhelmsen ASA",
+   "Lotus Bakeries NV",
+   "JCDecaux SE",
+   "Cirsa Enterprises, S.A.",
+   "Corbion N.V."
+  ]
+ },
+ "value10": {
+  "same": true,
+  "engine": [
+   "Clariane SE",
+   "CA Immobilien Anlagen AG",
+   "Dürr Aktiengesellschaft",
+   "Husqvarna AB (publ)",
+   "Drägerwerk AG & Co. KGaA",
+   "Byggmax Group AB (publ)",
+   "Sveafastigheter AB (publ)",
+   "BHG Group AB (publ)",
+   "Telecom Italia S.p.A.",
+   "Vicat S.A."
+  ],
+  "twin": [
+   "Clariane SE",
+   "CA Immobilien Anlagen AG",
+   "Dürr Aktiengesellschaft",
+   "Husqvarna AB (publ)",
+   "Drägerwerk AG & Co. KGaA",
+   "Byggmax Group AB (publ)",
+   "Sveafastigheter AB (publ)",
+   "BHG Group AB (publ)",
+   "Telecom Italia S.p.A.",
+   "Vicat S.A."
+  ]
+ },
+ "gaps": [],
+ "error": null,
+ "seconds": 1.3
+}
