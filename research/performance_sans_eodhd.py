@@ -49,11 +49,11 @@ def universe():
     def cur(k, x):
         return x.get('currency') or SUFCUR.get(k.rsplit('.', 1)[-1], 'EUR')
     for k, v in json.load(open('../data/sectors/universe.json'))['items'].items():
-        out[k] = (v.get('sector') or '?', cur(k, v))
+        out[k] = (v.get('sector') or '?' + k, cur(k, v))
     for f in glob.glob('../data/societes/*.json'):
         for k, x in json.load(open(f))['items'].items():
             if x.get('pea') is not False and k not in out:
-                out[k] = (x.get('sector') or '?', cur(k, x))
+                out[k] = (x.get('sector') or '?' + k, cur(k, x))
     return out
 
 
@@ -150,13 +150,14 @@ def main():
     Cr, Vo = Cr.reindex(index=idx, columns=Pa.columns), Vo.reindex(index=idx, columns=Pa.columns)
     cols = list(Pa.columns)
     log(f"cours hebdomadaires : {len(cols)} sociétés, {len(idx)} semaines, téléchargés en {time.time() - t0:.0f} s")
-    FX, _, _ = download(list(FXT.values()), adjusted=True)
-    FX = FX.reindex(idx).ffill().bfill()
+    FX0, _, _ = download(list(FXT.values()), adjusted=True)
+    FX0 = FX0.reindex(idx)
+    FX = FX0.ffill().bfill()
     rate = {'EUR': np.ones(len(idx))}
     for c, t in FXT.items():
         if t in FX.columns and FX[t].notna().any():
             rate[c] = FX[t].values
-            log(f"  change EUR/{c} : depuis {FX[t].first_valid_index().date()} (avant : premier cours connu)")
+            log(f"  change EUR/{c} : depuis {FX0[t].first_valid_index().date()} (avant : premier cours connu)")
     cur = [U[c][1] for c in cols]
     den = np.vstack([rate['GBP'] * 100 if c == 'GBp' else rate.get(c, np.full(len(idx), np.nan)) for c in cur])
     nofx = sum(1 for c in cur if c != 'GBp' and c not in rate)
@@ -196,6 +197,8 @@ def main():
         n_liq = okn[:, t2001:].sum(0)
         log(f"\n{lab} : {len(ii)} sociétés liquides à un moment, {n_liq.mean():.0f} liquides par semaine en moyenne "
             f"(de {n_liq.min()} à {n_liq.max()}), calcul en {time.time() - t0:.0f} s")
+        log("  sociétés liquides par semaine : " + ' · '.join(
+            f"{y} {okn[:, (yrs == y)].sum(0).mean():.0f}" for y in (2001, 2004, 2008, 2012, 2016, 2020, 2024)))
         log(f"  méthode         2001-2026 : {fmt(stats(R, rfw))}")
         log(f"  société moyenne 2001-2026 : {fmt(stats(M, rfw))}")
         for el, a, b in ERAS:
@@ -210,9 +213,10 @@ def main():
         gc.collect()
         return R, M
 
-    run('1. Contrôle : univers B, seuil 1 M€, bourses d\'EODHD (EODHD : +23,0 %/an, société moyenne +10,8)', 1e6, EODHD_EX)
+    R1, M1 = run('1. Contrôle : univers B, seuil 1 M€, bourses d\'EODHD (EODHD : +23,0 %/an, société moyenne +10,8)', 1e6, EODHD_EX)
     run('1. Contrôle : univers B, seuil 1 M€, toutes les bourses de l\'outil', 1e6)
-    R, M = run('2. Seuil du 🎯 en direct : univers B, 3 M€, toutes les bourses (EODHD, univers C : +18,7 %/an, pire baisse −49 %)', 3e6)
+    run('2. Seuil du 🎯 en direct : univers B, 3 M€, bourses d\'EODHD (EODHD, univers C : +18,7 %/an, pire baisse −49 %)', 3e6, EODHD_EX)
+    R, M = run('2. Seuil du 🎯 en direct : univers B, 3 M€, toutes les bourses de l\'outil', 3e6)
 
     wk = pd.to_datetime(dates[t2001 + 1:T])
     log("\n  année par année (méthode · société moyenne) :")
@@ -239,14 +243,15 @@ def main():
 
     log("\n3. Courbe mensuelle (valeur de 1 € placé fin 2000 ; fonds depuis son premier cours, partant de la valeur de la méthode) :")
     eq, em = np.cumprod(1 + R), np.cumprod(1 + M)
+    eq1, em1 = np.cumprod(1 + R1), np.cumprod(1 + M1)
     eb = {}
     for t, (a, r) in bench.items():
         e = np.full(len(R), np.nan)
         e[a:] = (eq[a - 1] if a else 1.0) * np.cumprod(1 + r[a:])
         eb[t] = e
-    s = pd.DataFrame({'methode': eq, 'moyenne': em, **eb}, index=wk)
+    s = pd.DataFrame({'methode': eq, 'moyenne': em, **eb, 'methode_1M_eodhd': eq1, 'moyenne_1M_eodhd': em1}, index=wk)
     mo = s.groupby([wk.year, wk.month]).last()
-    log('mois;methode;moyenne;' + ';'.join(eb))
+    log('mois;' + ';'.join(s.columns))
     for (y, m), row in mo.iterrows():
         log(f"{y}-{m:02d};" + ';'.join('' if not np.isfinite(v) else f"{v:.4f}" for v in row.values))
     log(f"\nterminé en {time.time() - t00:.0f} s")
