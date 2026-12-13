@@ -158,7 +158,7 @@ var S = {
       return '1y';
     }
   })(),
-  view: 'classement',
+  view: 'semaine', // outil de François seul (13/12/2026) : l'essentiel de la semaine d'abord
   sel: null,
   filters: {
     q: '',

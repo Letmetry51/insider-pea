@@ -22,7 +22,7 @@ function loadSectors() {
       } catch (e) {
         S.cycle = null;
       }
-      if (S.view === 'secteurs' || S.view === 'secco' || S.view === 'classement' || S.view === 'fiche') render();
+      if (['secteurs', 'secco', 'classement', 'semaine', 'fiche'].indexOf(S.view) > -1) render();
     })
     .catch(function (e) {
       S.secLoaded = true;
