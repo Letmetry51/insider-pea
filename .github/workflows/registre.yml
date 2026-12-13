@@ -1,0 +1,57 @@
+name: Registre daté des sélections
+
+# Chaque semaine, une seule fois, les 5 choix envoyés, les 10 🎯 du suivi réel et les 💎 recopiés sur la branche « registre »
+# (tools/registre.py) : branche qui ne fait que s'allonger, jamais réécrite ni forcée, pour un historique vérifiable (13/12/2026).
+on:
+  # du mardi au samedi à 04h23 UTC, après le calcul du soir : ajoute les semaines nouvelles, rien sinon
+  schedule:
+    - cron: '23 4 * * 2-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: registre
+  cancel-in-progress: false
+
+jobs:
+  registre:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # jeton jamais laissé sur le disque
+      - name: Données publiées (branche site)
+        timeout-minutes: 3
+        uses: ./.github/actions/restore-data
+      - name: Semaines nouvelles ajoutées au registre
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          REG="$(mktemp -d)"
+          if git ls-remote --exit-code --heads "$url" registre > /dev/null; then
+            git clone -q --single-branch --branch registre "$url" "$REG"
+            git -C "$REG" remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git" # jeton hors du disque
+          else
+            git -C "$REG" init -q -b registre
+          fi
+          python3 tools/registre.py data/euro-signal-state.json "$REG"
+          cd "$REG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Rien de nouveau à enregistrer"; exit 0; fi
+          git commit -q -m "Registre : semaines ajoutées le $(date -u +'%Y-%m-%d %H:%M UTC')"
+          ok=0
+          for i in 1 2 3; do
+            # jamais forcé : si la branche a bougé entre-temps, le push est refusé et rien n'est réécrit
+            if git push -q "$url" registre; then ok=1; break; fi
+            sleep 5
+          done
+          [ "$ok" = 1 ] || { echo "Registre refusé 3 fois par GitHub : semaines ajoutées au prochain passage"; exit 1; }
+          echo "Registre : $(($(wc -l < selections.csv) - 1)) lignes"
