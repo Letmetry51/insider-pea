@@ -1,15 +1,16 @@
-"""Pistes de Valeriy Zakamulin (Université d'Agder) sur les cours Yahoo de l'outil (13/12/2026). Réponse à la demande d'avis de
-François : la tendance sur 6 à 12 mois est un bon choix ; aux États-Unis, le momentum à moyen terme est plus fiable pour les grandes
-capitalisations ; essayer une protection plus serrée (−20 %) ; pas de remède simple aux krachs du momentum, mais trois variables à
-ajouter à la hausse sur 12 mois : la hausse du dernier mois (Goulding, Harvey et Mazzoleni, 2023, « Momentum turning points » :
-tendance lente sur 12 mois et rapide sur 1 mois, quatre états du marché : hausse, correction, baisse, rebond), la courbure de la
-trajectoire des cours (Gulen et Woeppel, 2025, « Price-Path Convexity and Short-Horizon Return Predictability » : une trajectoire
-convexe annonce de moins bons rendements à court terme) et l'évolution de la hausse sur 12 mois (renforcement ou essoufflement).
-François, 13/12/2026 : « J'ai arrêté l'abonnement EODHD, faire autrement ».
+"""Pistes d'un professeur de finance spécialiste du momentum, consulté par François en décembre 2026, testées sur les cours Yahoo de
+l'outil (13/12/2026). Son avis : la tendance sur 6 à 12 mois est un bon choix ; aux États-Unis, le momentum à moyen terme est plus
+fiable pour les grandes capitalisations ; essayer une protection plus serrée (−20 %) ; pas de remède simple aux krachs du momentum,
+mais trois variables à ajouter à la hausse sur 12 mois : la hausse du dernier mois (Goulding, Harvey et Mazzoleni, 2023, « Momentum
+turning points » : tendance lente sur 12 mois et rapide sur 1 mois, quatre états du marché : hausse, correction, baisse, rebond), la
+courbure de la trajectoire des cours (Gulen et Woeppel, « Price-Path Convexity and Short-Horizon Return Predictability » : une
+trajectoire convexe annonce de moins bons rendements à court terme) et l'évolution de la hausse sur 12 mois (renforcement ou
+essoufflement). François, 13/12/2026 : « J'ai arrêté l'abonnement EODHD, faire autrement ».
 
 Données : cours hebdomadaires Yahoo des sociétés du catalogue de l'outil (proba.load, backtest/_long.py : sociétés encore cotées,
 échanges ≥ 1 M€ par jour aujourd'hui, éligibles au PEA), depuis 1998. Sans EODHD, donc avec le biais du survivant : les sociétés
-disparues manquent ; les écarts entre variantes d'une même sélection en souffrent moins que les niveaux. La protection à −20 % n'est
+disparues manquent ; les écarts entre variantes d'une même sélection en souffrent moins que les niveaux, sauf pour la taille (une
+petite société d'hier n'est dans les données que si elle a grandi depuis : les petites sont embellies). La protection à −20 % n'est
 pas refaite : testée le 22/11/2026 sans biais du survivant (survivant_pratique.py : même rendement à 0,2 point près, pire baisse
 −41 % au lieu de −47 %, pas mieux dans chaque période).
 
@@ -27,7 +28,7 @@ Mesures :
     sociétés dont la hausse sur 12 mois s'essouffle ; sans le tiers des trajectoires les plus convexes ; sans le tiers des hausses
     du dernier mois les plus faibles (tendance lente et rapide d'accord). Règle : mieux que la sélection de base dans chacune des 3
     périodes avec t ≥ 3 (t sur des blocs de 26 semaines) ; 6 variantes essayées.
-Lancé par « Recherche (à la demande) » (script pistes_zakamulin.py), environ 15 minutes, Yahoo seulement (aucun appel EODHD).
+Lancé par « Recherche (à la demande) » (script pistes_expert_momentum.py), environ 15 minutes, Yahoo seulement (aucun appel EODHD).
 """
 import time
 
