@@ -32,6 +32,7 @@ function idle() {
 }
 
 var VIEWS = [
+  ['semaine', 'Cette semaine', '🏠'], // sur téléphone, une icône : les six onglets tiennent sur 390 px
   ['classement', 'Opportunités', 'Opportunités'],
   ['secteurs', 'Secteurs et thèmes', 'Secteurs'],
   ['inities', 'Achats des dirigeants', 'Achats'],
@@ -58,10 +59,12 @@ function render() {
     S.view === 'fiche'
       ? S.ficheFrom === 'secco'
         ? 'secteurs'
-        : 'classement'
+        : S.back && S.back.view === 'semaine'
+          ? 'semaine'
+          : 'classement'
       : S.view === 'secco'
-        ? S.secFrom === 'classement'
-          ? 'classement'
+        ? S.secFrom === 'classement' || S.secFrom === 'semaine'
+          ? S.secFrom
           : 'secteurs'
         : S.view === 'dirigeant'
           ? 'inities'
@@ -108,6 +111,7 @@ function render() {
     try {
       body = (
         {
+          semaine: vSemaine,
           classement: vClassement,
           secteurs: vSecteurs,
           secco: vSecCo,
@@ -128,6 +132,39 @@ function render() {
   });
   frDates(main);
   if (S.busy) busy(S.busy);
+}
+/* Cette semaine (13/12/2026, François : « Moi seul » : l'outil ne sert qu'à lui) : première vue réduite à ce qui sert chaque
+   semaine (alerte de marché s'il y en a une, sélection à acheter, lignes et plans suivis sur cet appareil, résultats à venir) ; tout
+   le reste est dans les autres onglets, inchangé (Opportunités : tableau de bord et liste complète). */
+function vSemaine() {
+  var R = rankData();
+  if (!R) return vClassement();
+  if (!S.cycle && !S.secLoaded) loadSectors();
+  var sel = R.selection || {},
+    N = R.breadth && R.breadth.now,
+    crash = !!(N && N.m52 != null) && (R.crashOn != null ? !!R.crashOn : N.m52 <= ES.MOM_CRASH_M52),
+    mk = crash
+      ? '<p class="note bad">⚠️ Marché en chute (' +
+        fmtN(N.m52, 0) +
+        ' % en un an) : historiquement, mieux valait entrer par petites touches.</p>'
+      : panicOf(R).on && N
+        ? '<p class="note warn">😱 Panique générale (' +
+          fmtN(N.lo, 0) +
+          ' % des sociétés au plus bas) : pas de vente de panique.</p>'
+        : '';
+  return (
+    '<h2 class="vt" id="semaine">Cette semaine' +
+    (sel.week ? ' <span class="muted small">· ' + esc(sel.week) + '</span>' : '') +
+    '</h2>' +
+    mk +
+    rankSelCard().replace('<details class="card fold selc"', '<details open class="card fold selc"') +
+    mySuivis() +
+    agendaCard() +
+    '<p class="pad"><button class="ghost" data-a="view" data-v="classement">Toutes les opportunités ›</button> ' +
+    '<button class="ghost" data-a="view" data-v="alertes">Alertes' +
+    alertBadge() +
+    ' ›</button></p>'
+  );
 }
 function alertBadge() {
   var n = Object.keys(S.computed).filter(function (i) {
