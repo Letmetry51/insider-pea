@@ -5,7 +5,8 @@ mais trois variables à ajouter à la hausse sur 12 mois : la hausse du dernier 
 turning points » : tendance lente sur 12 mois et rapide sur 1 mois, quatre états du marché : hausse, correction, baisse, rebond), la
 courbure de la trajectoire des cours (Gulen et Woeppel, « Price-Path Convexity and Short-Horizon Return Predictability » : une
 trajectoire convexe annonce de moins bons rendements à court terme) et l'évolution de la hausse sur 12 mois (renforcement ou
-essoufflement). François, 13/12/2026 : « J'ai arrêté l'abonnement EODHD, faire autrement ».
+essoufflement). François, 13/12/2026 : « J'ai arrêté l'abonnement EODHD, faire autrement ». Mesures approchées à partir des
+résumés des articles ; mesures exactes des articles : pistes_expert_articles.py.
 
 Données : cours hebdomadaires Yahoo des sociétés du catalogue de l'outil (proba.load, backtest/_long.py : sociétés encore cotées,
 échanges ≥ 1 M€ par jour aujourd'hui, éligibles au PEA), depuis 1998. Sans EODHD, donc avec le biais du survivant : les sociétés

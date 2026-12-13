@@ -80,7 +80,7 @@ def daily_closes(cols, start='1996-06-01'):
                 log('reprise', i, str(e)[:80])
         out.append(C)
         time.sleep(1)
-    X = pd.concat(out, axis=1)
+    X = pd.concat(out, axis=1, sort=False)
     X = X.loc[:, ~X.columns.duplicated()]
     idx = pd.to_datetime(X.index)
     if idx.tz is not None:
