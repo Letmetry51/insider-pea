@@ -85,7 +85,7 @@ async function scan(p, where) {
 {
   const p = await open();
   await scan(p, 'tableau de bord');
-  for (const v of ['classement', 'secteurs', 'inities', 'alertes', 'aide']) {
+  for (const v of ['semaine', 'classement', 'secteurs', 'inities', 'alertes', 'aide']) {
     const t = p.locator(`nav [data-v="${v}"]`).first();
     if (await t.count()) {
       await t.click().catch(() => {});
@@ -95,6 +95,13 @@ async function scan(p, where) {
   }
   await p.goto(URL0);
   await p.waitForTimeout(1500);
+  // boutons du tableau de bord : onglet Opportunités (la page s'ouvre sur « Cette semaine » depuis le 13/12/2026)
+  await p
+    .locator('nav [data-v="classement"]')
+    .first()
+    .click()
+    .catch(() => {});
+  await p.waitForTimeout(600);
   for (const a of ['psyOpen', 'pick3', 'valueOpen', 'weekBrk', 'rankWhy']) {
     const t = p.locator(`[data-a="${a}"]`).first();
     if (await t.count()) {
