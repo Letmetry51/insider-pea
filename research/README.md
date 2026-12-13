@@ -44,7 +44,8 @@ nombre d'essais (ratio de Sharpe dégonflé de Bailey et López de Prado), la pr
 **Ce qui manque.**
 - La volatilité, le ratio de Sharpe et la courbe de la simulation sans biais n'ont pas été conservés : les cours EODHD n'étaient
   gardés qu'en mémoire (licence d'usage personnel), et l'abonnement est arrêté depuis le 05/12/2026.
-- Le suivi réel (📒 dans la page) ne date que du 18/10/2026 : trop court pour juger.
+- Le suivi réel (📒 dans la page) ne date que du 18/10/2026 : trop court pour juger. Depuis le 13/12/2026, chaque sélection
+  est recopiée une seule fois dans un registre daté qui ne se réécrit jamais (branche `registre`, `selections.csv`).
 - Au-delà de 0,3 % de frais par sens, il faut compter environ −1 point par an à 0,5 %.
 
 Ces chiffres viennent des lignes « Biais du survivant mesuré », « La méthode telle qu'appliquée » et « Vrai portefeuille » du
@@ -88,7 +89,8 @@ Over the same dates, iShares STOXX Europe 600 (dividends reinvested) returned +7
 **Missing.**
 - The volatility, Sharpe ratio and equity curve of the survivorship-free backtest were not saved: the licensed data were kept in
   memory only, and the subscription ended in December 2026.
-- Live tracking only started on 18 October 2026.
+- Live tracking only started on 18 October 2026. Since 13 December 2026, each week's selection is copied once into a dated,
+  append-only register (`registre` branch, `selections.csv`).
 
 The rest of this document is the lab notebook, in French.
 
