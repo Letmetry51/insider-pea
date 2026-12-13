@@ -1,5 +1,99 @@
 # Recherche : d'où viennent les chiffres
 
+## Résultats en une page
+
+**L'outil.** C'est un outil personnel d'investisseur particulier (François Protin), publié en open source pour que chacun puisse
+vérifier ; ce n'est pas un conseil en investissement. Chaque semaine, il propose 5 actions européennes éligibles au PEA, assez
+liquides (au moins 3 M€ échangés par jour pour les 🎯) :
+- 4 🎯, choisies sur leur hausse des 12 derniers mois (sans le dernier) et leur tendance ;
+- 1 📣, choisie sur un bond du cours avec un fort volume ;
+- 2 par secteur au plus.
+
+Chaque ligne est gardée 26 semaines, ou vendue plus tôt si elle perd 30 %.
+
+**Simulation sans biais du survivant, 2001-2026.** Les données EODHD couvrent toutes les actions ordinaires de 12 bourses
+européennes, dont 694 sociétés disparues ; la liquidité est connue à la date, et les frais sont de 0,3 % par sens. Seules les
+règles sur les cours et les volumes sont simulées ; le filtre des comptes de l'outil en direct ne l'est pas, faute d'historique.
+
+| | Méthode | Société moyenne |
+|---|---|---|
+| Rendement annuel, 2001-2026 | +18,7 % | +10,1 % |
+| 2001-2008 | +22,2 % | +4,8 % |
+| 2009-2017 | +19,0 % | +17,2 % |
+| 2018-2026 | +15,4 % | +8,0 % |
+| Pire baisse | −49 % | −60 % |
+
+Au seuil de 1 M€ par jour, la méthode fait +20,6 % par an, avec une pire baisse de −47 %. Face aux fonds indiciels sur les mêmes
+dates :
+- iShares STOXX Europe 600, dividendes réinvestis, depuis avril 2005 : +7,0 % par an, pire baisse −58 % ; la méthode fait
+  +17,3 % et −49 % ;
+- Amundi MSCI World éligible au PEA, depuis juillet 2009 : +12,9 % et −29 % ; la méthode fait +18,2 % et −32 %.
+
+**Solidité.**
+- Avance sur la société moyenne : +10,6 points par an au seuil de 1 M€ (t 3,5).
+- 273 départs de 5 ans, entre 2001 et 2021, avec un portefeuille réel de 15 lignes : médiane +19 % par an, 90 % des départs entre
+  +2,6 et +39,6 %. La société moyenne est battue dans 96 % des cas ; sur 10 ans, elle l'est à chaque départ, de même que le fonds.
+- Part de chance : piocher au hasard parmi les 10 premières sociétés de la semaine donne encore +15,0 % par an. L'avance vient
+  surtout de ce groupe ; l'ordre de l'outil ajoute environ 2 points.
+
+**Surapprentissage.** Plus de cent idées ont été testées. Une règle ne change que si elle fait mieux dans chacune des 3 périodes
+avec t ≥ 3 : presque toutes ont été rejetées. Le ratio de Sharpe de l'avance trimestrielle est de 0,68 par an. Une fois corrigé du
+nombre d'essais (ratio de Sharpe dégonflé de Bailey et López de Prado), la probabilité que l'avance soit réelle est de 97 % pour
+10 essais, 81 % pour 100 et 57 % pour 1 000 : l'avance est probable, pas prouvée.
+
+**Ce qui manque.**
+- La volatilité, le ratio de Sharpe et la courbe de la simulation sans biais n'ont pas été conservés : les cours EODHD n'étaient
+  gardés qu'en mémoire (licence d'usage personnel), et l'abonnement est arrêté depuis le 05/12/2026.
+- Le suivi réel (📒 dans la page) ne date que du 18/10/2026 : trop court pour juger.
+- Au-delà de 0,3 % de frais par sens, il faut compter environ −1 point par an à 0,5 %.
+
+Ces chiffres viennent des lignes « Biais du survivant mesuré », « La méthode telle qu'appliquée » et « Vrai portefeuille » du
+tableau ci-dessous.
+
+## Results at a glance (English)
+
+**The tool.** A personal tool built by a private investor (François Protin), open-sourced so that anyone can check it; it is not
+investment advice. Every week it proposes 5 European stocks eligible for the French PEA, among liquid ones (at least €3m traded a
+day for 🎯):
+- 4 🎯, picked on their past 12-month return (skipping the last month) and their trend;
+- 1 📣, picked on a price jump with heavy volume;
+- at most 2 per sector.
+
+Each position is held 26 weeks, or sold earlier after a 30% loss.
+
+**Survivorship-free backtest, 2001–2026.** EODHD data cover all common stocks of 12 European exchanges, including 694 delisted
+companies; liquidity is measured as of each date, with 0.3% costs per side. Only the price and volume rules are simulated, not the
+live tool's accounting filter, which has no history.
+
+| | Strategy | Average stock |
+|---|---|---|
+| Annual return, 2001–2026 | +18.7% | +10.1% |
+| 2001–2008 | +22.2% | +4.8% |
+| 2009–2017 | +19.0% | +17.2% |
+| 2018–2026 | +15.4% | +8.0% |
+| Maximum drawdown | −49% | −60% |
+
+Over the same dates, iShares STOXX Europe 600 (dividends reinvested) returned +7.0% a year since April 2005, with a −58% drawdown
+(strategy: +17.3%, −49%). Amundi MSCI World (PEA) returned +12.9% since July 2009, with −29% (strategy: +18.2%, −32%).
+
+**Robustness and overfitting.**
+- More than 100 ideas were tested. A rule changes only if it wins in each of three sub-periods with t ≥ 3, and almost all were
+  rejected.
+- The Sharpe ratio of the quarterly excess return over the average stock is 0.68 a year. The deflated Sharpe ratio (Bailey and
+  López de Prado) gives a 97% probability of a real edge for 10 trials, 81% for 100 and 57% for 1,000: likely, not proven.
+- Picking at random among each week's top 10 still gives +15.0% a year, so the edge comes mostly from that group.
+- Over 273 five-year starts with a 15-position portfolio, the median return is +19% a year, and the average stock is beaten 96% of
+  the time.
+
+**Missing.**
+- The volatility, Sharpe ratio and equity curve of the survivorship-free backtest were not saved: the licensed data were kept in
+  memory only, and the subscription ended in December 2026.
+- Live tracking only started on 18 October 2026.
+
+The rest of this document is the lab notebook, in French.
+
+## Le cahier de laboratoire
+
 Ces scripts ont produit les chiffres affichés dans l'onglet **Aide** de la page. Ce sont des scripts d'étude,
 écrits pour explorer (variables courtes, enchaînements par `exec`), pas du code de production : ils ne sont ni testés
 ni contrôlés automatiquement. Ils restent ici pour que chacun puisse refaire les calculs et les critiquer.
