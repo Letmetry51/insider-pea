@@ -408,6 +408,10 @@ document.addEventListener('change', function (ev) {
 });
 document.addEventListener('input', function (ev) {
   var t = ev.target;
+  if (t.id === 'watch-email' || t.id === 'pos-email') {
+    S.email = String(t.value || '').trim(); // gardée le temps de la visite seulement (jamais enregistrée) : survit aux redessins
+    return;
+  }
   if (t.dataset.tf === 'q') {
     S.txFilter.q = t.value;
     S.limit = 50;
