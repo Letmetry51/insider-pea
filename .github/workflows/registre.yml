@@ -40,12 +40,14 @@ jobs:
           else
             git -C "$REG" init -q -b registre
           fi
-          python3 tools/registre.py data/euro-signal-state.json "$REG"
+          # sélections écrites d'abord : enregistrées même si la notation des rendements échoue, l'échec est signalé à la fin
+          rc=0
+          python3 tools/registre.py data/euro-signal-state.json "$REG" || rc=$?
           cd "$REG"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then echo "Rien de nouveau à enregistrer"; exit 0; fi
+          if git diff --cached --quiet; then echo "Rien de nouveau à enregistrer"; exit "$rc"; fi
           git commit -q -m "Registre : semaines ajoutées le $(date -u +'%Y-%m-%d %H:%M UTC')"
           ok=0
           for i in 1 2 3; do
@@ -55,3 +57,5 @@ jobs:
           done
           [ "$ok" = 1 ] || { echo "Registre refusé 3 fois par GitHub : semaines ajoutées au prochain passage"; exit 1; }
           echo "Registre : $(($(wc -l < selections.csv) - 1)) lignes"
+          [ "$rc" = 0 ] || echo "::error::Registre : sélections enregistrées, mais erreur dans tools/registre.py (voir plus haut)"
+          exit "$rc"
