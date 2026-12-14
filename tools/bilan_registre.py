@@ -51,6 +51,12 @@ def friday(d):
     return x + dt.timedelta(days=(4 - x.weekday()) % 7)
 
 
+def week_end(s):
+    """Vendredi de la semaine d'une étiquette du catalogue (toujours un vendredi jusqu'ici ; en secours, jour du dernier calcul)."""
+    x = dt.date.fromisoformat(s)
+    return x + dt.timedelta(days=4 - x.weekday())
+
+
 def simulate(tranches, ret, last, hold=HOLD, stop=STOP, cost=COST):
     """Rendements hebdomadaires du portefeuille, {vendredi: rendement}, comme sim30 : tranches de 1/hold du capital.
     tranches : [(vendredi d'entrée, [identifiants])] ; ret(identifiant, vendredi) → rendement de la semaine ou None (compte 0)."""
@@ -129,9 +135,8 @@ def bilan(src, today=None, exsa=None, debut=DEBUT, fin=FIN):
     """Bilan du registre src ; exsa : {vendredi: rendement} ou None (non lu). → dict des résultats."""
     today = today or dt.date.today()
     sel = [r for r in read(src, "selections.csv") if r.get("liste") == "choix" and debut <= (r.get("date") or "") <= fin]
-    lig = {(r["semaine_choix"], r["cle"], dt.date.fromisoformat(r["semaine"])): float(r["rendement"])
-           for r in read(src, "lignes.csv")}
-    moy = {dt.date.fromisoformat(r["semaine"]): float(r["rendement"]) for r in read(src, "moyenne.csv")}
+    lig = {(r["semaine_choix"], r["cle"], week_end(r["semaine"])): float(r["rendement"]) for r in read(src, "lignes.csv")}
+    moy = {week_end(r["semaine"]): float(r["rendement"]) for r in read(src, "moyenne.csv")}
     weeks = sorted(set(moy) | {k[2] for k in lig})
     if not sel or not weeks:
         return {"semaines": 0, "choix": len(sel), "decision": "pas encore de semaine notée après le " + debut}
