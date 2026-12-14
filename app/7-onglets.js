@@ -116,7 +116,12 @@ function mySuivis() {
   h +=
     '<p class="small"><b>Plans d\'entrée surveillés</b></p>' +
     (wat.length
-      ? '<ul class="evs">' +
+      ? // « Ne plus surveiller » prépare un email vers votre propre boîte : la case d'adresse doit être là (14/12/2026)
+        '<div class="watch"><div class="row"><input id="watch-email" type="email" autocomplete="email" value="' +
+        esc(S.email || '') +
+        '" placeholder="vous@gmail.com" aria-label="Votre adresse Gmail"></div>' +
+        '<p class="muted small">Votre adresse Gmail, pour « Ne plus surveiller » : jamais enregistrée, à saisir à chaque visite.</p></div>' +
+        '<ul class="evs">' +
         wat
           .map(function (x) {
             x.btn = ' <button class="small" data-a="watchOff" data-i="' + esc(x[0]) + '">Ne plus surveiller</button>';

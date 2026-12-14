@@ -826,7 +826,11 @@ function watchMail(i, on) {
     e = document.getElementById('watch-email'),
     to = e ? String(e.value || '').trim() : S.email || '';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
-    notify('Indiquez votre adresse Gmail (celle configurée dans Euro Signal).', 'warn');
+    notify('Indiquez votre adresse Gmail dans la case prévue (celle configurée dans Euro Signal).', 'warn');
+    if (e) {
+      e.focus();
+      e.scrollIntoView({ block: 'center' });
+    }
     return;
   }
   S.email = to; // gardée le temps de la visite seulement
@@ -880,7 +884,12 @@ function posMail(i, kind) {
     };
   var to = v('pos-email');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
-    notify('Indiquez votre adresse Gmail (celle configurée dans Euro Signal).', 'warn');
+    notify('Indiquez votre adresse Gmail dans la case prévue (celle configurée dans Euro Signal).', 'warn');
+    var pe = document.getElementById('pos-email');
+    if (pe) {
+      pe.focus();
+      pe.scrollIntoView({ block: 'center' });
+    }
     return;
   }
   S.email = to; // gardée le temps de la visite seulement
