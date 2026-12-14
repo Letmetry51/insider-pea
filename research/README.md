@@ -41,6 +41,17 @@ avec t ≥ 3 : presque toutes ont été rejetées. Le ratio de Sharpe de l'avanc
 nombre d'essais (ratio de Sharpe dégonflé de Bailey et López de Prado), la probabilité que l'avance soit réelle est de 97 % pour
 10 essais, 81 % pour 100 et 57 % pour 1 000 : l'avance est probable, pas prouvée.
 
+**Hors échantillon.**
+- 1991-1997, années jamais utilisées pour régler les règles : +14,9 points par an de mieux que la société moyenne, au seuil de
+  3 M€ (choix à 6 mois : +7,9 points, t 3,5). L'univers est mince et ne couvre que 7 ans : c'est une confirmation, pas une preuve.
+- Hors des marchés du PEA, l'avance ne se retrouve pas. Aux États-Unis, la méthode fait −1 point par an face à la société
+  moyenne ; à Londres, +3,3 points (t 1,3). Ces deux tests sont sans biais du survivant (EODHD).
+- L'idée de base, la force de la hausse sur 12 mois, ne vient pas de ces données : elle a été publiée en 1993 (Jegadeesh et
+  Titman) et retrouvée en Europe sur 1978-1995 (Rouwenhorst, 1998). Les réglages fins (seuils, 📣, protection, liquidité), eux,
+  ont tous été choisis sur 1998-2026.
+- Le test le plus propre est désormais le suivi réel, consigné chaque semaine dans le registre daté. Sur le biais de la fouille
+  de données : D. Aronson, *Evidence-Based Technical Analysis* (2006).
+
 **Courbe, volatilité et Sharpe, refaits sur des cours gratuits (13/12/2026).** Les cours EODHD n'ont pas été conservés : la
 simulation est refaite sur les cours Yahoo, en retirant l'essentiel du biais du survivant. Elle prend toutes les sociétés du
 catalogue éligibles au PEA, liquides ou non aujourd'hui, avec leur liquidité connue à chaque date. Seules manquent les sociétés
@@ -111,6 +122,14 @@ Over the same dates, iShares STOXX Europe 600 (dividends reinvested) returned +7
 - The Sharpe ratio of the quarterly excess return over the average stock is 0.68 a year. The deflated Sharpe ratio (Bailey and
   López de Prado) gives a 97% probability of a real edge for 10 trials, 81% for 100 and 57% for 1,000: likely, not proven.
 - Picking at random among each week's top 10 still gives +15.0% a year, so the edge comes mostly from that group.
+- Out of sample: over 1991–1997, years never used to set the rules, the strategy beat the average stock by 14.9 points a year
+  at €3m (6-month picks: +7.9 points, t 3.5). The universe is thin and covers only 7 years, so this confirms rather than proves.
+- Outside PEA markets the edge does not show up. In the US the strategy does 1 point a year worse than the average stock; in
+  London it does 3.3 points a year better (t 1.3). Both tests are survivorship-free (EODHD).
+- The core idea, 12-month momentum, does not come from these data: it was published in 1993 (Jegadeesh and Titman) and found in
+  Europe over 1978–1995 (Rouwenhorst, 1998). The fine settings (thresholds, 📣, stop, liquidity) were all chosen on 1998–2026.
+- The cleanest test is now live tracking, logged each week in the dated register. On data-mining bias, see D. Aronson,
+  *Evidence-Based Technical Analysis* (2006).
 - Over 273 five-year starts with a 15-position portfolio, the median return is +19% a year, and the average stock is beaten 96% of
   the time.
 
