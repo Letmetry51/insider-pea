@@ -91,6 +91,12 @@ with tempfile.TemporaryDirectory() as reg:
     b = BR.bilan(reg, today=dt.date(2027, 7, 1))
     check([x[:3] for x in b["bornes"]] == [("2026-W51", "X", wk[3].isoformat())],
           "variation à la borne −60 % signalée (erreur de données possible)")
+    ref = b["methode"], b["moyenne"]
+    for name in ("lignes.csv", "moyenne.csv"):  # semaine étiquetée un jeudi (calcul de secours, vendredi férié) : même semaine
+        txt = open(os.path.join(reg, name), encoding="utf-8").read().replace(wk[5].isoformat(), (wk[5] - dt.timedelta(days=1)).isoformat())
+        open(os.path.join(reg, name), "w", encoding="utf-8").write(txt)
+    b = BR.bilan(reg, today=dt.date(2027, 7, 1))
+    check((b["methode"], b["moyenne"]) == ref, "semaine étiquetée un autre jour que le vendredi : comptée dans sa semaine")
     b0 = BR.bilan(os.path.join(reg, "vide"), today=dt.date(2027, 7, 1))
     check(b0["semaines"] == 0, "registre absent : bilan vide, sans erreur")
 
