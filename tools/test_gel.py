@@ -1,0 +1,77 @@
+"""
+Garde-fou du plan figé (14/12/2026) : les règles de la méthode restent figées jusqu'au 31/12/2028 (research/README.md, « Plan
+figé »). Après le test d'Aronson (research/biais_fouille.py), changer un réglage reviendrait à refaire de la fouille de données :
+l'avance de la tendance survit à la correction, pas les réglages fins. Décidé le 14/12/2026 (François : « Faire pertinent »).
+
+Ce test échoue si l'un des réglages figés change dans le code. Seules exceptions : corriger une erreur de code ou de données,
+remplacer une source en panne, suivre une contrainte légale (éligibilité au PEA). Chacune est ajoutée à EXCEPTIONS ci-dessous
+(date, motif, fichier, ancienne ligne, nouvelle ligne) et datée dans la section « Plan figé » du README.
+
+  python tools/test_gel.py
+"""
+import datetime as dt
+import os
+import sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+FIN = dt.date(2028, 12, 31)
+FIGE = [  # (fichier, ligne exacte, réglage figé)
+    ("euro_signal/core.js", "var o = Object.assign({ n: 3, momMin: 60, momMax: 200, liqMin: 3e6, volMin: 1.5, perSec: 2 }, opt || {});",
+     "🎯 : hausse sur 12 mois de +60 à +200 %, 3 M€ échangés par jour, volumes, 2 sociétés par secteur"),
+    ("euro_signal/core.js", "var nb = o.bond != null ? o.bond : Math.floor(o.n / 5);", "📣 : une place sur 5"),
+    ("euro_signal/core.js", "if (r.acc === 'good' && r.sc === 'strong' && m >= o.momMin && l >= o.liqMin) return 0;",
+     "🎯 : premier palier"),
+    ("euro_signal/core.js",
+     "if (r.acc === 'good' && (r.sc === 'strong' || r.sc === 'mid') && m >= 30 && l >= o.liqMin) return 1;",
+     "🎯 : deuxième palier (+30 %)"),
+    ("euro_signal/core.js", "if (r.acc !== 'bad' && (r.sc === 'strong' || r.sc === 'mid') && m >= 30 && l >= 1e6) return 2;",
+     "🎯 : troisième palier"),
+    ("euro_signal/core.js", "return slope >= 1", "pente forte : +100 % par an"),
+    ("euro_signal/core.js", ": slope >= 0.3", "pente moyenne : +30 % par an"),
+    ("euro_signal/core.js", "ES.MOM_CRASH_M52 = -20;", "alerte krach : −20 % sur un an"),
+    ("euro_signal/core.js", "ES.VOL_WILD = 0.8;", "⚡ écarté au-delà de 80 % de volatilité"),
+    ("euro_signal/core.js", "var o = Object.assign({ n: 10, perSec: 2, fMin: 7, liqMin: 1e6, momMin: -40 }, opt || {});",
+     "💎 : réglages"),
+    ("euro_signal/config.json", '"selMin": 70', "note minimale des 5 choix"),
+    ("euro_signal/config.json", '"selSize": 5', "5 choix par semaine"),
+    ("euro_signal/positions.py", "HOLD_DAYS = 182", "sortie à 26 semaines"),
+    ("euro_signal/positions.py", "STOP_DEFAULT = 30", "protection à −30 %"),
+]
+EXCEPTIONS = [  # (date, motif, fichier, ancienne ligne, nouvelle ligne) : erreur, source en panne ou contrainte légale seulement
+]
+
+
+def check(today=None):
+    """Liste des réglages figés absents du code (vide : plan respecté)."""
+    today = today or dt.date.today()
+    if today > FIN:
+        return []
+    swap = {(f, old): new for _, _, f, old, new in EXCEPTIONS}
+    bad = []
+    for f, line, what in FIGE:
+        want = swap.get((f, line), line)
+        with open(os.path.join(ROOT, f), encoding="utf-8") as h:
+            src = h.read()
+        if src.count(want) != 1:
+            bad.append(f"{what} ({f}) : ligne figée introuvable ou en double : {want}")
+    return bad
+
+
+if __name__ == "__main__":
+    results = []
+    bad = check()
+    results.append(("OK  " if not bad else "ÉCHEC",
+                    f"{len(FIGE)} réglages figés jusqu'au {FIN:%d/%m/%Y}" + ("" if not bad else " : " + " | ".join(bad))))
+    readme = open(os.path.join(ROOT, "research", "README.md"), encoding="utf-8").read()
+    results.append(("OK  " if "**Plan figé (14/12/2026" in readme and "31/12/2028" in readme else "ÉCHEC",
+                    "section « Plan figé » présente dans research/README.md"))
+    results.append(("OK  " if check(FIN + dt.timedelta(days=1)) == [] else "ÉCHEC", "plan terminé après le 31/12/2028"))
+    results.append(("OK  " if all(len(e) == 5 and e[1] for e in EXCEPTIONS) else "ÉCHEC", "chaque exception est datée et motivée"))
+    for status, name in results:
+        print(status, name)
+    if bad:
+        print("\nRègles figées jusqu'au 31/12/2028 (research/README.md, « Plan figé ») : changement refusé, sauf exception datée "
+              "(erreur de code ou de données, source en panne, contrainte légale) ajoutée à EXCEPTIONS dans tools/test_gel.py.")
+    fails = sum(1 for s, _ in results if s != "OK  ")
+    print(f"{len(results) - fails} réussis, {fails} échoués")
+    sys.exit(1 if fails else 0)

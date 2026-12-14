@@ -74,6 +74,7 @@ jobs:
           python scrapers/test_suivi_ia.py
           python tools/test_workflows.py
           python tools/test_registre.py
+          python tools/test_gel.py
           python grain_signal/test_grain.py
 
   # Calcul du soir rejoué sur les données publiées la veille (branche site) avec le code proposé : une modification qui ferait

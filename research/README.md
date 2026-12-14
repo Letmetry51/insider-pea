@@ -91,6 +91,33 @@ Sharpe de 0,27 et une pire baisse de −60 %. L'iShares STOXX Europe 600, divide
   incertain, entre +13,6 et +18,7 % par an. Son avance sur la société moyenne vaut +4,7 points par an ici (t 1,3, sous la société
   moyenne en 2009-2017), contre environ +9 points avec EODHD.
 
+**Plan figé (14/12/2026).** Décidé après le test d'Aronson, sur proposition et avec l'accord de François (« Faire pertinent ») :
+choisir maintenant d'autres réglages reviendrait à refaire de la fouille de données.
+- **Règles figées jusqu'au 31/12/2028.**
+  - Sélection : 5 choix par semaine (4 🎯 et 1 📣, note d'au moins 70). Paliers de hausse sur 12 mois : +60 à +200 % avec une
+    pente forte, ou +30 % avec une pente forte ou moyenne. 3 M€ échangés par jour, 2 sociétés par secteur, comptes solides,
+    ⚡ et 🐻 écartés, 💎 inchangé.
+  - Sorties : à 26 semaines, ou plus tôt par la protection à −30 %. Alerte krach à −20 % sur un an.
+  - Un garde-fou (`tools/test_gel.py`) fait échouer les vérifications si l'un de ces réglages change dans le code.
+- **Seules exceptions** : corriger une erreur de code ou de données, remplacer une source en panne, suivre une contrainte légale
+  (éligibilité au PEA). Chacune est datée ici et dans le garde-fou. Aucune à ce jour.
+- **Revues** (31/01/2027 et suivantes) : elles contrôlent le suivi réel et les erreurs, sans changer de règle. Les pistes de la
+  liste de revue restent des idées, à rejuger après 2028 sur les seules années postérieures au 14/12/2026.
+- **Arrêt fixé d'avance.** L'email de revue part quand le suivi réel sort de la fourchette d'une méthode qui marche (95 fois sur
+  100). Si le contrôle suivant, 6 mois plus tard, confirme l'écart, François choisit entre deux options :
+  - (a) revenir au cœur publié : chaque semaine, les 5 plus fortes hausses sur 12 mois (sans le dernier mois), gardées
+    26 semaines ;
+  - (b) passer au fonds indiciel.
+- **Bilan au 31/12/2028.** Les 5 choix du registre daté sont achetés au cours de référence, gardés 26 semaines avec la protection
+  à −30 % et 0,3 % de frais par sens. Ils sont comparés à la société moyenne et à l'iShares STOXX Europe 600, dividendes
+  réinvestis.
+  - Devant les deux : on continue.
+  - Derrière les deux : même choix entre (a) et (b).
+  - Entre les deux : on continue, sans nouvelle règle.
+
+  Deux ans ne prouveront pas l'avance : il faudrait 4 à 24 ans de suivi pour t ≥ 2. Ce bilan sert à arrêter une méthode qui ne
+  marche pas, pas à démontrer qu'elle marche.
+
 **Ce qui manque.**
 - Une courbe sans aucun biais du survivant : il faudrait les cours des sociétés disparues (EODHD, abonnement arrêté le
   05/12/2026).
@@ -170,6 +197,19 @@ iShares STOXX Europe 600 (dividends reinvested) returned +5.4% a year since Janu
   partly explained: the free data cover the 2000s poorly.
 - Volatility (about 22%) and maximum drawdown (−48% to −50%) agree across both sources. The return at the live threshold is
   uncertain, between +13.6% and +18.7% a year.
+
+**Frozen plan (14 December 2026).** Decided after Aronson's test, because picking other settings now would be more data mining.
+- The rules are frozen until 31 December 2028: 5 picks a week (4 🎯, 1 📣, score ≥ 70), 12-month return tiers, €3m liquidity, 2
+  per sector, sound accounts, exits after 26 weeks or at −30%, crash alert at −20% over a year. A guard test (`tools/test_gel.py`)
+  fails if any of these settings changes.
+- The only exceptions are fixing code or data errors, replacing a broken data source, or legal constraints (PEA eligibility),
+  each dated here. Reviews check the live record and errors only.
+- If the review email fires (live results outside the 95% band of a working strategy) and the next check six months later
+  confirms it, the strategy falls back either to the published core (each week, the top 5 by 12-month return, held 26 weeks) or
+  to an index fund.
+- On 31 December 2028, the 5 weekly picks in the dated register are compared with the average stock and the iShares STOXX
+  Europe 600. Ahead of both: continue. Behind both: fall back. In between: continue without new rules. Two years cannot prove the
+  edge; they can only stop a strategy that fails.
 
 **Missing.**
 - A curve with no survivorship bias at all, which would need delisted companies' prices (EODHD subscription ended in December
@@ -383,7 +423,10 @@ d'EODHD (sociétés disparues comprises, liquidité connue à la date) ; sinon c
   du marché, convexité sur les cours journaliers d'un mois, états du marché semblables) : rien de changé (lignes « Pistes d'un
   professeur de finance » et « Pistes du professeur de finance, tests fidèles »). Ne restent sans test que les idées sans
   historique ci-dessus et les deux codes introuvables.
-- **Pour la revue du 31/01/2027** (mieux dans chaque période sous le seuil t ≥ 3, ou à juger sur le suivi réel) : répartition
+- **Pour la revue du 31/01/2027** : règles figées jusqu'au 31/12/2028 (« Plan figé », en tête de ce document) : la revue
+  contrôle le suivi réel et les erreurs, sans changer de règle ; les pistes suivantes restent des idées, à rejuger après 2028
+  sur les seules années postérieures au 14/12/2026 (mieux dans chaque période sous le seuil t ≥ 3, ou à juger sur le suivi
+  réel) : répartition
   selon la force du momentum (mieux en moyenne dans les 4 périodes de 1991-2026, dont 1991-1997 jamais vue, mais à égalité sur
   2009-2017, t 2,5, baisses plus profondes) ; 3 sociétés par semaine (t 2,2) ; moins de 📣 dans l'ordre (t 1,8 à 2,2) ; pente du canal
   retirée ; dosage selon l'agitation (moins de risque pour environ 2 points par an) ; filtre des comptes (rien ne montre qu'il aide,
