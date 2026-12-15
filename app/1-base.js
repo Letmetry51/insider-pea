@@ -160,27 +160,8 @@ var S = {
   })(),
   view: 'semaine', // outil de François seul (13/12/2026) : l'essentiel de la semaine d'abord
   sel: null,
-  filters: {
-    q: '',
-    country: '',
-    status: '',
-    signals: true,
-    sort: 'advice',
-    quick: ['buys'],
-    figures: [],
-    plans: [],
-    timing: [],
-  },
-  txFilter: { type: 'achat', registry: '', country: '' },
   uniFilter: 'a_examiner',
   limit: 50,
-  rankMode: (function () {
-    try {
-      return localStorage.getItem('es-rankmode') === 'ins' ? 'ins' : 'rank';
-    } catch (e) {
-      return 'rank';
-    }
-  })(),
   today: todayIso(),
   busy: null,
   imp: null,
