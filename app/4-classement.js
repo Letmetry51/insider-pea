@@ -1435,7 +1435,7 @@ function analysisCard(isin, sym, full) {
     sub('🏦 Gestion du capital' + mut(ex.capT), ex.cap, 'an-cap') +
     sub('👔 Dirigeants' + mut(dirT), dirB, 'an-dir') +
     sub('🧮 Score de conviction · ' + fmtN(score, 1) + '/10', convH, 'an-conv') +
-    '<p class="small muted ansrc">Sources : Yahoo Finance (cours, comptes, analystes) · registres AMF, FI, FSMA, AFM (dirigeants) · AMF, Consob, CNMV, AFM, FSMA, Bundesanzeiger, FCA (ventes à découvert) · Google News (presse) · communiqués (rachats, résultats : BPA publié face au consensus figé à la publication) · données du ' +
+    '<p class="small muted ansrc">Sources : Yahoo Finance (cours, comptes, analystes) · registres AMF, FI, FSMA, AFM (dirigeants) · AMF, Consob, CNMV, AFM, FSMA, Bundesanzeiger, FCA (ventes à découvert) · communiqués (rachats, résultats : BPA publié face au consensus figé à la publication) · données du ' +
     shortDate(S.today) +
     '.' +
     (idL ? '<br>' + esc(idL) + '.' : '') +

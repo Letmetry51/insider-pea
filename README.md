@@ -25,7 +25,8 @@ email alerts. Not investment advice. Code under the MIT licence; data files belo
 | 📋 **Sélection du lundi** | 4 🎯 + 1 📣 démarrage sur bond + 2 💎, avec ✅ feu vert ou ⏸️ en attente (sous la moyenne 10 semaines) |
 | 📅 **Agenda des résultats** | publications des 6 prochaines semaines (sélection, 🎯 et 💎 proposées, vos suivis) et surprises des 14 derniers jours ; simple repère : acheter juste avant n'a pas été moins bon (2020-2026) |
 | 📧 **Emails** | sélection, feu vert, paliers de −10 %, protection −30 %, rappel à 6 mois, krach, auto-surveillance, bilan trimestriel |
-| 🧭 **Secteurs**, 👔 **dirigeants** | radar des secteurs en tendance ; déclarations d'achats et de ventes des dirigeants (consultation) |
+| 👔 **Dirigeants** | achats et ventes déclarés : petit bonus ou malus dans la note, détail dans la fiche de chaque société |
+| 🔍 **Recherche** | toute société cotée des bourses de l'UE et de l'EEE (onglet Classement), avec sa fiche |
 | 🔎 **Auto-contrôle** | chaque soir : tests, double calcul (classement et sélection refaits à part en Python et comparés au moteur), contrôle des fichiers, de la dernière clôture de chaque bourse et de l'affichage ; email si une étape échoue ou si des cours manquent ; garde qui relance le calcul du soir s'il n'a pas tourné et prévient par une notification GitHub si Gmail refuse les envois (mot de passe révoqué) ; collecte interrompue jamais prise pour une absence de déclarations ; chaque règle est vérifiée sur les vraies sélections |
 
 ## La méthode en bref, et ses limites
@@ -57,12 +58,12 @@ avec la société moyenne de la même semaine). Le détail chiffré est dans l'o
 - **l'outil lui-même** : données de Yahoo Finance par un accès non officiel (s'il est coupé, l'outil perd l'essentiel ; la
   clôture du soir a des sources de secours : Euronext et Nasdaq Nordic pour 10 bourses sur 15, TradingView en dernier recours
   pour toutes, dont l'Allemagne, l'Espagne, Vienne, Londres et Zurich), erreurs de Yahoo reprises (en partie corrigées ; F-score
-  comparé chaque soir à celui de TradingView), mise à jour une fois par soir, sans support. Ce qu'il fait de plus ou de
-  moins que Yahoo Finance et les sites gratuits : onglet **Comment ça marche** (pli « 🆚 Face à Yahoo Finance… »).
+  comparé chaque soir à celui de TradingView), mise à jour une fois par soir, sans support.
 
 Tout se recalcule : `research/chiffres_cles.py` (ce tableau), `research/backtest/valeur.py` (💎), détail dans `research/README.md`.
-Toutes les sources de données, les études académiques (avec ce qui en a été retenu) et les méthodes de calcul sont listées
-dans l'onglet **Comment ça marche** de la page (pli « 📚 Sources, études et méthodes »).
+Les études académiques retenues ou rejetées et chaque test sont dans `research/README.md` ; l'état de chaque source de
+données est dans l'onglet **Aide** de la page (« État des données »). Outil épuré le 15/12/2026 (quatre onglets, sans
+actualité ni lecture par l'IA) : voir « Outil épuré » dans `research/README.md`.
 
 ## Organisation du code
 
@@ -78,7 +79,7 @@ euro_signal/
   tv_check.py           contrôle des comptes : F-score du classement (comptes Yahoo) comparé à celui de TradingView
   send_alerts.py        envoi des emails (Gmail) ; positions.py : alertes sur vos positions ; send_health.py : email technique
   config.json           réglages (barème, sélection, alertes)
-scrapers/               collecteurs : déclarations (AMF, FI, FSMA, AFM), ventes à découvert, cours et comptes (Yahoo), secteurs, presse ;
+scrapers/               collecteurs : déclarations (AMF, FI, FSMA, AFM), ventes à découvert, cours et comptes (Yahoo), catalogue et secteurs ;
                         backup_prices.py : cours de secours (Euronext, Nasdaq Nordic, TradingView) et contrôle des clôtures de chaque bourse ;
                         tradingview.py : clôture du soir et F-score de toutes les bourses (screener public TradingView)
 research/               scripts des études (voir research/README.md)
@@ -145,7 +146,6 @@ Les collecteurs lisent des sources publiques ; **vérifiez leurs conditions d'ut
 | TradingView (screener public) | clôture du soir de toutes les bourses en dernier recours, F-score comparé au nôtre (`scrapers/tradingview.py`) | accès non officiel ; usage personnel ; données jamais publiées (seul le rapport du contrôle l'est) |
 | AMF (France), Finansinspektionen (Suède), FSMA (Belgique), AFM (Pays-Bas) | déclarations des dirigeants | registres publics ; contiennent des noms de personnes (RGPD) |
 | AMF, Consob, CNMV, AFM, FSMA, Bundesanzeiger, FCA | ventes à découvert déclarées | registres publics |
-| Google News (flux RSS) | titres de presse des sociétés suivies | titres et liens seulement |
 | Kenneth R. French Data Library | contrôle indépendant du facteur momentum européen | citer la source |
 
 ## Licence

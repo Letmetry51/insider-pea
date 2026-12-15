@@ -3638,7 +3638,7 @@ export function build(opts = {}) {
           ' de mieux à 3 mois que celles aux prévisions surtout abaissées (fiabilité ' +
           String(RT.t).replace('.', ',') +
           ', 2 exigé, chevauchement des semaines déjà pris en compte).',
-        "Rien n'a été changé : la piste sera proposée à la prochaine revue de la méthode, pour l'ajouter comme priorité du 🎯 si elle tient aussi dans le classement.",
+        "Rien n'a été changé : règles figées jusqu'au 31/12/2028 (plan figé du 14/12/2026). La piste sera rejugée après le bilan, sur les seules années postérieures au 14/12/2026.",
       ];
       outbox.push({
         id: 'piste-revisions-' + today,

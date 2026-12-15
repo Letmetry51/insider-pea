@@ -129,6 +129,19 @@ choisir maintenant d'autres réglages reviendrait à refaire de la fouille de do
   Deux ans ne prouveront pas l'avance : il faudrait 4 à 24 ans de suivi pour t ≥ 2. Ce bilan sert à arrêter une méthode qui ne
   marche pas, pas à démontrer qu'elle marche.
 
+**Outil épuré (15/12/2026).** Demande de François : « Simplifier l'outil au maximum, épurer ce qui doit l'être ». Les règles
+ne changent pas : à chaque étape, le calcul du soir rejoué sur les données publiées redonne exactement le même classement, la
+même sélection, les mêmes 🎯 et 💎 et le même état des alertes.
+- Page : quatre onglets (Cette semaine, Classement, Suivi, Aide) ; l'aide se limite à la logique en 1 minute, au suivi réel et
+  à un pli « Fiabilité et plan figé » ; ce document reste la référence pour tous les tests.
+- Retirés : l'onglet Achats des dirigeants et la page de chaque dirigeant, l'ancien classement des dirigeants, l'onglet
+  Secteurs et thèmes, l'actualité des sociétés et les lectures par l'IA (titres de presse, comptes publiés, emails « 📑 »,
+  mesure en direct des lectures), environ 6 300 lignes de code et 4 min 30 de calcul chaque soir.
+- Gardés : les déclarations des dirigeants (elles comptent dans la note et restent dans les fiches), la recherche de toute
+  société cotée (onglet Classement) et les données des secteurs (repères des fiches).
+- Les scripts de recherche qui utilisaient la lecture par l'IA (`essai_comptes_ia.py`, `survivant_comptes.py`) se relancent
+  depuis la version du 15/12/2026 qui la contenait encore (commit `6e6dbc5`).
+
 **Ce qui manque.**
 - Une courbe sans aucun biais du survivant : il faudrait les cours des sociétés disparues (EODHD, abonnement arrêté le
   05/12/2026).
