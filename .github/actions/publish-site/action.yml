@@ -62,6 +62,7 @@ runs:
         # tradingview.json : cours et F-scores bruts de TradingView (fichier de travail du soir, jamais publié)
         find "$SITE/data" \( -name 'prices.json' -o -name 'euro-signal-outbox.json' -o -name 'events.json' -o -name '*.tmp' \
           -o -name 'tradingview.json' \
+          -o -name 'news.json' -o -name 'comptes_ia.json' -o -name 'suivi_ia.json' \
           -o -name 'weekly.csv.gz' -o -name 'weekly_volume.csv.gz' -o -name '*.illisible-*' \) -delete
         # garde-fou : un fichier de données illisible (étape coupée en pleine écriture, disque plein) n'est jamais publié ; la version
         # publiée la veille le remplace, sinon le calcul suivant repartirait d'un fichier vide (ou s'arrêterait : journal des alertes)
