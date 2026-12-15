@@ -3,13 +3,13 @@ Euro Signal — comptes annuels (4 derniers exercices) : compte de résultat, bi
 25/11/2026 les 6 derniers trimestres ou semestres quand Yahoo les donne (« quarters »).
 
 Sert à l'« Analyse des comptes » (tendances sur 4 ans, F-score de Piotroski) des sociétés suivies, et aux exclusions
-et au départage du classement tendance + comptes pour les sociétés liquides du catalogue (clé « @TICKER »). Les trimestres ne
-servent qu'à la lecture des comptes par l'IA (scrapers/comptes_ia.py) : aucune règle du classement ne les utilise.
+et au départage du classement tendance + comptes pour les sociétés liquides du catalogue (clé « @TICKER »). Les trimestres servent
+seulement à repérer une nouvelle publication (« newAt ») : aucune règle du classement ne les utilise.
 Chaque société est relue au plus tous les 30 jours (cache dans data/financials.json, conservé d'un soir à l'autre), en commençant
 par celles qui viennent de publier leurs résultats (relues 3 jours après, puis chaque semaine pendant 5 semaines tant que Yahoo n'a
 pas les nouveaux comptes) et celles où un dirigeant a acheté récemment. « newAt » : date où une période plus récente que toutes
-celles déjà connues est apparue (une nouvelle publication, pas un premier relevé des trimestres) ; elle déclenche les emails de la
-lecture des comptes. Durée plafonnée : le reste est complété les soirs suivants. Une donnée absente reste absente (jamais devinée).
+celles déjà connues est apparue (une nouvelle publication, pas un premier relevé des trimestres) ; elle arrête les relectures qui
+suivent des résultats (la lecture des comptes par l'IA qu'elle déclenchait aussi est retirée depuis le 15/12/2026). Durée plafonnée : le reste est complété les soirs suivants. Une donnée absente reste absente (jamais devinée).
 """
 import json
 import math
@@ -292,7 +292,7 @@ def main():
                 st["quarters"], st["qAt"] = old["quarters"], old.get("qAt")
             rec = {"ticker": pairs[isin], "asOf": today.isoformat(), "schema": SCHEMA, **st}
             nw = new_period(old, rec, today)
-            if nw:  # nouvelle publication : lue par l'IA et signalée par email (scrapers/comptes_ia.py)
+            if nw:  # nouvelle publication : plus de relecture après les résultats
                 rec["newAt"], rec["newPer"] = today.isoformat(), nw
                 fresh_pub += 1
             elif same and old.get("newAt"):

@@ -69,9 +69,6 @@ jobs:
           python scrapers/test_backup.py
           python scrapers/test_tradingview.py
           python scrapers/test_sources.py
-          python scrapers/test_news.py
-          python scrapers/test_comptes_ia.py
-          python scrapers/test_suivi_ia.py
           python tools/test_workflows.py
           python tools/test_registre.py
           python tools/test_bilan.py
