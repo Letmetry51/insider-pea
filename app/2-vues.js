@@ -34,7 +34,6 @@ function idle() {
 var VIEWS = [
   ['semaine', 'Cette semaine', '🏠'], // sur téléphone, une icône : les six onglets tiennent sur 390 px
   ['classement', 'Classement', 'Classement'],
-  ['secteurs', 'Secteurs et thèmes', 'Secteurs'],
   ['alertes', 'Suivi', 'Suivi'],
   ['aide', 'Aide', 'Aide'],
 ];
@@ -54,18 +53,9 @@ function render() {
       : S.mode === 'remote'
         ? '<span class="chip warn">Emails en simulation</span>'
         : '';
-  var cur =
-    S.view === 'fiche'
-      ? S.ficheFrom === 'secco'
-        ? 'secteurs'
-        : S.back && S.back.view === 'semaine'
-          ? 'semaine'
-          : 'classement'
-      : S.view === 'secco'
-        ? S.secFrom === 'classement' || S.secFrom === 'semaine'
-          ? S.secFrom
-          : 'secteurs'
-        : S.view;
+  // fiche ou page du catalogue : l'onglet d'où l'on vient reste allumé (Cette semaine ou Classement)
+  var from = S.view === 'fiche' ? S.back && S.back.view : S.view === 'secco' ? S.secFrom : null;
+  var cur = S.view === 'fiche' || S.view === 'secco' ? (from === 'semaine' ? 'semaine' : 'classement') : S.view;
   top.innerHTML =
     // logo : le cours revient sur sa moyenne 10 semaines (rail), le feu passe au vert, la tendance repart (coche du ✅ feu vert)
     '<div class="brand"><img class="logo" src="app/logo.svg" width="34" height="34" alt=""><div><h1>Euro Signal</h1><p>' +
@@ -110,7 +100,6 @@ function render() {
         {
           semaine: vSemaine,
           classement: vClassement,
-          secteurs: vSecteurs,
           secco: vSecCo,
           fiche: vFiche,
           alertes: vAlertesAuto,
@@ -130,7 +119,7 @@ function render() {
 }
 /* Cette semaine (13/12/2026, François : « Moi seul » : l'outil ne sert qu'à lui) : première vue réduite à ce qui sert chaque
    semaine (alerte de marché s'il y en a une, sélection à acheter, lignes et plans suivis sur cet appareil, résultats à venir) ; tout
-   le reste est dans les autres onglets, inchangé (Opportunités : tableau de bord et liste complète). */
+   le reste est dans les autres onglets (Classement : tableau de bord et liste complète). */
 function vSemaine() {
   var R = rankData();
   if (!R) return vClassement();
@@ -195,7 +184,7 @@ function peaChip(i) {
     '</span>'
   );
 }
-/* ----- Opportunités (classement) ----- */
+/* ----- Classement ----- */
 // Code pays en pastille (les drapeaux emoji ne s'affichent pas sous Windows) ; version texte pour les listes déroulantes
 function flag(cc) {
   return cc && /^[A-Z]{2}$/.test(cc) ? '<span class="cc cc-' + cc + '">' + cc + '</span> ' : '';

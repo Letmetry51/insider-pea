@@ -39,12 +39,6 @@ document.addEventListener('click', function (ev) {
   } else if (a === 'installOpen') {
     showInstall();
     window.scrollTo(0, 0);
-  } else if (a === 'secPlan') {
-    S.secOpen = S.secOpen || {};
-    S.secOpen[el.dataset.v] = !S.secOpen[el.dataset.v];
-    var ys2 = window.scrollY;
-    render();
-    window.scrollTo(0, ys2);
   } else if (a === 'range') {
     S.range = el.dataset.v === '5y' ? '5y' : '1y';
     try {
@@ -75,7 +69,6 @@ document.addEventListener('click', function (ev) {
     var fromRank =
       el.dataset.from === 'rank' || ((S.view === 'classement' || S.view === 'semaine') && !el.dataset.from);
     var listV = S.view === 'semaine' ? 'semaine' : 'classement';
-    if (S.view === 'secteurs') S.secScroll = window.scrollY;
     if (fromRank) {
       S.back = { view: listV, y: window.scrollY, i: el.dataset.v, limit: S.limit };
       try {
@@ -129,12 +122,6 @@ document.addEventListener('click', function (ev) {
     var yff = window.scrollY;
     render();
     window.scrollTo(0, yff);
-  } else if (a === 'secOpen') {
-    S.openDet = S.openDet || {};
-    S.openDet[el.dataset.v] = true;
-    render();
-    var so = document.querySelector('details[data-k="' + el.dataset.v + '"]');
-    if (so) so.scrollIntoView({ block: 'start' });
   } else if (a === 'psyOpen') {
     S.openDet = S.openDet || {};
     S.openDet.psy = true;
@@ -218,10 +205,10 @@ document.addEventListener('click', function (ev) {
       render();
       restoreBack();
     } else {
-      S.view = 'secteurs';
+      S.view = 'classement';
       S.ficheFrom = null;
       render();
-      window.scrollTo(0, S.secScroll || 0);
+      window.scrollTo(0, 0);
     }
   } else if (a === 'open') {
     var fromList = S.view !== 'fiche';
@@ -319,22 +306,6 @@ document.addEventListener('input', function (ev) {
       var pos = t.selectionStart;
       render();
       var n = $('#r-q');
-      if (n) {
-        n.focus();
-        try {
-          n.setSelectionRange(pos, pos);
-        } catch (e) {}
-      }
-    }, 250);
-    return;
-  }
-  if (t.dataset.sq === 'q') {
-    S.secQ = t.value;
-    clearTimeout(t._tm);
-    t._tm = setTimeout(function () {
-      var pos = t.selectionStart;
-      render();
-      var n = $('#sec-q');
       if (n) {
         n.focus();
         try {
