@@ -10,6 +10,14 @@ on:
   schedule:
     - cron: '13 21 * * 1-5' # 3 h 30 après le départ prévu du calcul du soir (17h37 UTC)
     - cron: '43 5 * * 2-6' # au petit matin, si la soirée n'a rien donné
+  # À la fin du Bulletin des grains, lancé à l'heure chaque matin de semaine (7 h 03 à Paris) par une tâche planifiée externe :
+  # contrôle à l'heure même quand GitHub retarde ses départs planifiés. 14/12/2026 : ni le calcul du soir (17h37 UTC) ni la garde
+  # (21h13 UTC) n'étaient partis le lendemain à 5 h UTC ; depuis début décembre, ces départs arrivent jusqu'à 20 heures en retard.
+  # Avant 9 h à Paris : un calcul relancé ici finit avant l'ouverture des bourses (comme le rattrapage du petit matin)
+  workflow_run:
+    workflows: ['Bulletin des grains (céréales et engrais)']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
