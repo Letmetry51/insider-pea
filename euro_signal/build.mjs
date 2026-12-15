@@ -3574,10 +3574,18 @@ export function build(opts = {}) {
     state.watchdog = isObj(state.watchdog) ? state.watchdog : {};
     const month = today.slice(0, 7);
     if (why.length && state.watchdog.lastSent !== month) {
+      // arrêt fixé d'avance par le plan figé (14/12/2026, research/README.md) : rappelé dans l'email
+      const PLAN_STOP =
+        cfg.rules && cfg.rules.frozenUntil && today <= cfg.rules.frozenUntil
+          ? " Plan figé jusqu'au " +
+            ES.frDate(cfg.rules.frozenUntil) +
+            " : aucune règle ne change ; si le contrôle suivant, 6 mois plus tard, confirme l'écart, choisir entre revenir au cœur publié (les 5 plus fortes hausses sur 12 mois, gardées 26 semaines) et passer au fonds indiciel (dossier de recherche, « Plan figé »)."
+          : '';
       const txt =
         "Auto-surveillance d'Euro Signal : l'avantage de la méthode se dégrade nettement (hors du hasard d'une méthode qui marche).\n- " +
         why.join('\n- ') +
-        "\n\nL'outil ne change pas ses règles seul (un ajustement automatique suivrait le bruit). Ce message demande une revue : vérifier si la baisse dure, si le marché est en « krach du momentum », et comparer aux périodes difficiles déjà connues (2009, 2016, 2022).";
+        "\n\nL'outil ne change pas ses règles seul (un ajustement automatique suivrait le bruit). Ce message demande une revue : vérifier si la baisse dure, si le marché est en « krach du momentum », et comparer aux périodes difficiles déjà connues (2009, 2016, 2022)." +
+        PLAN_STOP;
       outbox.push({
         id: 'surveillance-' + month,
         kind: 'surveillance',
@@ -3588,7 +3596,9 @@ export function build(opts = {}) {
         html:
           '<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.45;max-width:640px"><h2 style="margin:0 0 8px">🔎 Revue de la méthode conseillée</h2><ul>' +
           why.map((w) => '<li>' + ES.esc(w) + '</li>').join('') +
-          "</ul><p>L'outil ne change pas ses règles seul (un ajustement automatique suivrait le bruit). Vérifier si la baisse dure, si le marché est en « krach du momentum », et comparer aux périodes difficiles déjà connues (2009, 2016, 2022).</p></div>",
+          "</ul><p>L'outil ne change pas ses règles seul (un ajustement automatique suivrait le bruit). Vérifier si la baisse dure, si le marché est en « krach du momentum », et comparer aux périodes difficiles déjà connues (2009, 2016, 2022)." +
+          ES.esc(PLAN_STOP) +
+          '</p></div>',
         eventIds: ['surveillance:' + month],
         score: null,
         version: cfg.rank.version,
@@ -3808,7 +3818,11 @@ export function build(opts = {}) {
       if (isReview)
         L.push(
           '## Point de revue du ' + ES.frDate(reviewDate),
-          "Garder les règles si le 🎯 bat l'indice à 6 mois. Réexaminer sur les 3 périodes une règle marquée ✗ (écart sous sa fourchette attendue). Sinon : prolonger 6 mois sans rien changer (changer sur trop peu de recul suivrait le hasard)."
+          // même décision que ES.reviewStatus (plan figé : la revue constate le suivi réel et les erreurs, sans changer de règle)
+          ES.reviewStatus({ rank: rank }, cfg).decision.text +
+            (cfg.rules && cfg.rules.frozenUntil && today <= cfg.rules.frozenUntil
+              ? ' Cette revue constate le suivi réel et les erreurs (dossier de recherche, « Plan figé »).'
+              : '')
         );
       const title = isReview
         ? '🧭 Point de revue de la méthode'

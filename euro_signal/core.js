@@ -6888,9 +6888,10 @@
   };
   /**
    * Revue de la méthode (rules.review : 31/01/2027, critères fixés le 17/10/2026 avec le barème 3.0), sur le suivi réel du 🎯
-   * (rank.pickTrack, depuis le 18/10/2026) et les règles en réel (rank.signalTrack) : garder les règles si le 🎯 bat l'indice
-   * à 6 mois ; réexaminer une règle nettement démentie (✗) ; sinon prolonger 6 mois sans rien changer (même texte que l'email de
-   * revue du calcul du soir). Sans recul à 6 mois, le résultat à 3 mois ou en cours est donné pour information.
+   * (rank.pickTrack, depuis le 18/10/2026) et les règles en réel (rank.signalTrack). Plan figé du 14/12/2026 (rules.frozenUntil,
+   * research/README.md) : la revue constate, sans changer de règle avant la fin du plan ; une règle nettement démentie (✗) est
+   * notée pour le bilan (même texte que l'email de revue du calcul du soir). Sans recul à 6 mois, le résultat à 3 mois ou en cours
+   * est donné pour information.
    * « Démentie » (17/11/2026) : écart avec / sans sous la fourchette attendue de la règle (rank.edgeTrack.signals, ES.EDGE_MODEL),
    * et plus seulement de sens contraire sur 30 lignes de chaque côté : rejoué sur 1998-2026, ce signe-là se trompait une fois sur
    * deux ou presque pendant des années (research/proba.py), et retirer une règle sur le hasard la changerait sans test.
@@ -6956,13 +6957,20 @@
         optional: true,
       },
     ];
+    // plan figé (14/12/2026) : aucune règle ne change avant sa fin ; une règle démentie est notée pour le bilan
+    var fz = (cfg && cfg.rules && cfg.rules.frozenUntil) || '',
+      frozen = !!(fz && (!Rv.date || Rv.date <= fz)),
+      keepTxt = frozen ? "Plan figé jusqu'au " + ES.frDate(fz) + ' : règles inchangées' : 'Garder les règles',
+      badNote = bad.length
+        ? frozen
+          ? ' Règle nettement démentie, notée pour le bilan sans changement d’ici là : ' + badTxt + '.'
+          : ' Réexaminer sur les 3 périodes la règle démentie : ' + badTxt + '.'
+        : '';
     var decision =
       items[0].ok && beats6
         ? {
             key: 'keep',
-            text:
-              "Garder les règles : en réel, le 🎯 bat l'indice à 6 mois." +
-              (bad.length ? ' Réexaminer sur les 3 périodes la règle démentie : ' + badTxt + '.' : ''),
+            text: keepTxt + " ; en réel, le 🎯 bat l'indice à 6 mois." + badNote,
           }
         : {
             key: 'extend',
@@ -6970,10 +6978,12 @@
               (items[0].ok
                 ? "Le 🎯 ne bat pas l'indice à 6 mois : "
                 : 'Pas encore assez de recul (' + (g6 ? g6.n : 0) + ' lignes à 6 mois sur ' + minN + ') : ') +
-              'prolonger 6 mois sans changer les règles (changer sur trop peu de recul suivrait le hasard).' +
-              (bad.length
-                ? ' Seule exception : réexaminer sur les 3 périodes la règle démentie (' + badTxt + ').'
-                : ''),
+              (frozen
+                ? "règles inchangées jusqu'au " +
+                  ES.frDate(fz) +
+                  ' (plan figé ; changer sur trop peu de recul suivrait le hasard).'
+                : 'prolonger 6 mois sans changer les règles (changer sur trop peu de recul suivrait le hasard).') +
+              badNote,
           };
     return { items: items, decision: decision, date: Rv.date || null, fixedOn: Rv.fixedOn || null, horizon: hz };
   };

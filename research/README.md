@@ -99,6 +99,9 @@ choisir maintenant d'autres réglages reviendrait à refaire de la fouille de do
     ⚡ et 🐻 écartés, 💎 inchangé.
   - Sorties : à 26 semaines, ou plus tôt par la protection à −30 %. Alerte krach à −20 % sur un an.
   - Un garde-fou (`tools/test_gel.py`) fait échouer les vérifications si l'un de ces réglages change dans le code.
+  - L'ancien barème des achats de dirigeants ne s'ajuste plus tout seul d'ici là : son gel automatique, prévu jusqu'au
+    31/01/2027, est prolongé au 31/12/2028 (`frozenUntil` dans `euro_signal/config.json`, sous le garde-fou), précisé le
+    15/12/2026. Les emails du point de revue et d'auto-surveillance rappellent ce plan.
 - **Seules exceptions** : corriger une erreur de code ou de données, remplacer une source en panne, suivre une contrainte légale
   (éligibilité au PEA). Chacune est datée ici et dans le garde-fou. Aucune à ce jour.
 - **Revues** (31/01/2027 et suivantes) : elles contrôlent le suivi réel et les erreurs, sans changer de règle. Les pistes de la
