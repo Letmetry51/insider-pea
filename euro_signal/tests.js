@@ -2493,6 +2493,29 @@ t("Revue de la méthode : critères fixés à l'avance, suivi réel du 🎯 et r
     one.decision.text
   );
   eq(one.items[2].ok, false);
+  // plan figé (14/12/2026) : la revue constate, la règle démentie est notée pour le bilan, aucune règle ne change avant la fin
+  const cf = ES.mergeConfig(c, { rules: { frozenUntil: '2028-12-31' } });
+  const fk = ES.reviewStatus(
+    {
+      rank: {
+        pickTrack: { m6: g(60, 12, 7) },
+        edgeTrack: { signals: [{ k: 'bp', icon: '📣', label: 'bond sur gros volume', alert: true }] },
+      },
+    },
+    cf
+  );
+  ok(
+    fk.decision.key === 'keep' &&
+      /^Plan figé jusqu'au 31\/12\/2028 : règles inchangées/.test(fk.decision.text) &&
+      /notée pour le bilan sans changement d’ici là : 📣/.test(fk.decision.text) &&
+      !/Réexaminer/.test(fk.decision.text),
+    fk.decision.text
+  );
+  const fe = ES.reviewStatus({ rank: { pickTrack: { m6: g(60, 4, 7) } } }, cf);
+  ok(
+    fe.decision.key === 'extend' && /règles inchangées jusqu'au 31\/12\/2028/.test(fe.decision.text),
+    fe.decision.text
+  );
   // 🎯 sous l'indice ou trop peu de recul : prolonger, jamais de changement sur le hasard
   eq(ES.reviewStatus({ rank: { pickTrack: { m6: g(60, 4, 7) } } }, c).decision.key, 'extend');
   const early = ES.reviewStatus({ rank: { pickTrack: { open: g(20, -1.5, -1.1), m3: g(25, 2, 1) } } }, c);

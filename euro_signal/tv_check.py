@@ -2,7 +2,7 @@
 Euro Signal — contrôle des comptes Yahoo par TradingView (17/11/2026) : le F-score de Piotroski de chaque société du classement
 (calculé par le moteur sur les comptes Yahoo) comparé à celui que TradingView calcule sur ses propres comptes.
 
-Simple contrôle, jamais utilisé par le classement (barème gelé jusqu'à la revue du 31/01/2027) : un écart de 3 points ou plus
+Simple contrôle, jamais utilisé par le classement (barème figé jusqu'au 31/12/2028, plan figé du 14/12/2026) : un écart de 3 points ou plus
 sur une société de la sélection, des 10 🎯 ou des 10 💎 signale des comptes à vérifier (erreur de Yahoo, exercice différent,
 définition différente d'un critère). Sonde du 17/11/2026 sur 1 176 sociétés : 38 % identiques, 83 % à un point près, 3 % d'écarts
 de 3 points ou plus ; TradingView est en moyenne un peu plus sévère.

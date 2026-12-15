@@ -11,7 +11,7 @@ Pourquoi (17/11/2026, sonde research/tradingview_probe.py lancée depuis GitHub 
 Ce que l'outil en fait :
 - cours : dernier secours de scrapers/backup_prices.py (après les listes des bourses et Yahoo titre par titre), cases vides
   seulement, avec les mêmes garde-fous (séance attendue, devise, fourchette ÷2 à ×2) ; volume jamais repris ;
-- F-score : simple contrôle affiché dans l'onglet Aide, jamais utilisé par le classement (barème gelé jusqu'au 31/01/2027).
+- F-score : simple contrôle affiché dans l'onglet Aide, jamais utilisé par le classement (barème figé jusqu'au 31/12/2028, plan figé du 14/12/2026).
 
 Format écrit (data/tradingview.json, fichier de travail jamais publié : supprimé à la publication comme data/prices.json) :
   {"date", "at", "places": {suffixe: {"rows", "session"}}, "errors": {suffixe: texte},

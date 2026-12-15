@@ -36,6 +36,7 @@ FIGE = [  # (fichier, ligne exacte, réglage figé)
     ("euro_signal/config.json", '"selSize": 5', "5 choix par semaine"),
     ("euro_signal/positions.py", "HOLD_DAYS = 182", "sortie à 26 semaines"),
     ("euro_signal/positions.py", "STOP_DEFAULT = 30", "protection à −30 %"),
+    ("euro_signal/config.json", '"frozenUntil": "2028-12-31"', "ancien barème des dirigeants : pas d'ajustement automatique"),
     # bilan fixé d'avance (écrit le 14/12/2026, avant tout résultat) : mesure et décision figées comme les règles
     ("tools/bilan_registre.py", "HOLD, STOP, COST = 26, -0.30, 0.003", "bilan : 26 semaines, protection −30 %, 0,3 % par sens"),
     ("tools/bilan_registre.py", 'DEBUT, FIN = "2026-12-14", "2028-12-31"', "bilan : choix du 14/12/2026 au 31/12/2028"),
