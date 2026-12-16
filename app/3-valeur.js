@@ -588,6 +588,81 @@ function cycOf(i) {
   var x = S.inst[i] || {};
   return S.cycle ? ES.cycleFit(S.cycle, (x.fund && x.fund.sector) || x.sector) : null;
 }
+/** Carte « phase du cycle » : frise des 4 phases, phase actuelle, secteurs portés et à contre-cycle. compact : une ligne (Opportunités). */
+function cycleCard(compact) {
+  var c = S.cycle;
+  if (!c) return '';
+  var name = c.second ? c.label + ' ou ' + c.second.toLowerCase() : c.label;
+  var secs = function (fit) {
+    return Object.keys(c.rs)
+      .filter(function (k) {
+        return ES.cycleFit(c, k).fit === fit;
+      })
+      .sort(function (a, b) {
+        return fit === 'up' ? c.rs[b] - c.rs[a] : c.rs[a] - c.rs[b];
+      })
+      .map(function (k) {
+        return ES.sectorFr(k);
+      });
+  };
+  var up = secs('up'),
+    dn = secs('down');
+  if (compact)
+    return (
+      '<button class="mood cyc-line" data-a="view" data-v="secteurs"><b>🔄 Cycle : ' +
+      esc(name) +
+      '</b>' +
+      (up.length ? ' — portés : ' + esc(up.slice(0, 3).join(', ')) : '') +
+      ' →</button>'
+    );
+  var track =
+    '<div class="cyc" role="img" aria-label="Phase du cycle : ' +
+    esc(name) +
+    '">' +
+    ES.CYCLE.map(function (p) {
+      var on = p.key === c.key,
+        alt = c.second && p.label === c.second;
+      return (
+        '<span class="cyc-p' +
+        (on ? ' on' : alt ? ' alt' : '') +
+        '"><b>' +
+        p.label.replace('Ralentissement', 'Ralen\u00adtissement') +
+        '</b><small>' +
+        p.short +
+        '</small></span>'
+      );
+    }).join('') +
+    '</div>';
+  return (
+    '<section class="card cyc-card"><h3>🔄 Phase du cycle : ' +
+    esc(name) +
+    ' <span class="chip ' +
+    (c.conf === 'nette' ? 'good' : c.conf === 'probable' ? '' : 'warn') +
+    '">' +
+    c.conf +
+    '</span></h3>' +
+    track +
+    (c.shift
+      ? '<p class="small">↪ Rotation en cours : ' +
+        esc(c.shift.from) +
+        ' sur 6 mois, ' +
+        esc(c.shift.to) +
+        ' sur 3 mois.</p>'
+      : '') +
+    (up.length ? '<p class="cyc-s"><span class="chip good">Portés</span> ' + esc(up.join(' · ')) + '</p>' : '') +
+    (dn.length
+      ? '<p class="cyc-s"><span class="chip warn">À contre-cycle</span> ' + esc(dn.join(' · ')) + '</p>'
+      : '') +
+    xpi(
+      'Lecture de ce que le marché anticipe, pas une prévision : chaque phase a ses secteurs meneurs (modèle de rotation sectorielle de Fidelity et Stovall). Force de chaque secteur face au STOXX 600 sur 3 et 6 mois. ' +
+        (c.second
+          ? "Les deux phases sont proches : un secteur n'est dit « porté » que si les deux le portent ou si sa force le confirme déjà. "
+          : '') +
+        "Testé de 1998 à 2026 : les secteurs portés n'ont pas fait mieux les 6 mois suivants, et les privilégier dans la sélection a réduit le gain ; le 🎯, lui, a battu la moyenne dans chaque phase. Repère seulement, sans effet sur la note ni sur la sélection."
+    ) +
+    '</section>'
+  );
+}
 /**
  * Feux de décision : 7 critères lisibles d'un coup d'œil (couleur + icône + valeur courte), mêmes règles partout.
  * tone : good (favorable), mid (à surveiller), bad (défavorable), na (inconnu ou neutre).

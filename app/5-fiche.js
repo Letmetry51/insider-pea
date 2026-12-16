@@ -17,7 +17,7 @@ function backLabel() {
     m = VIEWS.filter(function (x) {
       return x[0] === v;
     })[0];
-  return m ? m[2] : 'Classement';
+  return m ? m[2] : 'Opportunités';
 }
 function vFiche() {
   var i = S.sel,
