@@ -412,6 +412,232 @@ function anCtx(isin, sym) {
   o.crash = R && R.crashOn != null ? !!R.crashOn : !!(N && N.m52 != null && N.m52 <= ES.MOM_CRASH_M52);
   return o;
 }
+function loadNews() {
+  S.newsLoaded = true;
+  getData('data/news.json')
+    .then(function (r) {
+      return r.ok ? r.json() : null;
+    })
+    .catch(function () {
+      return null;
+    })
+    .then(function (j) {
+      S.news = j || { items: {} };
+      if (S.view === 'fiche' || S.view === 'secco') render();
+    });
+}
+function loadComptes() {
+  S.cptLoaded = true;
+  getData('data/comptes_ia.json')
+    .then(function (r) {
+      return r.ok ? r.json() : null;
+    })
+    .catch(function () {
+      return null;
+    })
+    .then(function (j) {
+      S.cpt = j && j.items && typeof j.items === 'object' ? j : { items: {} };
+      if (S.view === 'fiche' || S.view === 'secco') render();
+    });
+}
+/** 📑 Lecture des comptes : dernière période publiée (exercice, trimestre ou semestre) lue par une IA (scrapers/comptes_ia.py,
+ *  Claude Haiku) : résumé, points forts et faibles, effet possible sur le cours, avis, point d'alerte, et le conseil qui en découle
+ *  sans IA (ES.comptesConseil). Affichage seulement : n'entre dans aucune règle (demande de François du 25/11/2026). */
+function comptesOf(o) {
+  if (!S.cptLoaded) loadComptes();
+  return ES.comptesOf((S.cpt && S.cpt.items) || {}, {
+    key: o.r && o.r.key,
+    isin: o.isin || (o.r && o.r.isin),
+    sym: o.r && o.r.sym,
+  });
+}
+/** 🧪 Ligne de la mesure en direct des lectures de l'IA (scrapers/suivi_ia.py, rank.aiTrack) : écart moyen avec la moyenne des
+ *  sociétés à 3 et 6 mois après la lecture, par avis (comptes) ou par effet (titres) ; « trop peu de cas » sous minN. */
+function aiTrackLine(kind) {
+  var R = rankData(),
+    A = R && R.aiTrack,
+    G = A && A[kind];
+  if (!G) return '';
+  var m = A.minN || 20,
+    since = shortDate(A.since),
+    cell = function (g, h) {
+      var n = g ? g['n' + h] || 0 : 0;
+      return n >= m && g['m' + h] != null
+        ? (g['m' + h] >= 0 ? '+' : '−') + fmtN(Math.abs(g['m' + h]), 1) + ' pt (' + n + ')'
+        : 'trop peu de cas (' + n + ')';
+    },
+    parts =
+      kind === 'c'
+        ? [
+            ['avis favorable', G['avis:fav']],
+            ['défavorable', G['avis:def']],
+            ["« point d'alerte »", G['conseil:1']],
+          ]
+        : [
+            ['titres ↑', G['effet:1']],
+            ['↓', G['effet:-1']],
+            ['→', G['effet:0']],
+          ],
+    any13 = parts.some(function (p) {
+      return p[1] && p[1].n13 >= m;
+    }),
+    any26 = parts.some(function (p) {
+      return p[1] && p[1].n26 >= m;
+    });
+  if (!any13)
+    return (
+      '<p class="small muted">🧪 Mesuré en direct depuis le ' +
+      since +
+      ' (écart avec la moyenne des sociétés après la lecture) : premiers chiffres à 3 mois vers le ' +
+      shortDate(ES.addDays(A.since, 91)) +
+      '.</p>'
+    );
+  var line = function (h, lbl) {
+    return (
+      lbl +
+      ' : ' +
+      parts
+        .map(function (p) {
+          return p[0] + ' ' + cell(p[1], h);
+        })
+        .join(', ')
+    );
+  };
+  return (
+    '<p class="small muted">🧪 Mesuré en direct depuis le ' +
+    since +
+    ', écart avec la moyenne des sociétés : ' +
+    line('13', 'à 3 mois') +
+    (any26 ? ' ; ' + line('26', 'à 6 mois') : '') +
+    '.</p>'
+  );
+}
+function comptesBlock(o, c) {
+  if (!c) return ''; // pas de lecture (ou fichier pas encore chargé) : rien, le bloc apparaît au chargement
+  var I = c.i === 'up' ? ['up', '↑'] : c.i === 'down' ? ['down', '↓'] : ['flat', '→'],
+    A = c.a === 'fav' ? 'cptfav' : c.a === 'def' ? 'cptdef' : 'cptmit',
+    warn = c.a === 'def' || !!c.al,
+    li = function (cls, sign) {
+      return function (t) {
+        return '<li class="' + cls + '"><span>' + sign + '</span><div>' + esc(t) + '</div></li>';
+      };
+    };
+  return (
+    '<h4>📑 Lecture des comptes <span class="muted small">· ' +
+    esc(ES.comptesPeriode(c)) +
+    '</span></h4><div class="ancpt"><p><b class="' +
+    I[0] +
+    '">' +
+    I[1] +
+    ' ' +
+    esc(cap1(ES.COMPTES_IMPACT[c.i] || ES.COMPTES_IMPACT.flat)) +
+    '</b> · avis sur les comptes : <b class="' +
+    A +
+    '">' +
+    esc(ES.COMPTES_AVIS[c.a]) +
+    '</b></p><p>' +
+    esc(c.res) +
+    '</p>' +
+    ((c.f && c.f.length) || (c.w && c.w.length)
+      ? '<ul class="ancptl">' +
+        (c.f || []).map(li('up', '+')).join('') +
+        (c.w || []).map(li('down', '−')).join('') +
+        '</ul>'
+      : '') +
+    (c.al ? '<p class="ancptal">⚠️ ' + esc(c.al) + '</p>' : '') +
+    '<p class="ancptc' +
+    (warn ? ' warn' : '') +
+    '"><b>Conseil :</b> ' +
+    esc(ES.comptesConseil(c)) +
+    '</p><p class="small muted">Lu le ' +
+    esc(shortDate(c.at)) +
+    ' · ' +
+    esc(ES.COMPTES_NOTE) +
+    '</p>' +
+    aiTrackLine('c') +
+    '</div>'
+  );
+}
+/** Bloc 📰 Qualitatif : titres des 30 derniers jours citant la société ; chaque titre lu par une IA (scrapers/news_ia.py) : effet
+ *  possible sur le cours (↑ / ↓ / →) ou sans rapport (homonyme), à défaut classé ⚠️ / ✅ par mots-clés ; lien vers toute l'actualité. */
+function newsOf(o) {
+  if (!S.newsLoaded) loadNews();
+  var it = (S.news && S.news.items) || {},
+    k = o.r && o.r.key;
+  return (k && it[k]) || (o.r && o.r.sym && it[o.r.sym]) || [];
+}
+function newsBlock(o, list) {
+  var q = encodeURIComponent(
+    '"' +
+      String(o.name)
+        .replace(/\b(S\.?A\.?|SE|AG|ASA|N\.?V\.?|plc|S\.p\.A\.|AB|\(publ\)|Oyj)\b\.?/gi, '')
+        .replace(/[,]/g, '')
+        .trim() +
+      '"'
+  );
+  var link =
+    '<a href="https://news.google.com/search?q=' +
+    q +
+    '&hl=fr&gl=FR&ceid=FR:fr" target="_blank" rel="noopener">🔎 Toute l\'actualité</a>';
+  if (!S.news) return '<h4>📰 Qualitatif</h4><p class="small muted">Chargement… · ' + link + '</p>';
+  if (!list.length) return '<p class="small muted">📰 Pas d\'article relevé · ' + link + '</p>';
+  var shown = list.slice(0, 5),
+    read = shown.some(function (n) {
+      return n.v != null;
+    });
+  return (
+    '<h4>📰 Qualitatif <span class="muted small">· 30 jours</span></h4><ul class="annews">' +
+    shown
+      .map(function (n) {
+        var r = newsRead(n);
+        return (
+          '<li class="' +
+          r.cls +
+          '"><span class="' +
+          r.cls +
+          '" title="' +
+          esc(r.lab) +
+          '">' +
+          r.ico +
+          '</span><div><a href="' +
+          esc(ES.safeUrl ? ES.safeUrl(n.u) || '#' : n.u) +
+          '" target="_blank" rel="noopener">' +
+          esc(n.t) +
+          '</a><small>' +
+          (n.v != null
+            ? '<b class="' + r.cls + '">' + esc(r.lab) + '</b>' + (n.r ? ' : ' + esc(n.r) : '') + ' · '
+            : '') +
+          esc([shortDate(n.d), n.s].filter(Boolean).join(' · ')) +
+          '</small></div></li>'
+        );
+      })
+      .join('') +
+    '</ul><p class="small">' +
+    link +
+    ' <span class="muted">· ' +
+    (read
+      ? "↑ hausse possible, ↓ baisse possible, → neutre, · sans rapport avec la société : lecture du titre par une IA (Claude), pas de l'article ; à vérifier avant de décider."
+      : '⚠️ / ✅ : repérés par mots-clés dans le titre, à lire avant de décider.') +
+    '</span></p>' +
+    (read ? aiTrackLine('t') : '')
+  );
+}
+/** Lecture d'un titre : effet possible sur le cours lu par l'IA (n.v : version de la lecture ; n.p : 0 si sans rapport ; n.i : up /
+ *  down / flat), sinon classement par mots-clés (n.k). → { cls, ico, lab } */
+function newsRead(n) {
+  if (n.v == null)
+    return n.k === 'neg'
+      ? { cls: 'neg', ico: '⚠️', lab: 'mot-clé négatif' }
+      : n.k === 'pos'
+        ? { cls: 'pos', ico: '✅', lab: 'mot-clé positif' }
+        : { cls: 'n', ico: '•', lab: '' };
+  if (!n.p) return { cls: 'off', ico: '·', lab: 'Sans rapport' };
+  return n.i === 'up'
+    ? { cls: 'up', ico: '↑', lab: 'Hausse possible' }
+    : n.i === 'down'
+      ? { cls: 'down', ico: '↓', lab: 'Baisse possible' }
+      : { cls: 'flat', ico: '→', lab: 'Neutre' };
+}
 /** Parties chiffrées de l'analyse : comptes publiés (4 exercices), gestion du capital (dividendes, rachats, nombre
  *  d'actions) et résultats publiés (fiches Euro Signal). */
 function anExtraParts(o) {
@@ -714,7 +940,16 @@ function analysisCard(isin, sym, full) {
     );
   if (o.cashNet != null) F += mv('F', o.cashNet > 0 ? 0.5 : 0, 'trésorerie nette');
   if (o.roe != null) F += mv('F', o.roe > 0.15 ? 0.5 : o.roe < 0 ? -1 : 0, o.roe < 0 ? 'ROE négatif' : 'ROE > 15 %');
+  var NW = newsOf(o),
+    nNeg = NW.filter(function (n) {
+      return n.k === 'neg';
+    }),
+    nPos = NW.filter(function (n) {
+      return n.k === 'pos';
+    });
   var K = 5;
+  K += mv('K', nPos.length ? 1 : 0, 'actualité favorable');
+  K += mv('K', nNeg.length ? -1.5 : 0, 'actualité défavorable');
   if (r.vx >= 1.5) K += mv('K', 1.5, '🔊 volumes en hausse');
   if (bumpOf(r) != null) K += mv('K', 1, '📣 bond sur gros volume');
   if (o.rev != null)
@@ -841,6 +1076,28 @@ function analysisCard(isin, sym, full) {
   if (r.mom != null && r.mom > 200)
     add(cons, 1, 'déjà +' + Math.round(r.mom) + ' % sur un an : chutes plus fréquentes');
   if (o.crash) add(cons, 2, 'marché en baisse de plus de 20 % sur un an (krach du momentum)');
+  if (nNeg.length)
+    add(
+      cons,
+      3.5,
+      'actualité : « ' +
+        nNeg[0].t.slice(0, 90) +
+        (nNeg[0].t.length > 90 ? '…' : '') +
+        ' » (' +
+        shortDate(nNeg[0].d) +
+        ')'
+    );
+  if (nPos.length)
+    add(
+      pros,
+      1.6,
+      'actualité : « ' +
+        nPos[0].t.slice(0, 90) +
+        (nPos[0].t.length > 90 ? '…' : '') +
+        ' » (' +
+        shortDate(nPos[0].d) +
+        ')'
+    );
   var top = function (L) {
     return L.sort(function (a, b) {
       return b[0] - a[0];
@@ -1164,7 +1421,10 @@ function analysisCard(isin, sym, full) {
         '</p></div>'
       : '') +
     '</div>';
+  h += comptesBlock(o, comptesOf(o));
+  h += newsBlock(o, NW);
   // 📊 Le détail : petits plis, pour ne lire que ce qui intéresse (inspiré d'une analyse complète, en plus court)
+  o.news = NW;
   var ex = anExtraParts(o),
     sub = function (title, body, k) {
       // data-k : le pli reste ouvert d'une fiche à l'autre et après chaque mise à jour de l'écran
