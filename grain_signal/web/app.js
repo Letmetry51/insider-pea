@@ -236,9 +236,26 @@ function chart(rows, opts = {}) {
     });
     if (d) svgEl(svg, 'path', { d, fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linejoin': 'round' });
   });
-  if (opts.col4Dots)
+  if (opts.col4Dots) {
+    // prix physiques relevés : reliés par une ligne, coupée là où un relevé manque
+    let dl = '';
     pts.forEach((r, i) => {
-      if (r[4] !== null && r[4] !== undefined)
+      const ok = r[4] !== null && r[4] !== undefined;
+      const prev = i > 0 && pts[i - 1][4] !== null && pts[i - 1][4] !== undefined;
+      if (ok) dl += `${prev ? 'L' : 'M'}${x(i).toFixed(1)},${y(r[4]).toFixed(1)}`;
+    });
+    if (dl)
+      svgEl(svg, 'path', {
+        d: dl,
+        fill: 'none',
+        stroke: 'var(--chart-1)',
+        'stroke-width': 2.2,
+        'stroke-linejoin': 'round',
+      });
+    // un point seulement pour un relevé isolé (sans voisin pour former une ligne)
+    const vu = (j) => j >= 0 && j < pts.length && pts[j][4] !== null && pts[j][4] !== undefined;
+    pts.forEach((r, i) => {
+      if (vu(i) && !vu(i - 1) && !vu(i + 1))
         svgEl(svg, 'circle', {
           cx: x(i),
           cy: y(r[4]),
@@ -248,6 +265,7 @@ function chart(rows, opts = {}) {
           'stroke-width': 1.5,
         });
     });
+  }
   // pastilles datées (facultatives) : couleur et détail au survol
   (opts.marks || []).forEach((m) => {
     const i = pts.findIndex((r) => r[0] >= m.d);
