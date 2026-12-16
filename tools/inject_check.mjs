@@ -85,7 +85,7 @@ async function scan(p, where) {
 {
   const p = await open();
   await scan(p, 'tableau de bord');
-  for (const v of ['semaine', 'classement', 'secteurs', 'alertes', 'aide']) {
+  for (const v of ['semaine', 'classement', 'secteurs', 'inities', 'alertes', 'aide']) {
     const t = p.locator(`nav [data-v="${v}"]`).first();
     if (await t.count()) {
       await t.click().catch(() => {});

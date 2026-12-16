@@ -183,10 +183,11 @@ await Promise.all(
     semaine: '#semaine',
     classement: 'tr.rowlink',
     secteurs: '#sec-q',
+    inities: 'table.ops tr.rowlink',
     alertes: 'h2',
     aide: '#logique',
   };
-  for (const v of ['semaine', 'classement', 'secteurs', 'alertes', 'aide']) {
+  for (const v of ['semaine', 'classement', 'secteurs', 'inities', 'alertes', 'aide']) {
     p.__where = 'onglet ' + v;
     await p.goto(URL0);
     await ready(p);
