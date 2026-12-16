@@ -412,6 +412,232 @@ function anCtx(isin, sym) {
   o.crash = R && R.crashOn != null ? !!R.crashOn : !!(N && N.m52 != null && N.m52 <= ES.MOM_CRASH_M52);
   return o;
 }
+function loadNews() {
+  S.newsLoaded = true;
+  getData('data/news.json')
+    .then(function (r) {
+      return r.ok ? r.json() : null;
+    })
+    .catch(function () {
+      return null;
+    })
+    .then(function (j) {
+      S.news = j || { items: {} };
+      if (S.view === 'fiche' || S.view === 'secco') render();
+    });
+}
+function loadComptes() {
+  S.cptLoaded = true;
+  getData('data/comptes_ia.json')
+    .then(function (r) {
+      return r.ok ? r.json() : null;
+    })
+    .catch(function () {
+      return null;
+    })
+    .then(function (j) {
+      S.cpt = j && j.items && typeof j.items === 'object' ? j : { items: {} };
+      if (S.view === 'fiche' || S.view === 'secco') render();
+    });
+}
+/** 📑 Lecture des comptes : dernière période publiée (exercice, trimestre ou semestre) lue par une IA (scrapers/comptes_ia.py,
+ *  Claude Haiku) : résumé, points forts et faibles, effet possible sur le cours, avis, point d'alerte, et le conseil qui en découle
+ *  sans IA (ES.comptesConseil). Affichage seulement : n'entre dans aucune règle (demande de François du 25/11/2026). */
+function comptesOf(o) {
+  if (!S.cptLoaded) loadComptes();
+  return ES.comptesOf((S.cpt && S.cpt.items) || {}, {
+    key: o.r && o.r.key,
+    isin: o.isin || (o.r && o.r.isin),
+    sym: o.r && o.r.sym,
+  });
+}
+/** 🧪 Ligne de la mesure en direct des lectures de l'IA (scrapers/suivi_ia.py, rank.aiTrack) : écart moyen avec la moyenne des
+ *  sociétés à 3 et 6 mois après la lecture, par avis (comptes) ou par effet (titres) ; « trop peu de cas » sous minN. */
+function aiTrackLine(kind) {
+  var R = rankData(),
+    A = R && R.aiTrack,
+    G = A && A[kind];
+  if (!G) return '';
+  var m = A.minN || 20,
+    since = shortDate(A.since),
+    cell = function (g, h) {
+      var n = g ? g['n' + h] || 0 : 0;
+      return n >= m && g['m' + h] != null
+        ? (g['m' + h] >= 0 ? '+' : '−') + fmtN(Math.abs(g['m' + h]), 1) + ' pt (' + n + ')'
+        : 'trop peu de cas (' + n + ')';
+    },
+    parts =
+      kind === 'c'
+        ? [
+            ['avis favorable', G['avis:fav']],
+            ['défavorable', G['avis:def']],
+            ["« point d'alerte »", G['conseil:1']],
+          ]
+        : [
+            ['titres ↑', G['effet:1']],
+            ['↓', G['effet:-1']],
+            ['→', G['effet:0']],
+          ],
+    any13 = parts.some(function (p) {
+      return p[1] && p[1].n13 >= m;
+    }),
+    any26 = parts.some(function (p) {
+      return p[1] && p[1].n26 >= m;
+    });
+  if (!any13)
+    return (
+      '<p class="small muted">🧪 Mesuré en direct depuis le ' +
+      since +
+      ' (écart avec la moyenne des sociétés après la lecture) : premiers chiffres à 3 mois vers le ' +
+      shortDate(ES.addDays(A.since, 91)) +
+      '.</p>'
+    );
+  var line = function (h, lbl) {
+    return (
+      lbl +
+      ' : ' +
+      parts
+        .map(function (p) {
+          return p[0] + ' ' + cell(p[1], h);
+        })
+        .join(', ')
+    );
+  };
+  return (
+    '<p class="small muted">🧪 Mesuré en direct depuis le ' +
+    since +
+    ', écart avec la moyenne des sociétés : ' +
+    line('13', 'à 3 mois') +
+    (any26 ? ' ; ' + line('26', 'à 6 mois') : '') +
+    '.</p>'
+  );
+}
+function comptesBlock(o, c) {
+  if (!c) return ''; // pas de lecture (ou fichier pas encore chargé) : rien, le bloc apparaît au chargement
+  var I = c.i === 'up' ? ['up', '↑'] : c.i === 'down' ? ['down', '↓'] : ['flat', '→'],
+    A = c.a === 'fav' ? 'cptfav' : c.a === 'def' ? 'cptdef' : 'cptmit',
+    warn = c.a === 'def' || !!c.al,
+    li = function (cls, sign) {
+      return function (t) {
+        return '<li class="' + cls + '"><span>' + sign + '</span><div>' + esc(t) + '</div></li>';
+      };
+    };
+  return (
+    '<h4>📑 Lecture des comptes <span class="muted small">· ' +
+    esc(ES.comptesPeriode(c)) +
+    '</span></h4><div class="ancpt"><p><b class="' +
+    I[0] +
+    '">' +
+    I[1] +
+    ' ' +
+    esc(cap1(ES.COMPTES_IMPACT[c.i] || ES.COMPTES_IMPACT.flat)) +
+    '</b> · avis sur les comptes : <b class="' +
+    A +
+    '">' +
+    esc(ES.COMPTES_AVIS[c.a]) +
+    '</b></p><p>' +
+    esc(c.res) +
+    '</p>' +
+    ((c.f && c.f.length) || (c.w && c.w.length)
+      ? '<ul class="ancptl">' +
+        (c.f || []).map(li('up', '+')).join('') +
+        (c.w || []).map(li('down', '−')).join('') +
+        '</ul>'
+      : '') +
+    (c.al ? '<p class="ancptal">⚠️ ' + esc(c.al) + '</p>' : '') +
+    '<p class="ancptc' +
+    (warn ? ' warn' : '') +
+    '"><b>Conseil :</b> ' +
+    esc(ES.comptesConseil(c)) +
+    '</p><p class="small muted">Lu le ' +
+    esc(shortDate(c.at)) +
+    ' · ' +
+    esc(ES.COMPTES_NOTE) +
+    '</p>' +
+    aiTrackLine('c') +
+    '</div>'
+  );
+}
+/** Bloc 📰 Qualitatif : titres des 30 derniers jours citant la société ; chaque titre lu par une IA (scrapers/news_ia.py) : effet
+ *  possible sur le cours (↑ / ↓ / →) ou sans rapport (homonyme), à défaut classé ⚠️ / ✅ par mots-clés ; lien vers toute l'actualité. */
+function newsOf(o) {
+  if (!S.newsLoaded) loadNews();
+  var it = (S.news && S.news.items) || {},
+    k = o.r && o.r.key;
+  return (k && it[k]) || (o.r && o.r.sym && it[o.r.sym]) || [];
+}
+function newsBlock(o, list) {
+  var q = encodeURIComponent(
+    '"' +
+      String(o.name)
+        .replace(/\b(S\.?A\.?|SE|AG|ASA|N\.?V\.?|plc|S\.p\.A\.|AB|\(publ\)|Oyj)\b\.?/gi, '')
+        .replace(/[,]/g, '')
+        .trim() +
+      '"'
+  );
+  var link =
+    '<a href="https://news.google.com/search?q=' +
+    q +
+    '&hl=fr&gl=FR&ceid=FR:fr" target="_blank" rel="noopener">🔎 Toute l\'actualité</a>';
+  if (!S.news) return '<h4>📰 Qualitatif</h4><p class="small muted">Chargement… · ' + link + '</p>';
+  if (!list.length) return '<p class="small muted">📰 Pas d\'article relevé · ' + link + '</p>';
+  var shown = list.slice(0, 5),
+    read = shown.some(function (n) {
+      return n.v != null;
+    });
+  return (
+    '<h4>📰 Qualitatif <span class="muted small">· 30 jours</span></h4><ul class="annews">' +
+    shown
+      .map(function (n) {
+        var r = newsRead(n);
+        return (
+          '<li class="' +
+          r.cls +
+          '"><span class="' +
+          r.cls +
+          '" title="' +
+          esc(r.lab) +
+          '">' +
+          r.ico +
+          '</span><div><a href="' +
+          esc(ES.safeUrl ? ES.safeUrl(n.u) || '#' : n.u) +
+          '" target="_blank" rel="noopener">' +
+          esc(n.t) +
+          '</a><small>' +
+          (n.v != null
+            ? '<b class="' + r.cls + '">' + esc(r.lab) + '</b>' + (n.r ? ' : ' + esc(n.r) : '') + ' · '
+            : '') +
+          esc([shortDate(n.d), n.s].filter(Boolean).join(' · ')) +
+          '</small></div></li>'
+        );
+      })
+      .join('') +
+    '</ul><p class="small">' +
+    link +
+    ' <span class="muted">· ' +
+    (read
+      ? "↑ hausse possible, ↓ baisse possible, → neutre, · sans rapport avec la société : lecture du titre par une IA (Claude), pas de l'article ; à vérifier avant de décider."
+      : '⚠️ / ✅ : repérés par mots-clés dans le titre, à lire avant de décider.') +
+    '</span></p>' +
+    (read ? aiTrackLine('t') : '')
+  );
+}
+/** Lecture d'un titre : effet possible sur le cours lu par l'IA (n.v : version de la lecture ; n.p : 0 si sans rapport ; n.i : up /
+ *  down / flat), sinon classement par mots-clés (n.k). → { cls, ico, lab } */
+function newsRead(n) {
+  if (n.v == null)
+    return n.k === 'neg'
+      ? { cls: 'neg', ico: '⚠️', lab: 'mot-clé négatif' }
+      : n.k === 'pos'
+        ? { cls: 'pos', ico: '✅', lab: 'mot-clé positif' }
+        : { cls: 'n', ico: '•', lab: '' };
+  if (!n.p) return { cls: 'off', ico: '·', lab: 'Sans rapport' };
+  return n.i === 'up'
+    ? { cls: 'up', ico: '↑', lab: 'Hausse possible' }
+    : n.i === 'down'
+      ? { cls: 'down', ico: '↓', lab: 'Baisse possible' }
+      : { cls: 'flat', ico: '→', lab: 'Neutre' };
+}
 /** Parties chiffrées de l'analyse : comptes publiés (4 exercices), gestion du capital (dividendes, rachats, nombre
  *  d'actions) et résultats publiés (fiches Euro Signal). */
 function anExtraParts(o) {
@@ -714,7 +940,16 @@ function analysisCard(isin, sym, full) {
     );
   if (o.cashNet != null) F += mv('F', o.cashNet > 0 ? 0.5 : 0, 'trésorerie nette');
   if (o.roe != null) F += mv('F', o.roe > 0.15 ? 0.5 : o.roe < 0 ? -1 : 0, o.roe < 0 ? 'ROE négatif' : 'ROE > 15 %');
+  var NW = newsOf(o),
+    nNeg = NW.filter(function (n) {
+      return n.k === 'neg';
+    }),
+    nPos = NW.filter(function (n) {
+      return n.k === 'pos';
+    });
   var K = 5;
+  K += mv('K', nPos.length ? 1 : 0, 'actualité favorable');
+  K += mv('K', nNeg.length ? -1.5 : 0, 'actualité défavorable');
   if (r.vx >= 1.5) K += mv('K', 1.5, '🔊 volumes en hausse');
   if (bumpOf(r) != null) K += mv('K', 1, '📣 bond sur gros volume');
   if (o.rev != null)
@@ -841,6 +1076,28 @@ function analysisCard(isin, sym, full) {
   if (r.mom != null && r.mom > 200)
     add(cons, 1, 'déjà +' + Math.round(r.mom) + ' % sur un an : chutes plus fréquentes');
   if (o.crash) add(cons, 2, 'marché en baisse de plus de 20 % sur un an (krach du momentum)');
+  if (nNeg.length)
+    add(
+      cons,
+      3.5,
+      'actualité : « ' +
+        nNeg[0].t.slice(0, 90) +
+        (nNeg[0].t.length > 90 ? '…' : '') +
+        ' » (' +
+        shortDate(nNeg[0].d) +
+        ')'
+    );
+  if (nPos.length)
+    add(
+      pros,
+      1.6,
+      'actualité : « ' +
+        nPos[0].t.slice(0, 90) +
+        (nPos[0].t.length > 90 ? '…' : '') +
+        ' » (' +
+        shortDate(nPos[0].d) +
+        ')'
+    );
   var top = function (L) {
     return L.sort(function (a, b) {
       return b[0] - a[0];
@@ -1164,7 +1421,10 @@ function analysisCard(isin, sym, full) {
         '</p></div>'
       : '') +
     '</div>';
+  h += comptesBlock(o, comptesOf(o));
+  h += newsBlock(o, NW);
   // 📊 Le détail : petits plis, pour ne lire que ce qui intéresse (inspiré d'une analyse complète, en plus court)
+  o.news = NW;
   var ex = anExtraParts(o),
     sub = function (title, body, k) {
       // data-k : le pli reste ouvert d'une fiche à l'autre et après chaque mise à jour de l'écran
@@ -1435,7 +1695,7 @@ function analysisCard(isin, sym, full) {
     sub('🏦 Gestion du capital' + mut(ex.capT), ex.cap, 'an-cap') +
     sub('👔 Dirigeants' + mut(dirT), dirB, 'an-dir') +
     sub('🧮 Score de conviction · ' + fmtN(score, 1) + '/10', convH, 'an-conv') +
-    '<p class="small muted ansrc">Sources : Yahoo Finance (cours, comptes, analystes) · registres AMF, FI, FSMA, AFM (dirigeants) · AMF, Consob, CNMV, AFM, FSMA, Bundesanzeiger, FCA (ventes à découvert) · communiqués (rachats, résultats : BPA publié face au consensus figé à la publication) · données du ' +
+    '<p class="small muted ansrc">Sources : Yahoo Finance (cours, comptes, analystes) · registres AMF, FI, FSMA, AFM (dirigeants) · AMF, Consob, CNMV, AFM, FSMA, Bundesanzeiger, FCA (ventes à découvert) · Google News (presse) · communiqués (rachats, résultats : BPA publié face au consensus figé à la publication) · données du ' +
     shortDate(S.today) +
     '.' +
     (idL ? '<br>' + esc(idL) + '.' : '') +
@@ -3455,8 +3715,7 @@ var RSORT = {
   ],
 };
 function vClassement() {
-  if (!rankData())
-    return '<p class="muted pad">Classement indisponible : il revient avec le prochain calcul du soir.</p>';
+  if (!rankData()) return vInsRank();
   if (!S.cycle && !S.secLoaded) loadSectors();
   var R = rankData(),
     f = (S.rf = S.rf || {});
@@ -3912,4 +4171,550 @@ function vClassement() {
     'investissement, ni recommandation personnalisée. Les performances passées ne préjugent pas des performances futures ; ' +
     "l'auteur peut détenir des titres cités.</p>";
   return h;
+}
+function vInsRank() {
+  var f = S.filters,
+    keys = Object.keys(S.inst).filter(function (i) {
+      return !S.inst[i].benchmark;
+    });
+  if (!keys.length) return emptyState();
+  var from7 = ES.addDays(S.today, -7),
+    ready = 0,
+    recent = 0,
+    withBuys = 0,
+    topN = 0;
+  keys.forEach(function (i) {
+    var c = S.computed[i];
+    if (c.dec.send) ready++;
+    if (c.score.buys.length) withBuys++;
+    if (c.score.buys.length && c.score.total >= S.cfg.alerts.minScore && c.uni.status === 'retenu') topN++;
+    if (
+      c.score.buys.some(function (t) {
+        return ES.availDate(t) >= from7;
+      })
+    )
+      recent++;
+  });
+  var srcs = Object.keys(S.src).map(function (n) {
+    return srcState(S.src[n]);
+  });
+  var srcBad = srcs.filter(function (s) {
+    return s.k === 'bad';
+  }).length;
+  var q = ES.norm(f.q),
+    W = S.cfg.weights.insiders;
+  var QUICK = {
+    buys: [
+      'Avec achats de dirigeants',
+      function (c) {
+        return c.score.buys.length > 0;
+      },
+    ],
+    deep: [
+      'Décote ≥ ' + W.discountBigPct + ' %',
+      function (c) {
+        return c.score.discount && c.score.discount.pct >= W.discountBigPct;
+      },
+    ],
+    dg30: [
+      'DG/DAF < ' + ((S.cfg.selection || {}).recentDays || 30) + ' jours',
+      function (c, i) {
+        var g = dgInfo(i);
+        return !!(g && g.recent);
+      },
+    ],
+    conv3: [
+      'Convergence ≥ 3 sur 5',
+      function (c, i) {
+        var v = convOf(i);
+        return !!(v && v.n >= 3);
+      },
+    ],
+    secTrend: [
+      '🔥 Secteur en tendance',
+      function (c, i) {
+        var t = secTrendOf(i);
+        return !!(t && (t.trending || t.emerging));
+      },
+    ],
+    cycUp: [
+      '🔄 Porté par le cycle',
+      function (c, i) {
+        var f = cycOf(i);
+        return !!(f && f.fit === 'up');
+      },
+    ],
+    liq: [
+      '💧 Liquide (≥ 1 M€/jour)',
+      function (c, i) {
+        var q = liqOf(i);
+        return !!(q && q.tone === 'good');
+      },
+    ],
+    fs8: [
+      'F-score 8 ou 9',
+      function (c, i) {
+        var a = S.inst[i] && S.inst[i].accounts;
+        return !!(a && a.fscore && !a.fscore.na && a.fscore.f9 >= 8);
+      },
+    ],
+    ivCheap: [
+      '💎 Sous sa valeur intrinsèque',
+      function (c, i) {
+        return ES.valueCheap(S.inst[i] && S.inst[i].value);
+      },
+    ],
+    belowBook: [
+      '📘 Sous sa valeur comptable',
+      function (c, i) {
+        var v = S.inst[i] && S.inst[i].value;
+        return !!(v && !v.na && !v.negEquity && v.pb != null && v.pb < 1);
+      },
+    ],
+    all: [
+      'Tous les titres',
+      function () {
+        return true;
+      },
+    ],
+  };
+  var qsel = (Array.isArray(f.quick) ? f.quick : [f.quick || 'buys']).filter(function (k) {
+    return QUICK[k] && k !== 'all';
+  });
+  var qf = function (c, i) {
+    return qsel.every(function (k) {
+      return QUICK[k][1](c, i);
+    });
+  };
+  var list = keys.filter(function (i) {
+    var x = S.inst[i],
+      c = S.computed[i];
+    if (q && ES.norm([x.name, x.isin, x.ticker].join(' ')).indexOf(q) < 0) return false;
+    if (x.secondary && !q) return false; // ligne secondaire sans cours : seulement par la recherche
+    if (f.country && x.country !== f.country) return false;
+    if (f.sector && secOf(x) !== f.sector) return false;
+    if (f.advice && (!c.score.buys.length || adviceOf(i).key !== f.advice)) return false;
+    if (f.figures && f.figures.length && f.figures.indexOf(figOf(i)) < 0) return false;
+    if (f.plans && f.plans.length && f.plans.indexOf(planVerdict(i)) < 0) return false;
+    if (f.timing && f.timing.length && !timingOk(i, f.timing)) return false;
+    return qf(c, i);
+  });
+  var dv = function (i) {
+    var d = S.computed[i].score.discount;
+    return d ? d.pct : -999;
+  };
+  var mv = function (i) {
+    var v = S.inst[i] && S.inst[i].value;
+    return v && v.marginPct != null ? v.marginPct : -9999;
+  };
+  var AVR = { priority: 0, watch: 1, wait: 2, avoid: 3 },
+    av = function (i) {
+      var a = adviceOf(i);
+      return a && AVR[a.key] != null ? AVR[a.key] : 4;
+    };
+  var sorters = {
+    advice: function (a, b) {
+      return av(a) - av(b) || S.computed[b].score.total - S.computed[a].score.total;
+    },
+    discount: function (a, b) {
+      return dv(b) - dv(a) || S.computed[b].score.total - S.computed[a].score.total;
+    },
+    value: function (a, b) {
+      return mv(b) - mv(a) || S.computed[b].score.total - S.computed[a].score.total;
+    },
+    score: function (a, b) {
+      return S.computed[b].score.total - S.computed[a].score.total;
+    },
+    event: function (a, b) {
+      return (S.computed[b].score.lastEventDate || '') < (S.computed[a].score.lastEventDate || '') ? -1 : 1;
+    },
+    name: function (a, b) {
+      return (S.inst[a].name || a).localeCompare(S.inst[b].name || b, 'fr');
+    },
+  };
+  list.sort(sorters[f.sort] || sorters.advice);
+  var ctry = {},
+    secs = {};
+  keys.forEach(function (i) {
+    if (S.inst[i].country) ctry[S.inst[i].country] = 1;
+    var sc = secOf(S.inst[i]);
+    if (sc && qf(S.computed[i], i)) secs[sc] = (secs[sc] || 0) + 1;
+  });
+  var h =
+    '<section class="hero"><h2>Où les dirigeants achètent-ils ?</h2>' +
+    (rankData()
+      ? '<p class="small">Ancien classement, fondé sur les achats de dirigeants : conservé pour comparaison jusqu\'à la revue du 31/01/2027. La sélection du lundi vient du classement tendance + comptes.</p>'
+      : '') +
+    '<p><button type="button" class="linkbtn" data-a="guide">📖 Lire une fiche en 30 s</button> · <button type="button" class="linkbtn" data-a="proof">Méthode et résultats →</button></p></section>';
+  h +=
+    '<section class="summary">' +
+    (S.cfg.alerts.buyEmails === false
+      ? stat(
+          'Très forts ★★★★',
+          String(topN),
+          topN ? 'note ≥ ' + ES.note(S.cfg.alerts.minScore, S.cfg) : "aucun aujourd'hui",
+          'classement',
+          topN ? 'good' : ''
+        )
+      : stat(
+          'Alertes prêtes',
+          String(ready),
+          ready ? 'à regarder en priorité' : "aucune aujourd'hui",
+          'alertes',
+          ready ? 'good' : ''
+        )) +
+    stat(
+      'Achats cette semaine',
+      String(recent),
+      withBuys + ' sur ' + S.cfg.insiders.windowMonths + ' mois',
+      'inities'
+    ) +
+    '</section>' +
+    (srcBad
+      ? '<p class="mood mood-fear"><b>⚠️ ' +
+        srcBad +
+        ' source(s) de données en échec</b> — détail dans Aide → État des données.</p>'
+      : '');
+  var mood = S.snapshot && S.snapshot.market && S.snapshot.market.mood;
+  if (mood && (mood.key === 'fear' || mood.key === 'greed'))
+    h +=
+      '<p class="mood mood-' +
+      esc(mood.key) +
+      '"><b>' +
+      mood.icon +
+      ' Humeur du marché : ' +
+      esc(mood.label) +
+      '</b> — ' +
+      esc(mood.text) +
+      '</p>';
+  if (!S.cycle && !S.secLoaded) loadSectors();
+  h += cycleCard(true);
+  h += selectionCard();
+  h +=
+    '<div class="segs" role="group" aria-label="Filtres rapides">' +
+    Object.keys(QUICK)
+      .map(function (k) {
+        // nombre de résultats si l'on coche ce filtre, en plus de ceux déjà cochés (jamais « 15 » puis une liste vide)
+        var others = qsel.filter(function (o) {
+          return o !== k;
+        });
+        var n =
+          k === 'all'
+            ? keys.length
+            : keys.filter(function (i) {
+                var c = S.computed[i];
+                return (
+                  QUICK[k][1](c, i) &&
+                  others.every(function (o) {
+                    return QUICK[o][1](c, i);
+                  })
+                );
+              }).length;
+        var on = k === 'all' ? !qsel.length : qsel.indexOf(k) > -1;
+        return (
+          '<button class="' +
+          (on ? 'on' : '') +
+          '" aria-pressed="' +
+          on +
+          '" data-a="quick" data-v="' +
+          k +
+          '">' +
+          (k === 'all' ? '' : '<span class="box" aria-hidden="true">' + (on ? '☑' : '☐') + '</span> ') +
+          QUICK[k][0] +
+          ' <span class="count">' +
+          n +
+          '</span></button>'
+        );
+      })
+      .join('') +
+    '</div>';
+  var nSel = (f.country ? 1 : 0) + (f.sector ? 1 : 0) + (f.advice ? 1 : 0) + (f.sort && f.sort !== 'advice' ? 1 : 0);
+  h +=
+    '<div class="toolbar"><input id="f-q" type="search" placeholder="Rechercher une société" value="' +
+    esc(f.q) +
+    '" data-f="q" aria-label="Rechercher"></div>' +
+    '<details class="card fold ffold" data-k="fsel"' +
+    (nSel ? ' open' : '') +
+    '><summary>Pays, secteur, avis, tri' +
+    (nSel ? ' <span class="chip good">' + nSel + '</span>' : '') +
+    '</summary><div class="toolbar">' +
+    '<select id="f-country" data-f="country" aria-label="Pays"><option value="">Tous les pays</option>' +
+    Object.keys(ctry)
+      .sort()
+      .map(function (c) {
+        return (
+          '<option value="' +
+          c +
+          '"' +
+          (f.country === c ? ' selected' : '') +
+          '>' +
+          flagTxt(c) +
+          (COUNTRIES[c] || c) +
+          '</option>'
+        );
+      })
+      .join('') +
+    '</select>' +
+    '<select id="f-sector" data-f="sector" aria-label="Secteur"><option value="">Tous les secteurs</option>' +
+    Object.keys(secs)
+      .sort(function (a, b) {
+        return a.localeCompare(b, 'fr');
+      })
+      .map(function (c) {
+        return (
+          '<option value="' +
+          esc(c) +
+          '"' +
+          (f.sector === c ? ' selected' : '') +
+          '>' +
+          esc(c) +
+          ' (' +
+          secs[c] +
+          ')</option>'
+        );
+      })
+      .join('') +
+    '</select>' +
+    (function () {
+      var AV = [
+          ['priority', '🟢 À étudier en priorité'],
+          ['watch', '🟡 À surveiller'],
+          ['avoid', "🔴 Éviter pour l'instant"],
+          ['wait', '⚪ Attendre'],
+        ],
+        cnt = {};
+      keys.forEach(function (i) {
+        var c = S.computed[i];
+        if (c.score.buys.length && qf(c, i)) {
+          var k = adviceOf(i).key;
+          cnt[k] = (cnt[k] || 0) + 1;
+        }
+      });
+      return (
+        '<select id="f-advice" data-f="advice" aria-label="Avis"><option value="">Tous les avis</option>' +
+        AV.map(function (o) {
+          return (
+            '<option value="' +
+            o[0] +
+            '"' +
+            (f.advice === o[0] ? ' selected' : '') +
+            '>' +
+            o[1] +
+            ' (' +
+            (cnt[o[0]] || 0) +
+            ')</option>'
+          );
+        }).join('') +
+        '</select>'
+      );
+    })() +
+    '<select id="f-sort" data-f="sort" aria-label="Tri">' +
+    [
+      ['advice', "Trier par avis (🟢 d'abord)"],
+      ['discount', 'Trier par décote'],
+      ['value', 'Trier par marge de sécurité'],
+      ['score', 'Trier par note'],
+      ['event', 'Trier par date'],
+      ['name', 'Trier par nom'],
+    ]
+      .map(function (o) {
+        return (
+          '<option value="' + o[0] + '"' + ((f.sort || 'advice') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'
+        );
+      })
+      .join('') +
+    '</select></div></details>';
+  h += (function () {
+    var cf = {},
+      cp = {},
+      ct = {},
+      any = false,
+      seen = 0;
+    keys.forEach(function (i) {
+      if (!qf(S.computed[i], i)) return;
+      seen++;
+      var k = figOf(i),
+        v = planVerdict(i);
+      if (k) {
+        cf[k] = (cf[k] || 0) + 1;
+        any = true;
+      }
+      if (v) cp[v] = (cp[v] || 0) + 1;
+      var pl = planFor(i);
+      if (pl)
+        TIMING.forEach(function (t) {
+          if (t[2](pl)) ct[t[0]] = (ct[t[0]] || 0) + 1;
+        });
+    });
+    if (!any) {
+      if (!seen) return ''; // aucune société avec ces filtres : rien à annoncer
+      if (S.mode === 'remote' && !S.detailLoaded)
+        return (
+          '<details class="card fold ffold" data-k="ffilters" open><summary>Tendance et plan d\'entrée</summary><p class="small">' +
+          (S.detailLoading
+            ? 'Calcul des tendances à partir des cours… (quelques secondes)'
+            : "Les tendances (canal haussier, canal baissier, biseau…) et les plans d'entrée seront calculés automatiquement dès ce soir. Pour les obtenir tout de suite, je les calcule à partir des cours :") +
+          '</p>' +
+          (S.detailLoading
+            ? ''
+            : '<button class="primary" data-a="figLoad">Calculer les tendances maintenant</button>') +
+          '</details>'
+        );
+      return '<p class="muted small">Tendances indisponibles : cours non chargés pour ces sociétés.</p>';
+    }
+    var chip = function (act, k, txt, n, on, tone) {
+      return (
+        '<button class="fchip ' +
+        (tone || '') +
+        (on ? ' on' : '') +
+        '" aria-pressed="' +
+        on +
+        '" data-a="' +
+        act +
+        '" data-v="' +
+        k +
+        '"><span aria-hidden="true">' +
+        (on ? '☑' : '☐') +
+        '</span> ' +
+        txt +
+        ' <span class="count">' +
+        (n || 0) +
+        '</span></button>'
+      );
+    };
+    var nf = (f.figures || []).length + (f.plans || []).length + (f.timing || []).length;
+    return (
+      '<details class="card fold ffold" data-k="ffilters"' +
+      (nf ? ' open' : '') +
+      "><summary>Tendance et plan d'entrée" +
+      (nf ? ' <span class="chip good">' + nf + ' filtre' + (nf > 1 ? 's' : '') + '</span>' : '') +
+      '</summary>' +
+      '<div class="fchips">' +
+      Object.keys(ES.FIGURES)
+        .map(function (k) {
+          var F = ES.FIGURES[k];
+          return chip('figT', k, F[0] + ' ' + F[1], cf[k], (f.figures || []).indexOf(k) > -1, F[2]);
+        })
+        .join('') +
+      '</div>' +
+      '<div class="fchips">' +
+      PLANS.map(function (o) {
+        return chip('planT', o[0], o[1], cp[o[0]], (f.plans || []).indexOf(o[0]) > -1);
+      }).join('') +
+      '</div>' +
+      '<p class="small fgrp">⏱️ Repères de timing <span class="muted">(cumulables : tous doivent être vrais)</span></p><div class="fchips">' +
+      TIMING.map(function (t) {
+        return chip('timT', t[0], t[1], ct[t[0]], (f.timing || []).indexOf(t[0]) > -1, 'good').replace(
+          '<button ',
+          '<button title="' + esc(t[3]) + '" '
+        );
+      }).join('') +
+      '</div>' +
+      xpi(
+        "Une société est gardée si elle correspond à l'une des tendances cochées <b>et</b> à l'un des plans cochés <b>et</b> à tous les repères de timing cochés. Les repères de timing servent à choisir le moment d'entrée sur un dossier déjà bon, pas à choisir la société ; leur effet est mesuré dans le journal de bord."
+      ) +
+      (nf ? '<button class="link" data-a="fClear">Tout décocher</button>' : '') +
+      '</details>'
+    );
+  })();
+  h +=
+    '<details class="help"><summary>Comment lire ce tableau ?</summary><ul class="plain">' +
+    '<li><b>Feux</b> : 👔 dirigeants · 💎 valeur · 📊 comptes · 📈 tendance · 🔥 secteur · 🔄 cycle · 💧 liquidité · 🧭 moment d\'achat. <span class="t-good">●</span> favorable, <span class="t-mid">●</span> à surveiller, <span class="t-bad">●</span> défavorable, gris : inconnu ou simple repère (🔄 cycle : sans effet mesuré).</li>' +
+    '<li><b>Décote</b> : de combien le prix payé par le dirigeant était sous le plus haut des 52 semaines. <span class="disc deep">−40 % et plus</span> <span class="disc mid">−25 à −40 %</span> <span class="disc low">moins de −25 %</span></li>' +
+    "<li><b>Prix payé / cours</b> : sur la barre des 52 dernières semaines (plus bas à gauche, plus haut à droite), ○ = prix payé par le dirigeant, ■ = cours actuel. Carré à droite du rond : le cours a monté depuis l'achat.</li>" +
+    "<li><b>Depuis l'achat</b> : évolution du cours depuis le prix payé.</li>" +
+    '<li><b>Note /100</b> : force du signal (initiés, rachats, résultats, tendance). Très fort à partir de ' +
+    ES.note(S.cfg.alerts.minScore, S.cfg) +
+    ". L'avis, lui, tient compte des risques.</li>" +
+    '<li><b>Attention</b> : une forte décote ne garantit pas le point bas. En 2026, le DG de Rheinmetall a acheté à −21 %, −37 % et −42 % avant de nouvelles baisses ; seul son achat à −52 %, au plus bas, a rapporté rapidement.</li></ul></details>';
+  h +=
+    '<div class="tablewrap"><table class="grid cards"><thead><tr><th>Société</th><th>Décote</th><th>Prix payé <span class="lg-dot">○</span> / cours <span class="lg-sq">■</span></th><th class="num">Depuis l\'achat</th><th class="num">Note</th><th>Avis</th></tr></thead><tbody>';
+  list.slice(0, S.limit).forEach(function (i) {
+    var x = S.inst[i],
+      c = S.computed[i],
+      d = c.score.discount,
+      r = d && (S.refs[i] || {})[d.id];
+    var who = d
+      ? 'payé ' +
+        fmtN(d.paid) +
+        ' le ' +
+        shortDate(d.date) +
+        ' · ' +
+        esc(shortName(d.person)) +
+        (d.ceo ? ' (DG/DAF)' : '')
+      : c.score.buys.length
+        ? c.score.buys.length + ' achat(s), cours indisponibles'
+        : 'aucun achat récent';
+    h +=
+      '<tr class="rowlink" data-a="open" data-i="' +
+      i +
+      '" tabindex="0"><td class="c-name"><b>' +
+      flag(x.country) +
+      esc(x.name || i) +
+      '</b><small>' +
+      esc([x.ticker, secOf(x)].filter(Boolean).join(' · ') || i) +
+      '</small>' +
+      feuxHtml(i) +
+      '</td>' +
+      '<td data-l="Décote">' +
+      discPill(d) +
+      '<small>' +
+      who +
+      '</small></td>' +
+      '<td data-l="Payé ○ / cours ■">' +
+      rangeBar(
+        r && r.today && r.today.paidPos52 != null ? r.today.paidPos52 : d && d.pos52,
+        r && r.today ? r.today.currentPos52 : null
+      ) +
+      '</td>' +
+      '<td class="num" data-l="Depuis l\'achat">' +
+      (r && r.available && !r.outOfRange
+        ? '<span class="' + (r.currentVsPaidPct >= 0 ? 'pos' : 'neg') + '">' + pct(r.currentVsPaidPct) + '</span>'
+        : '<span class="muted">n.d.</span>') +
+      '</td>' +
+      '<td class="num scorecell" data-l="Note">' +
+      (c.score.buys.length ? starsHtml(c.score.total) : '') +
+      '<span class="big">' +
+      ES.note(c.score.total, S.cfg) +
+      '</span></td>' +
+      '<td data-l="Avis">' +
+      (c.score.buys.length ? advBadge(adviceOf(i)) + dgChip(i) : statusChip(i)) +
+      '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  if (!list.length) h += '<p class="muted pad">Aucune société ne correspond. Essayez « Tous les titres ».</p>';
+  if (list.length > S.limit)
+    h +=
+      '<p class="pad"><button class="ghost" data-a="more">Afficher ' +
+      Math.min(100, list.length - S.limit) +
+      ' de plus (' +
+      list.length +
+      ' au total)</button></p>';
+  // une recherche porte aussi sur toutes les sociétés cotées, même sans achat de dirigeant (TotalEnergies, Vusion…)
+  if (f.q && f.q.trim().length >= 2) {
+    var shown = {};
+    list.forEach(function (i) {
+      shown[i] = 1;
+    });
+    h += coSearch(f.q, shown, 20);
+  }
+  return h;
+}
+function stat(label, big, small, view, kind) {
+  return (
+    '<button class="stat ' +
+    (kind || '') +
+    '" data-a="view" data-v="' +
+    view +
+    '"><span class="lbl">' +
+    label +
+    '</span><span class="val">' +
+    big +
+    '</span><span class="sub">' +
+    small +
+    '</span></button>'
+  );
+}
+function emptyState() {
+  return '<div class="empty"><h2>Aucun titre pour l\'instant</h2><p>Les données du jour ne contiennent encore aucune déclaration. Revenez après le passage du soir.</p></div>';
 }

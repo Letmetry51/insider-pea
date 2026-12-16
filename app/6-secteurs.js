@@ -22,13 +22,13 @@ function loadSectors() {
       } catch (e) {
         S.cycle = null;
       }
-      if (['secco', 'classement', 'semaine', 'fiche'].indexOf(S.view) > -1) render();
+      if (['secteurs', 'secco', 'classement', 'semaine', 'fiche'].indexOf(S.view) > -1) render();
     })
     .catch(function (e) {
       S.secLoaded = true;
       S.secLoading = false;
       S.secError = (e && e.message) || 'illisible';
-      if (S.view === 'secco') render();
+      if (S.view === 'secteurs' || S.view === 'secco') render();
     });
 }
 function secName(k) {
@@ -41,6 +41,91 @@ function pc100(v) {
 }
 function capTxt(v) {
   return v == null ? 'n.d.' : v >= 1e9 ? fmtN(v / 1e9, v >= 1e10 ? 0 : 1) + ' Md€' : fmtN(v / 1e6, 0) + ' M€';
+}
+/** Chiffre clé en ligne : libellé + valeur colorée (vert si positif, rouge si négatif). */
+function kvNum(label, v, txt) {
+  return v == null || !isFinite(v)
+    ? null
+    : '<span class="nw">' +
+        label +
+        ' <b class="' +
+        (v >= 0 ? 'pos' : 'neg') +
+        '">' +
+        String(txt).replace(' %', '\u00a0%') +
+        '</b></span>';
+}
+function secStock(x, role) {
+  if (!x) return '';
+  var sym = esc(x.symbol);
+  var fa = [
+    x.analysts ? x.analysts + ' analystes' + (x.upside != null ? ', objectif moyen ' + pc100(x.upside) : '') : null,
+    x.revUp30 != null && x.revDown30 != null
+      ? 'prévisions relevées ' + x.revUp30 + ' fois, abaissées ' + x.revDown30 + ' fois en 30 jours'
+      : null,
+    x.lastSurprise
+      ? 'derniers résultats ' +
+        (x.lastSurprise[1] >= 0 ? 'au-dessus' : 'en dessous') +
+        ' du consensus (' +
+        pct(x.lastSurprise[1]) +
+        ', ' +
+        shortDate(x.lastSurprise[0]) +
+        ')'
+      : null,
+    x.instPct != null ? Math.round(x.instPct * 100) + ' % du capital détenu par des institutionnels' : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  var d = S.sec.daily && S.sec.daily[x.symbol],
+    open = S.secOpen && S.secOpen[x.symbol];
+  var h =
+    '<div class="secst"><div class="secst-h"><span class="chip ' +
+    (role === 'leader' ? 'pos-leader' : 'pos-challenger') +
+    '">' +
+    (role === 'leader' ? '🏆 Leader' : '🚀 Challenger') +
+    '</span> ' +
+    coName(x, true) +
+    ' <span class="muted small">' +
+    sym +
+    '</span>' +
+    (x.pea === false ? ' <span class="chip bad">hors PEA</span>' : '') +
+    '</div><p class="secst-k">' +
+    [
+      capTxt(x.capEur),
+      kvNum('force 6 mois', x.rs6, pc100(x.rs6)),
+      kvNum('croissance', x.revGrowth, pc100(x.revGrowth)),
+      x.opMargin != null ? '<span class="nw">marge ' + fmtN(x.opMargin * 100, 0) + '\u00a0%</span>' : null,
+      kvNum('objectif', x.upside, pc100(x.upside)),
+    ]
+      .filter(Boolean)
+      .join(' · ') +
+    '</p>' +
+    (fa ? xpi(fa, 'Analystes') : '');
+  h +=
+    '<div class="row-btn">' +
+    (d && d.length >= 120
+      ? '<button class="link" data-a="secPlan" data-v="' +
+        sym +
+        '">' +
+        (open ? "Masquer le plan d'entrée" : "🧭 Plan d'entrée") +
+        '</button>'
+      : '') +
+    ' <button class="link" data-a="secCo" data-v="' +
+    sym +
+    '">📄 Fiche complète</button>' +
+    '</div>';
+  if (open && d) {
+    try {
+      var adj = ES.normalizeSeries(d),
+        esI = esIsinOfSym(x.symbol, x.isin),
+        pl = (esI && planFor(esI)) || ES.entryPlan(adj);
+      h += pl
+        ? planCard(esI || x.symbol, pl, adj)
+        : '<p class="muted small">Plan non calculable (historique trop court).</p>';
+    } catch (e) {
+      h += '<p class="muted small">Plan non calculable.</p>';
+    }
+  }
+  return h + '</div>';
 }
 /* ============ Fiche d'une société des secteurs (data/sectors-companies.json, lue à la demande) ============ */
 function coName(x, bold) {
@@ -706,7 +791,7 @@ function secValueCard(x, es) {
 function vSecCo() {
   var back =
     '<div class="crumbs"><button class="link" data-a="secBack">← ' +
-    (S.secFrom === 'semaine' ? 'Cette semaine' : 'Classement') +
+    (S.secFrom === 'classement' ? 'Opportunités' : 'Secteurs et thèmes') +
     '</button></div>';
   if (!S.secLoaded) {
     loadSectors();
@@ -1061,4 +1146,850 @@ function catBuyBox(sym, last) {
     esc(sym) +
     '">Je l\'ai vendu : arrêter le suivi</button></div></details></section>'
   );
+}
+function themeLL(t) {
+  var B = S.sec && S.sec.backtest;
+  return B && B.leadLag
+    ? B.leadLag.filter(function (x) {
+        return x.theme === t.key;
+      })[0] || null
+    : null;
+}
+function themeVerdict(t) {
+  var us = t.usRs13 > 0,
+    eu = t.euRs13 > 0,
+    ll = themeLL(t),
+    lead = ll && ll.corr && ll.corr['t+1'] >= 0.2;
+  if (us && !eu)
+    return [
+      'warn',
+      '🔭',
+      lead
+        ? "Amérique en hausse, Europe pas encore : fenêtre d'anticipation"
+        : 'Amérique en hausse, Europe pas encore : à surveiller',
+    ];
+  if (us && eu) return ['good', '🟢', "Porteur des deux côtés de l'Atlantique"];
+  if (!us && eu) return ['neutral', '🟡', "Europe en hausse sans l'Amérique : moins solide"];
+  return ['neutral', '⚪', "Thème à l'arrêt"];
+}
+function vSecteurs() {
+  if (!S.secLoaded) {
+    loadSectors();
+    return '<p class="muted pad">Chargement des secteurs…</p>';
+  }
+  if (!S.sec)
+    return (
+      '<div class="card"><h3>Secteurs</h3><p class="muted">' +
+      (S.secError === 'HTTP 404'
+        ? 'Le classement des secteurs sera disponible après la prochaine mise à jour du soir.'
+        : 'Classement indisponible (' + esc(S.secError) + ').') +
+      '</p></div>'
+    );
+  var X = S.sec,
+    G = X.groups || [],
+    h = '';
+  h +=
+    '<div class="toolbar"><input id="sec-q" type="search" placeholder="Rechercher une société cotée (TotalEnergies, Vusion…)" value="' +
+    esc(S.secQ || '') +
+    '" data-sq="q" aria-label="Rechercher une société cotée"></div>';
+  if (S.secQ && S.secQ.trim().length >= 2) h += coSearch(S.secQ, null, 30);
+  h +=
+    '<h2 class="vt">Secteurs et thèmes</h2><p class="muted small">' +
+    X.universe.n +
+    ' sociétés européennes ≥ ' +
+    fmtN(X.universe.minCapEur / 1e6, 0) +
+    ' M€ · cours au ' +
+    shortDate(X.asOf) +
+    " · un radar, pas une règle d'achat</p>";
+  var hTop = h;
+  h = '';
+  h +=
+    '<details class="card fold" data-k="sec-help"><summary>ℹ️ Comment lire ces indicateurs</summary><ul class="small">' +
+    '<li><b>Force 6 mois / 3 mois</b> : hausse du secteur par rapport au STOXX 600. Barre verte vers la droite = il fait mieux que le marché.</li>' +
+    '<li><b>En tendance</b> : part des sociétés du secteur au-dessus de leur moyenne des 40 dernières semaines. Plus de 60 % : la hausse est large, pas portée par une ou deux valeurs.</li>' +
+    '<li><b>Près des sommets</b> : part des sociétés à moins de 5 % de leur plus haut annuel.</li>' +
+    '<li><b>Analystes</b> : prévisions relevées moins prévisions abaissées sur 30 jours. Positif = les analystes deviennent plus optimistes.</li>' +
+    '<li><b>Résultats</b> : résultats au-dessus du consensus moins résultats en dessous.</li>' +
+    '<li><b>Volumes</b> : échanges plus forts les semaines de hausse (achats) ou de baisse (ventes).</li>' +
+    '<li><b>Rang</b> : moyenne des classements en force 6 mois, force 3 mois, part en tendance et part près des sommets. <b>▲ / ▼</b> : places gagnées ou perdues en 8 semaines.</li>' +
+    '<li>🌱 <b>Émergent</b> : au moins ' +
+    Math.max(5, Math.floor(G.length / 6)) +
+    ' places gagnées en 8 semaines, et plus fort que le STOXX 600 sur 3 mois. 📈 <b>En tendance</b> : parmi les 20 % premiers, plus fort que le STOXX 600 sur 6 mois, et au moins la moitié de ses sociétés au-dessus de leur moyenne 40 semaines.</li>' +
+    "<li>🧭 <b>Comment s'en servir</b> : comme un radar, pas comme un signal d'achat. Miser sur les secteurs émergents a fait −10,8 % par an face au marché ; croisés avec 🔊, ou avec toutes les règles pour les 5 sociétés de la semaine, les secteurs émergents ou en tendance n'apportent rien de plus (tests sur 29 ans). Le 🎯 prend d'office les sociétés d'un secteur qui monte quand leur propre hausse le justifie : rien à faire de plus. Pour une société qui vous intéresse, touchez « Surveiller » sur son plan d'entrée : un email part quand le cours entre dans la zone d'achat.</li>" +
+    "<li>🔎 <b>Recherche</b> : toutes les actions cotées des bourses de l'UE et de l'EEE, plus Londres et Zurich (hors PEA), même petites et sans achat de dirigeant.</li>" +
+    '<li>🏆 <b>Leader</b> : plus grosse capitalisation du secteur. 🚀 <b>Challenger</b> : la plus forte des 2e à 4e capitalisations. Touchez un nom pour sa fiche complète.</li></ul></details>';
+  var hHelp = h,
+    hCyc = cycleCard();
+  h = '';
+  // thèmes
+
+  var thRank = function (t) {
+    return ['🟢', '🔭', '🟡'].indexOf(themeVerdict(t)[1]) + 1 || 4;
+  };
+  (X.themes || [])
+    .slice()
+    .sort(function (a, b) {
+      return thRank(a) - thRank(b);
+    })
+    .forEach(function (t) {
+      var v = themeVerdict(t);
+      h +=
+        '<details class="fold thf" data-k="thf-' +
+        esc(t.key) +
+        '"><summary>' +
+        v[1] +
+        ' ' +
+        esc(t.name) +
+        ' <span class="muted small">· ' +
+        esc(v[2]) +
+        '</span></summary><section class="card theme ' +
+        v[0] +
+        '">' +
+        '<div class="mts">' +
+        mini(
+          '🇺🇸 3 mois',
+          pc100(t.usRs13),
+          t.usRs13,
+          -0.3,
+          0.3,
+          true,
+          'Sociétés américaines du thème (' + t.us.join(', ') + ') face au S&P 500'
+        ) +
+        mini('🇺🇸 6 mois', pc100(t.usRs26), t.usRs26, -0.3, 0.3, true, 'Face au S&P 500') +
+        mini('🇪🇺 3 mois', pc100(t.euRs13), t.euRs13, -0.3, 0.3, true, 'Chaîne européenne du thème face au STOXX 600') +
+        mini('🇪🇺 6 mois', pc100(t.euRs26), t.euRs26, -0.3, 0.3, true, 'Face au STOXX 600') +
+        (t.revisions != null
+          ? mini(
+              'Analystes',
+              (t.revisions >= 0 ? '+' : '') + Math.round(t.revisions * 100) + ' %',
+              t.revisions,
+              -1,
+              1,
+              true,
+              'Révisions de prévisions nettes à la hausse en 30 jours'
+            )
+          : '') +
+        '</div>' +
+        xpi(
+          '<p>Baromètre américain : ' +
+            esc(t.us.join(', ')) +
+            '. Barre verte vers la droite : fait mieux que son indice.</p>' +
+            (function () {
+              var ll = themeLL(t);
+              if (!ll || !ll.corr) return '';
+              var c1 = ll.corr['t+1'],
+                c0 = ll.corr['t+0'],
+                R = ll.rule || {},
+                A = ll.alwaysEU || {};
+              return (
+                '<p>Par le passé : ' +
+                (c0 >= 0.3
+                  ? 'la chaîne européenne a monté et baissé en même temps que le baromètre américain (corrélation ' +
+                    fmtN(c0, 2) +
+                    ')'
+                  : 'lien faible avec le baromètre américain') +
+                (c1 >= 0.2
+                  ? ', avec un mois de retard exploitable (' + fmtN(c1, 2) + ').'
+                  : ', mais sans retard exploitable le mois suivant (' + fmtN(c1, 2) + ').') +
+                (R.cagr != null && A.cagr != null
+                  ? ' Ne la détenir que quand le baromètre monte : ' +
+                    pc100(R.cagr) +
+                    ' par an, pire baisse ' +
+                    pc100(R.maxdd) +
+                    ', contre ' +
+                    pc100(A.cagr) +
+                    ' et ' +
+                    pc100(A.maxdd) +
+                    ' en la gardant toujours.'
+                  : '') +
+                '</p>'
+              );
+            })(),
+          'Détail'
+        ) +
+        secStock(t.leader, 'leader') +
+        secStock(t.challenger, 'challenger') +
+        '<details class="fold" data-k="th-' +
+        esc(t.key) +
+        '"><summary>Toute la chaîne (' +
+        (t.members || []).length +
+        ' sociétés)</summary><ul class="seclist">' +
+        (t.members || [])
+          .map(function (x) {
+            return '<li>' + coName(x) + ' <span class="muted">· ' + pc100(x.rs6) + ' sur 6 mois</span></li>';
+          })
+          .join('') +
+        '</ul></details></section></details>';
+    });
+  var hTh = h;
+  h = '';
+  // secteurs
+  var trend = G.filter(function (g) {
+      return g.trending;
+    }),
+    emer = G.filter(function (g) {
+      return g.emerging && !g.trending;
+    });
+
+  var grpCard = function (g, full) {
+    var mv = g.rank8w != null ? g.rank8w - g.rank : null;
+    var head =
+      '<span class="rk">' +
+      g.rank +
+      '</span> <b>' +
+      esc(secName(g.key)) +
+      '</b> ' +
+      (g.trending ? '<span class="chip good">En tendance</span> ' : '') +
+      (g.emerging ? '<span class="chip warn">Émergent</span> ' : '') +
+      (mv
+        ? '<span class="mv ' + (mv > 0 ? 'pos' : 'neg') + '">' + (mv > 0 ? '▲ ' : '▼ ') + Math.abs(mv) + '</span>'
+        : '');
+    var line =
+      '<p class="small muted">' +
+      g.n +
+      ' sociétés</p><div class="mts">' +
+      mini(
+        'Force 6 mois',
+        pc100(g.rs6),
+        g.rs6,
+        -0.3,
+        0.3,
+        true,
+        'Hausse du secteur sur 6 mois par rapport au STOXX 600'
+      ) +
+      mini(
+        'Force 3 mois',
+        pc100(g.rs3),
+        g.rs3,
+        -0.3,
+        0.3,
+        true,
+        'Hausse du secteur sur 3 mois par rapport au STOXX 600'
+      ) +
+      mini(
+        'En tendance',
+        Math.round(g.breadth * 100) + ' %',
+        g.breadth,
+        0,
+        1,
+        false,
+        'Part des sociétés au-dessus de leur moyenne 40 semaines'
+      ) +
+      mini(
+        'Près des sommets',
+        Math.round(g.highs * 100) + ' %',
+        g.highs,
+        0,
+        1,
+        false,
+        'Part des sociétés à moins de 5 % de leur plus haut annuel'
+      ) +
+      (g.revisions != null
+        ? mini(
+            'Analystes',
+            (g.revisions >= 0 ? '+' : '') + Math.round(g.revisions * 100) + ' %',
+            g.revisions,
+            -1,
+            1,
+            true,
+            'Révisions de prévisions nettes à la hausse sur 30 jours'
+          )
+        : '') +
+      (g.surprise != null
+        ? mini(
+            'Résultats',
+            (g.surprise >= 0 ? '+' : '') + Math.round(g.surprise * 100) + ' %',
+            g.surprise,
+            -1,
+            1,
+            true,
+            'Surprises de résultats nettes : au-dessus moins en dessous du consensus'
+          )
+        : '') +
+      (g.volume != null
+        ? '<div class="mt"><span class="mt-l">Volumes</span><b class="mt-v ' +
+          (g.volume > 0.15 ? 'pos' : g.volume < -0.15 ? 'neg' : '') +
+          '">' +
+          (g.volume > 0.15 ? '▲ achats' : g.volume < -0.15 ? '▼ ventes' : '= équilibrés') +
+          '</b></div>'
+        : '') +
+      '</div>';
+    if (!full)
+      return (
+        '<li class="grp">' +
+        head +
+        line +
+        '<p class="small">🏆 ' +
+        (g.leader ? coName(g.leader) : '—') +
+        (g.challenger ? ' · 🚀 ' + coName(g.challenger) : '') +
+        '</p></li>'
+      );
+    return (
+      '<section class="card grpc">' +
+      '<p class="grp-h">' +
+      head +
+      '</p>' +
+      line +
+      secStock(g.leader, 'leader') +
+      secStock(g.challenger, 'challenger') +
+      '<details class="fold" data-k="g-' +
+      esc(g.key) +
+      '"><summary>Les 5 plus fortes du secteur</summary><ul class="seclist">' +
+      (g.top || [])
+        .map(function (x) {
+          return '<li>' + coName(x) + ' <span class="muted">· ' + pc100(x.rs6) + ' sur 6 mois</span></li>';
+        })
+        .join('') +
+      '</ul></details></section>'
+    );
+  };
+  // un pli par secteur : rang, nom, force 6 mois et progression en 8 semaines ; le détail s'ouvre au toucher
+  var grpFold = function (g, ctx) {
+    var mv = g.rank8w != null ? g.rank8w - g.rank : null;
+    var k = 'gf' + ctx + '-' + g.key,
+      open = !!(S.openDet && S.openDet[k]);
+    var body = open
+      ? grpCard(g, true)
+          .replace(/<p class="grp-h">[\s\S]*?<\/p>/, '')
+          .replace('data-k="g-', 'data-k="g' + ctx + '-')
+      : '';
+    return (
+      '<details class="fold grpf' +
+      (open ? '' : ' lazy') +
+      '" data-k="' +
+      esc(k) +
+      '"><summary><span class="rk">' +
+      g.rank +
+      '</span> ' +
+      esc(secName(g.key)) +
+      ' <span class="muted small">· <span class="nw">6\u00a0mois ' +
+      String(pc100(g.rs6)).replace(/ /g, '\u00a0') +
+      '</span>' +
+      (mv ? ' · <span class="nw">' + (mv > 0 ? '▲\u00a0' : '▼\u00a0') + Math.abs(mv) + '</span>' : '') +
+      (g.trending && ctx === 'a' ? ' · en tendance' : '') +
+      '</span></summary>' +
+      body +
+      '</details>'
+    );
+  };
+  h += trend.length
+    ? trend
+        .map(function (g) {
+          return grpFold(g, 't');
+        })
+        .join('')
+    : '<p class="muted">Aucun secteur ne remplit les trois conditions aujourd\'hui (parmi les 20 % meilleurs, plus fort que le marché sur 6 mois, la moitié des sociétés en hausse).</p>';
+  var hTr = h;
+  h = '';
+  if (emer.length)
+    h += emer
+      .map(function (g) {
+        return grpFold(g, 'e');
+      })
+      .join('');
+  var hEm = h;
+  h = '';
+  h +=
+    '<details class="card fold" data-k="sec-all"><summary>📋 Tous les secteurs <span class="muted small">· ' +
+    G.length +
+    '</span></summary>' +
+    G.map(function (g) {
+      return grpFold(g, 'a');
+    }).join('') +
+    '</details>';
+  var hAll = h;
+  h = '';
+  // preuves
+  var B = X.backtest;
+  if (B && B.vsUniverse) {
+    var row = function (lbl, v, vs) {
+      if (!v || v.t == null) return '';
+      var ok = v.t >= 2,
+        bad = v.t <= -2;
+      return (
+        '<li><b>' +
+        lbl +
+        '</b> : ' +
+        pct(v.meanPerPeriod * 100) +
+        ' par période de 4 semaines ' +
+        (vs || "face à l'ensemble des sociétés") +
+        ' (t = ' +
+        fmtN(v.t, 1) +
+        ') → ' +
+        (ok
+          ? '<span class="pos">avantage mesuré</span>'
+          : bad
+            ? '<span class="neg">désavantage</span>'
+            : "pas d'écart net") +
+        '</li>'
+      );
+    };
+    h +=
+      '<div><p class="small muted">' +
+      B.periods +
+      ' périodes de 4 semaines, du ' +
+      shortDate(B.from) +
+      ' au ' +
+      shortDate(B.to) +
+      ", frais inclus. Comparaison avec l'ensemble des sociétés à poids égaux, qui a le même biais (univers d'aujourd'hui appliqué au passé).</p><ul>" +
+      row('Les 3 meilleurs secteurs', B.vsUniverse.top) +
+      row('Leurs leaders', B.vsUniverse.leaders) +
+      row('Leurs challengers', B.vsUniverse.challengers) +
+      row('Challenger plutôt que leader', B.challengerVsLeader, 'de plus que le leader') +
+      '</ul>';
+    var any = ['top', 'leaders', 'challengers'].some(function (k) {
+      return B.vsUniverse[k] && B.vsUniverse[k].t >= 2;
+    });
+    h +=
+      '<p class="small"><b>Conclusion :</b> ' +
+      (any
+        ? 'le classement a apporté un avantage mesurable sur la période.'
+        : "acheter mécaniquement les secteurs en tête n'a pas fait mieux que l'ensemble des sociétés. Ce classement sert de radar pour repérer les thèmes et les sociétés à étudier, pas de règle d'achat automatique ; la décision se prend avec le plan d'entrée et les achats des dirigeants.") +
+      '</p>';
+    var ST = B.stress;
+    if (ST && ST.grid) {
+      var gr = ST.grid.slice().sort(function (a, b) {
+          return (b.t || -9) - (a.t || -9);
+        }),
+        SIG = {
+          composite: 'Composite',
+          mom12: 'Momentum 12 m',
+          high52: 'Plus haut 52 s.',
+          emerging: 'Émergents',
+          volume: 'Volumes',
+          surprise: 'Surprises',
+          'composite+conservation': 'Composite (rotation réduite)',
+          'mom12+conservation': 'Momentum (rotation réduite)',
+        };
+      h +=
+        '<details class="fold" data-k="stress"><summary>🧪 Stress test : ' +
+        ST.trials +
+        ' variantes essayées</summary><p class="small muted">Les 8 meilleures variantes (sur ' +
+        ST.trials +
+        ') ; écart par an face à l\'ensemble des sociétés, frais inclus.</p><table class="cmp st"><thead><tr><th>Signal</th><th>Grp</th><th>Sem.</th><th>Écart/an</th><th>t</th></tr></thead><tbody>' +
+        gr
+          .slice(0, 8)
+          .map(function (g) {
+            return (
+              '<tr><th>' +
+              esc(SIG[g.signal] || g.signal) +
+              '</th><td>' +
+              g.top +
+              '</td><td>' +
+              g.step +
+              '</td><td class="' +
+              (g.excessPerYear > 0 ? 'pos' : 'neg') +
+              '">' +
+              pc100(g.excessPerYear) +
+              '</td><td>' +
+              fmtN(g.t, 1) +
+              '</td></tr>'
+            );
+          })
+          .join('') +
+        '</tbody></table>' +
+        '<ul class="small"><li>Meilleure variante : probabilité qu\'elle soit réelle, compte tenu des ' +
+        ST.trials +
+        ' essais (Deflated Sharpe) : <b>' +
+        Math.round(ST.deflatedSharpe * 100) +
+        ' %</b> (95 % exigés).</li>' +
+        (ST.placebo
+          ? '<li>Avant frais, la note composite fait mieux que <b>' +
+            Math.round(ST.placebo.pctBelow * 100) +
+            " %</b> des sélections de secteurs tirées au hasard : le signal existe, mais la rotation mensuelle et ses frais en absorbent l'essentiel.</li>"
+          : '') +
+        (ST.doubleCost
+          ? '<li>Frais doublés : ' + pct(ST.doubleCost.meanPerPeriod * 100) + " par période face à l'ensemble.</li>"
+          : '') +
+        (ST.crises || [])
+          .map(function (c) {
+            return (
+              '<li>Krach du ' +
+              shortDate(c.from) +
+              ' au ' +
+              shortDate(c.to) +
+              ' : 3 meilleurs secteurs ' +
+              pc100(c.top) +
+              ', ensemble des sociétés ' +
+              pc100(c.universeEW) +
+              ', STOXX 600 ' +
+              pc100(c.stoxx) +
+              '.</li>'
+            );
+          })
+          .join('') +
+        '</ul></details>';
+    }
+    var TR = B.trends;
+    if (TR && TR.themes)
+      h +=
+        '<details class="fold" data-k="trends"><summary>🔎 Recherches Google (test du ' +
+        shortDate(TR.at) +
+        ')</summary><ul class="small">' +
+        TR.themes
+          .map(function (r) {
+            return (
+              '<li><b>' +
+              esc(r.keyword) +
+              '</b> : ' +
+              (r.corrNext != null
+                ? 'hausse des recherches et chaîne européenne le mois suivant : corrélation ' +
+                  fmtN(r.corrNext, 2) +
+                  ' (même mois ' +
+                  fmtN(r.corrSame, 2) +
+                  ')'
+                : 'données indisponibles (Google limite les accès automatiques)') +
+              '</li>'
+            );
+          })
+          .join('') +
+        '</ul></details>';
+    var A = B.aiCase;
+    if (A && A.groups)
+      h +=
+        '<p class="small"><b>Cas de l\'IA</b> (ChatGPT le 30/11/2022) : ' +
+        A.groups
+          .filter(function (g) {
+            return g.firstTrending;
+          })
+          .map(function (g) {
+            return (
+              esc(secName(g.group)) +
+              ' détecté le ' +
+              shortDate(g.firstTrending) +
+              ' (' +
+              g.weeksAfterChatGPT +
+              ' semaine' +
+              (g.weeksAfterChatGPT > 1 ? 's' : '') +
+              ' après), puis leader ' +
+              pc100(g.leader12m) +
+              ' et challenger ' +
+              pc100(g.challenger12m) +
+              ' sur 12 mois contre ' +
+              pc100(g.stoxx12m) +
+              ' pour le STOXX 600'
+            );
+          })
+          .join(' ; ') +
+        '.</p>';
+    h += '</div>';
+  }
+  var hBt = h;
+  h = '';
+  h +=
+    '<p class="muted small pad">Méthode fixée à l\'avance, sans paramètre ajusté sur le passé : force relative sectorielle (Moskowitz et Grinblatt, 1999), avance des clients sur leurs fournisseurs (Cohen et Frazzini, 2008), révisions des analystes et surprises de résultats (Chan, Jegadeesh et Lakonishok, 1996). Révisions des analystes : historique constitué chaque semaine depuis le lancement, pas encore testable. Les tendances se détectent après leur démarrage, jamais avant. Ce n\'est pas un conseil en investissement.</p>';
+  var hFoot = h,
+    cy = S.cycle,
+    cyn = cy ? (cy.second ? cy.label + ' ou ' + cy.second.toLowerCase() : cy.label) : null;
+  var nGood = (X.themes || []).filter(function (t) {
+      return themeVerdict(t)[0] === 'good';
+    }).length,
+    nSoon = (X.themes || []).filter(function (t) {
+      return themeVerdict(t)[0] === 'warn';
+    }).length;
+  var names = function (A) {
+    return A.slice(0, 3)
+      .map(function (g) {
+        return secName(g.key);
+      })
+      .join(', ');
+  };
+  var fold = function (k, title, sub, body) {
+    return body
+      ? '<details class="card fold" data-k="' +
+          k +
+          '"><summary>' +
+          title +
+          (sub ? ' <span class="muted small">· ' + sub + '</span>' : '') +
+          '</summary>' +
+          body +
+          '</details>'
+      : '';
+  };
+  var tl = function (cls, ic, t, sub, k) {
+    return (
+      '<button class="dtile ' +
+      cls +
+      '" data-a="secOpen" data-v="' +
+      k +
+      '"><span class="dti" aria-hidden="true">' +
+      ic +
+      '</span><b>' +
+      t +
+      '</b><small>' +
+      esc(sub) +
+      '</small></button>'
+    );
+  };
+  var out =
+    hTop +
+    '<div class="dash">' +
+    tl('t-good', '📈', trend.length + ' en tendance', trend.length ? names(trend) : "aucun aujourd'hui", 'sec-trend') +
+    tl(
+      emer.length ? 't-warn' : '',
+      '🌱',
+      emer.length + ' émergent' + (emer.length > 1 ? 's' : ''),
+      emer.length ? names(emer) : 'forte remontée en 8 sem.',
+      'sec-emer'
+    ) +
+    tl(
+      't-val',
+      '🔄',
+      cyn ? cy.label : 'Cycle',
+      cyn ? 'phase du cycle' + (cy.second ? ' (incertaine)' : '') : 'non calculé',
+      'sec-cyc'
+    ) +
+    '</div>' +
+    fold('sec-trend', '📈 Secteurs en tendance', String(trend.length), hTr) +
+    fold('sec-emer', '🌱 Secteurs émergents', String(emer.length), emer.length ? hEm : '') +
+    fold('sec-cyc', '🔄 Cycle économique', '', hCyc) +
+    fold(
+      'sec-th',
+      '🧭 Thèmes',
+      (X.themes || []).length +
+        ' suivis' +
+        (nGood ? ' · 🟢 ' + nGood + ' porteur' + (nGood > 1 ? 's' : '') : '') +
+        (nSoon ? ' · 🔭 ' + nSoon : ''),
+      hTh
+    ) +
+    hAll +
+    fold('sec-bt', '📏 Le test historique et la méthode', '', hBt + hFoot) +
+    hHelp;
+  return out;
+}
+function vInities() {
+  var f = S.txFilter,
+    from = ES.windowStart(S.today, S.cfg.insiders.windowMonths),
+    rows = [],
+    fq = ES.norm(f.q || '');
+  Object.keys(S.tx).forEach(function (isin) {
+    (S.tx[isin] || []).forEach(function (t) {
+      if (ES.availDate(t) < from) return;
+      if (f.registry && t.registry !== f.registry) return;
+      var inst = S.inst[isin] || {};
+      if (f.country && inst.country !== f.country) return;
+      if (fq && ES.norm([inst.name, isin, inst.ticker, t.person, t.issuer].join(' ')).indexOf(fq) < 0) return;
+      rows.push({ t: t, inst: inst, isin: isin });
+    });
+  });
+  rows.sort(function (a, b) {
+    return ES.availDate(a.t) < ES.availDate(b.t) ? 1 : -1;
+  });
+  // plusieurs déclarations du même dirigeant, même jour, même nature (achats fractionnés) : une seule ligne, montants additionnés
+  var grouped = [],
+    gix = {};
+  rows.forEach(function (r) {
+    var t = r.t,
+      k = [r.isin, t.personKey || t.person, t.type, t.pubDate || t.txDate, t.currency, t.status].join('|');
+    if (gix[k] != null) {
+      var g = grouped[gix[k]];
+      g.n++;
+      if (t.amount > 0) g.amount = (g.amount || 0) + t.amount;
+      return;
+    }
+    gix[k] = grouped.length;
+    grouped.push({ t: t, inst: r.inst, isin: r.isin, n: 1, amount: t.amount > 0 ? t.amount : null });
+  });
+  rows = grouped;
+  var regs = {};
+  Object.keys(S.tx).forEach(function (i) {
+    S.tx[i].forEach(function (t) {
+      regs[t.registry] = 1;
+    });
+  });
+  var clusterIsins = Object.keys(S.computed).filter(function (i) {
+    return S.computed[i].score.families.insiders.items.some(function (it) {
+      return /^cluster/.test(it.label);
+    });
+  });
+  var buys = rows.filter(function (r) {
+      return r.t.type === 'achat';
+    }),
+    sells = rows.filter(function (r) {
+      return r.t.type === 'vente';
+    }),
+    others = rows.filter(function (r) {
+      return r.t.type !== 'achat' && r.t.type !== 'vente';
+    });
+  var nCo = function (L) {
+    var o = {};
+    L.forEach(function (r) {
+      o[r.isin] = 1;
+    });
+    return Object.keys(o).length;
+  };
+  var h =
+    '<h2 class="vt">Achats et ventes des dirigeants</h2><p class="muted small">Déclarations publiées depuis le ' +
+    shortDate(from) +
+    ' · touchez une ligne pour la fiche</p>';
+  var tl = function (cls, ic, t, sub, k) {
+    return (
+      '<button class="dtile ' +
+      cls +
+      '" data-a="secOpen" data-v="' +
+      k +
+      '"><span class="dti" aria-hidden="true">' +
+      ic +
+      '</span><b>' +
+      t +
+      '</b><small>' +
+      sub +
+      '</small></button>'
+    );
+  };
+  h +=
+    '<div class="dash dash2">' +
+    tl(
+      't-good',
+      '🟢',
+      buys.length + ' achat' + (buys.length > 1 ? 's' : ''),
+      nCo(buys) +
+        ' société' +
+        (nCo(buys) > 1 ? 's' : '') +
+        (clusterIsins.length
+          ? ' · 👥 ' +
+            clusterIsins.length +
+            ' achat' +
+            (clusterIsins.length > 1 ? 's' : '') +
+            ' groupé' +
+            (clusterIsins.length > 1 ? 's' : '')
+          : ''),
+      'ins-buy'
+    ) +
+    tl(
+      't-bad',
+      '🔴',
+      sells.length + ' vente' + (sells.length > 1 ? 's' : ''),
+      nCo(sells) + ' société' + (nCo(sells) > 1 ? 's' : ''),
+      'ins-sell'
+    ) +
+    '</div>';
+  h +=
+    '<div class="toolbar"><input id="t-q" type="search" placeholder="Société ou dirigeant" value="' +
+    esc(f.q || '') +
+    '" data-tf="q" aria-label="Rechercher une société ou un dirigeant">' +
+    '<select id="t-c" data-tf="country" aria-label="Pays"><option value="">Tous pays</option>' +
+    Object.keys(COUNTRIES)
+      .map(function (c) {
+        return '<option value="' + c + '"' + (f.country === c ? ' selected' : '') + '>' + COUNTRIES[c] + '</option>';
+      })
+      .join('') +
+    '</select>' +
+    '<select id="t-reg" data-tf="registry" aria-label="Registre"><option value="">Tous registres</option>' +
+    Object.keys(regs)
+      .sort()
+      .map(function (r) {
+        return '<option' + (f.registry === r ? ' selected' : '') + '>' + esc(r) + '</option>';
+      })
+      .join('') +
+    '</select></div>';
+  var lim = Math.min(S.limit, 400),
+    opened = fq || f.country || f.registry ? ' open' : '';
+  var table = function (L, kind) {
+    if (!L.length) return '<p class="muted small">Aucune opération ne correspond.</p>';
+    var isBuy = kind === 'buy',
+      h2 =
+        '<div class="tablewrap"><table class="grid cards ops"><thead><tr><th>Société</th><th>Publié</th><th>Dirigeant</th>' +
+        (kind === 'other' ? '<th>Nature</th>' : '') +
+        '<th class="num">Montant</th>' +
+        (isBuy ? '<th class="num" title="Prix payé par rapport au plus haut des 52 semaines">Décote</th>' : '') +
+        '<th class="num">' +
+        (kind === 'sell' ? 'Depuis la vente' : "Depuis l'achat") +
+        '</th></tr></thead><tbody>';
+    L.slice(0, lim).forEach(function (r) {
+      var t = r.t,
+        ref = (S.refs[r.isin] || {})[t.id],
+        key =
+          (t.type === 'achat' || t.type === 'vente') &&
+          S.snapshot &&
+          S.snapshot.history &&
+          (ES.buyerKey(t) || t.personKey);
+      var ok = ref && ref.available && !ref.outOfRange;
+      h2 +=
+        '<tr class="rowlink" data-a="open" data-i="' +
+        r.isin +
+        '" tabindex="0"><td class="c-name" data-l="Société"><b>' +
+        flag(r.inst.country) +
+        esc(r.inst.name || r.isin) +
+        '</b></td>' +
+        '<td data-l="Publié">' +
+        (t.pubDate ? shortDate(t.pubDate) : '<span class="muted">tx ' + shortDate(t.txDate) + '</span>') +
+        '</td>' +
+        '<td data-l="Dirigeant">' +
+        esc(t.person || 'n.d.') +
+        (key
+          ? ' <button class="link small" data-a="person" data-k="' +
+            esc(key) +
+            '" title="Tout l\'historique de ce dirigeant">historique →</button>'
+          : '') +
+        '<small>' +
+        esc(frRole(t.role)) +
+        ((t.ceo || t.cfo) && !ES.isLegalEntity(t.person, t.issuer) ? ' · DG/DAF' : '') +
+        '</small></td>' +
+        (kind === 'other'
+          ? '<td data-l="Nature">' +
+            ES.TX_TYPES[t.type] +
+            (t.status === 'annulee' ? ' <span class="chip bad">annulée</span>' : '') +
+            '</td>'
+          : '') +
+        '<td class="num" data-l="Montant">' +
+        fmtMoney(r.n > 1 ? r.amount : t.amount, t.currency) +
+        (r.n > 1 ? '<small>' + r.n + ' déclarations le même jour</small>' : '') +
+        (kind !== 'other' && t.status === 'annulee' ? ' <span class="chip bad">annulée</span>' : '') +
+        '</td>' +
+        (isBuy
+          ? '<td class="num" data-l="Sous le plus haut">' +
+            (ok && ref.atPurchase && ref.atPurchase.paidVsHigh52Pct != null
+              ? discPill({ pct: -ref.atPurchase.paidVsHigh52Pct })
+              : '<span class="muted">—</span>') +
+            '</td>'
+          : '') +
+        '<td class="num" data-l="' +
+        (kind === 'sell' ? 'Depuis la vente' : "Depuis l'achat") +
+        '">' +
+        (ok
+          ? '<span class="' + (ref.currentVsPaidPct >= 0 ? 'pos' : 'neg') + '">' + pct(ref.currentVsPaidPct) + '</span>'
+          : '<span class="muted">—</span>') +
+        '</td></tr>';
+    });
+    h2 += '</tbody></table></div>';
+    if (L.length > lim && lim < 400)
+      h2 +=
+        '<p class="pad"><button class="ghost" data-a="more">Afficher ' +
+        Math.min(100, Math.min(L.length, 400) - lim) +
+        ' de plus (' +
+        L.length +
+        ' au total)</button></p>';
+    else if (L.length > 400)
+      h2 += '<p class="muted pad">400 lignes affichées sur ' + L.length + ' : affinez avec la recherche.</p>';
+    return h2;
+  };
+  var fold = function (k, title, n, body) {
+    return (
+      '<details class="card fold" data-k="' +
+      k +
+      '"' +
+      opened +
+      '><summary>' +
+      title +
+      ' <span class="muted small">· ' +
+      n +
+      '</span></summary>' +
+      body +
+      '</details>'
+    );
+  };
+  h +=
+    fold('ins-buy', '🟢 Achats', buys.length, table(buys, 'buy')) +
+    fold('ins-sell', '🔴 Ventes', sells.length, table(sells, 'sell')) +
+    (others.length
+      ? fold(
+          'ins-other',
+          '⚪ Autres opérations',
+          others.length + ' · attributions, options, transferts',
+          '<p class="muted small">Opérations non volontaires ou ambiguës : peu informatives sur l\'avis du dirigeant.</p>' +
+            table(others, 'other')
+        )
+      : '');
+  return h;
 }

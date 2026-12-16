@@ -39,6 +39,12 @@ document.addEventListener('click', function (ev) {
   } else if (a === 'installOpen') {
     showInstall();
     window.scrollTo(0, 0);
+  } else if (a === 'secPlan') {
+    S.secOpen = S.secOpen || {};
+    S.secOpen[el.dataset.v] = !S.secOpen[el.dataset.v];
+    var ys2 = window.scrollY;
+    render();
+    window.scrollTo(0, ys2);
   } else if (a === 'range') {
     S.range = el.dataset.v === '5y' ? '5y' : '1y';
     try {
@@ -47,6 +53,26 @@ document.addEventListener('click', function (ev) {
     var yr = window.scrollY;
     render();
     window.scrollTo(0, yr);
+  } else if (a === 'pfCore') {
+    S.pfCore = el.dataset.v === '1';
+    var yy = window.scrollY;
+    render();
+    window.scrollTo(0, yy);
+  } else if (a === 'methH') {
+    S.methH = +el.dataset.v;
+    var ym = window.scrollY;
+    render();
+    window.scrollTo(0, ym);
+  } else if (a === 'proofH') {
+    S.proofH = +el.dataset.v;
+    var y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+  } else if (a === 'guide') {
+    S.view = 'aide';
+    render();
+    var gd = document.getElementById('logique');
+    if (gd) gd.scrollIntoView();
   } else if (a === 'goto') {
     var tg = el.dataset.v,
       node =
@@ -65,10 +91,16 @@ document.addEventListener('click', function (ev) {
       for (var pn = node; pn; pn = pn.parentElement) if (pn.tagName === 'DETAILS') pn.open = true;
       node.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  } else if (a === 'proof') {
+    S.view = 'aide';
+    render();
+    var pr = document.getElementById('preuves');
+    if (pr) pr.scrollIntoView();
   } else if (a === 'secCo') {
     var fromRank =
       el.dataset.from === 'rank' || ((S.view === 'classement' || S.view === 'semaine') && !el.dataset.from);
     var listV = S.view === 'semaine' ? 'semaine' : 'classement';
+    if (S.view === 'secteurs') S.secScroll = window.scrollY;
     if (fromRank) {
       S.back = { view: listV, y: window.scrollY, i: el.dataset.v, limit: S.limit };
       try {
@@ -82,6 +114,13 @@ document.addEventListener('click', function (ev) {
     S.ficheFrom = null;
     render();
     window.scrollTo(0, 0);
+  } else if (a === 'rankMode') {
+    S.rankMode = el.dataset.v === 'ins' ? 'ins' : 'rank';
+    S.limit = 50;
+    try {
+      localStorage.setItem('es-rankmode', S.rankMode);
+    } catch (e) {}
+    render();
   } else if (a === 'rfDir') {
     S.rf = S.rf || {};
     var dsk = RSORT[S.rf.sort] ? S.rf.sort : 'note',
@@ -122,6 +161,12 @@ document.addEventListener('click', function (ev) {
     var yff = window.scrollY;
     render();
     window.scrollTo(0, yff);
+  } else if (a === 'secOpen') {
+    S.openDet = S.openDet || {};
+    S.openDet[el.dataset.v] = true;
+    render();
+    var so = document.querySelector('details[data-k="' + el.dataset.v + '"]');
+    if (so) so.scrollIntoView({ block: 'start' });
   } else if (a === 'psyOpen') {
     S.openDet = S.openDet || {};
     S.openDet.psy = true;
@@ -205,13 +250,13 @@ document.addEventListener('click', function (ev) {
       render();
       restoreBack();
     } else {
-      S.view = 'classement';
+      S.view = 'secteurs';
       S.ficheFrom = null;
       render();
-      window.scrollTo(0, 0);
+      window.scrollTo(0, S.secScroll || 0);
     }
   } else if (a === 'open') {
-    var fromList = S.view !== 'fiche';
+    var fromList = S.view !== 'fiche' && S.view !== 'person';
     if (fromList) S.back = { view: S.view, y: window.scrollY, i: i, limit: S.limit };
     S.ficheFrom = el.dataset.from || null;
     S.sel = i;
@@ -225,9 +270,68 @@ document.addEventListener('click', function (ev) {
     } catch (e) {}
     render();
     window.scrollTo(0, 0);
+  } else if (a === 'person') {
+    if (!S.ins) S.insError = null;
+    S.personKey = el.dataset.k;
+    S.personBack = S.view === 'dirigeant' ? S.personBack : S.view;
+    S.view = 'dirigeant';
+    S.personAll = false;
+    loadInsiders();
+    render();
+    window.scrollTo(0, 0);
+  } else if (a === 'personAll') {
+    S.personAll = true;
+    var yp = window.scrollY;
+    render();
+    window.scrollTo(0, yp);
   } else if (a === 'more') {
     S.limit += 100;
     render();
+  } else if (a === 'quick') {
+    var cur = Array.isArray(S.filters.quick) ? S.filters.quick.slice() : [S.filters.quick || 'buys'],
+      v = el.dataset.v,
+      at = cur.indexOf(v);
+    S.filters.quick =
+      v === 'all'
+        ? []
+        : at > -1
+          ? cur.filter(function (x) {
+              return x !== v && x !== 'all';
+            })
+          : cur
+              .filter(function (x) {
+                return x !== 'all';
+              })
+              .concat([v]);
+    S.limit = 50;
+    var yq = window.scrollY;
+    render();
+    window.scrollTo(0, yq);
+  } else if (a === 'figT' || a === 'planT' || a === 'timT') {
+    var key = a === 'figT' ? 'figures' : a === 'planT' ? 'plans' : 'timing',
+      arr = (S.filters[key] || []).slice(),
+      w = el.dataset.v,
+      ix = arr.indexOf(w);
+    if (ix > -1) arr.splice(ix, 1);
+    else arr.push(w);
+    S.filters[key] = arr;
+    S.limit = 50;
+    var yf = window.scrollY;
+    render();
+    window.scrollTo(0, yf);
+  } else if (a === 'figLoad') {
+    loadDetail();
+    var yl = window.scrollY;
+    render();
+    window.scrollTo(0, yl);
+  } else if (a === 'fClear') {
+    S.filters.figures = [];
+    S.filters.plans = [];
+    S.filters.timing = [];
+    S.limit = 50;
+    var yc = window.scrollY;
+    render();
+    window.scrollTo(0, yc);
   } else if (a === 'posBuy' || a === 'posSell') posMail(i, a === 'posBuy' ? 'buy' : 'sell');
   else if (a === 'watchOn' || a === 'watchOff') watchMail(i, a === 'watchOn');
   else if (a === 'planSave' || a === 'planReset') {
@@ -282,6 +386,12 @@ document.addEventListener(
 );
 document.addEventListener('change', function (ev) {
   var t = ev.target;
+  if (t.dataset.f) {
+    S.filters[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value;
+    S.limit = 50;
+    render();
+    return;
+  }
   if (t.dataset.rf && t.dataset.rf !== 'q') {
     S.rf = S.rf || {};
     S.rf[t.dataset.rf] = t.value;
@@ -290,11 +400,33 @@ document.addEventListener('change', function (ev) {
     render();
     return;
   }
+  if (t.dataset.tf && t.dataset.tf !== 'q') {
+    S.txFilter[t.dataset.tf] = t.value;
+    S.limit = 50;
+    render();
+  }
 });
 document.addEventListener('input', function (ev) {
   var t = ev.target;
   if (t.id === 'watch-email' || t.id === 'pos-email') {
     S.email = String(t.value || '').trim(); // gardée le temps de la visite seulement (jamais enregistrée) : survit aux redessins
+    return;
+  }
+  if (t.dataset.tf === 'q') {
+    S.txFilter.q = t.value;
+    S.limit = 50;
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () {
+      var pos = t.selectionStart;
+      render();
+      var n = $('#t-q');
+      if (n) {
+        n.focus();
+        try {
+          n.setSelectionRange(pos, pos);
+        } catch (e) {}
+      }
+    }, 250);
     return;
   }
   if (t.dataset.rf === 'q') {
@@ -314,6 +446,37 @@ document.addEventListener('input', function (ev) {
       }
     }, 250);
     return;
+  }
+  if (t.dataset.sq === 'q') {
+    S.secQ = t.value;
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () {
+      var pos = t.selectionStart;
+      render();
+      var n = $('#sec-q');
+      if (n) {
+        n.focus();
+        try {
+          n.setSelectionRange(pos, pos);
+        } catch (e) {}
+      }
+    }, 250);
+    return;
+  }
+  if (t.dataset.f === 'q') {
+    S.filters.q = t.value;
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () {
+      var pos = t.selectionStart;
+      render();
+      var n = $('#f-q');
+      if (n) {
+        n.focus();
+        try {
+          n.setSelectionRange(pos, pos);
+        } catch (e) {}
+      }
+    }, 250);
   }
 });
 // Portefeuille simulé : réticule et infobulle au survol

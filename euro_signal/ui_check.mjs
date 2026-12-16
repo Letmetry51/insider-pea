@@ -182,10 +182,12 @@ await Promise.all(
   const EXPECT = {
     semaine: '#semaine',
     classement: 'tr.rowlink',
+    secteurs: '#sec-q',
+    inities: 'table.ops tr.rowlink',
     alertes: 'h2',
     aide: '#logique',
   };
-  for (const v of ['semaine', 'classement', 'alertes', 'aide']) {
+  for (const v of ['semaine', 'classement', 'secteurs', 'inities', 'alertes', 'aide']) {
     p.__where = 'onglet ' + v;
     await p.goto(URL0);
     await ready(p);
@@ -252,32 +254,16 @@ await Promise.all(
   for (const r of sample) {
     p.__where = 'catalogue ' + r[0];
     try {
-      // recherche du Classement (l'onglet Secteurs et sa recherche sont retirés depuis le 15/12/2026) : la société sort comme
-      // ligne du classement ou comme société du catalogue ; une société suivie (dossier Euro Signal) a sa fiche, vérifiée plus haut,
-      // et sa page du catalogue est alors ouverte par l'adresse
-      await p.locator('nav [data-v="classement"]').first().click({ timeout: 5000 });
-      await p.waitForSelector('#r-q', { state: 'attached', timeout: 8000 });
-      // la recherche est dans le pli « Toutes les sociétés » : ouvert comme le ferait un lecteur
-      await p.evaluate(() => {
-        for (let n = document.querySelector('#r-q'); n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true;
-      });
-      await p.fill('#r-q', r[0], { timeout: 5000 });
-      await p
-        .waitForSelector(`[data-a="secCo"][data-v="${r[0]}"], tr.rowlink[data-a="open"]`, { timeout: 4000 })
-        .catch(() => {});
+      await p.locator('nav [data-v="secteurs"]').first().click({ timeout: 5000 });
+      await p.waitForSelector('#sec-q', { timeout: 8000 });
+      await p.fill('#sec-q', r[0], { timeout: 5000 });
+      await p.waitForSelector(`[data-a="secCo"][data-v="${r[0]}"]`, { timeout: 4000 }).catch(() => {});
       const btn = p.locator(`[data-a="secCo"][data-v="${r[0]}"]`).first();
-      if (await btn.count()) await btn.click({ timeout: 5000 });
-      else if (await p.locator('tr.rowlink[data-a="open"]').count())
-        await p.evaluate(
-          (h) => {
-            location.hash = h;
-          },
-          '#co=' + encodeURIComponent(r[0])
-        );
-      else {
+      if (!(await btn.count())) {
         problem('catalogue : société introuvable par la recherche', r[0], r[1]);
         continue;
       }
+      await btn.click({ timeout: 5000 });
       try {
         await p.waitForFunction(() => !/Chargement de la fiche/.test(document.body.innerText), null, { timeout: 6000 });
       } catch (e) {}

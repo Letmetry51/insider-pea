@@ -527,6 +527,141 @@ function histTxt(sc) {
 function secOf(x) {
   return ES.sectorFr(x.sector || (x.fund && x.fund.sector));
 }
+/** Scores clés en une ligne, pour une lecture rapide d'un dossier (couleur + texte, jamais la couleur seule). */
+function quickScores(isin, x) {
+  // Mêmes critères, dans le même ordre, pour chaque dossier : « n.d. » quand la donnée manque, pour comparer d'un coup d'œil
+  var i = S.inst[isin] || {},
+    a = i.accounts || {},
+    out = [],
+    q = function (tone, txt, tip) {
+      out.push('<span class="qs qs-' + tone + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + txt + '</span>');
+    };
+  var fs = a.fscore && !a.fscore.na ? a.fscore.f9 : null,
+    tr = a.fscoreTrend ? { up: ' ↗', down: ' ↘', flat: '' }[a.fscoreTrend.key] || '' : '';
+  if (fs != null)
+    q(
+      fs >= S.cfg.accounts.fscoreGood ? 'good' : fs <= S.cfg.accounts.fscoreBad ? 'bad' : 'mid',
+      '📊 F-score ' + fs + '/9' + tr,
+      'Santé des comptes (Piotroski), flèche : évolution sur les exercices disponibles'
+    );
+  else q('na', '📊 F-score n.d.', (a.fscore && a.fscore.reason) || 'Comptes non disponibles');
+  // Contrôles anti-piège réunis : risque de défaillance (Altman) et qualité des comptes (Beneish)
+  var az = a.altman && !a.altman.na && a.altman.zone ? a.altman : null,
+    bm = a.beneish && !a.beneish.na && a.beneish.m != null ? a.beneish : null;
+  if (az || bm) {
+    var bad = (az && az.zone === 'distress') || (bm && bm.flag),
+      mid = az && az.zone === 'grey';
+    q(
+      bad ? 'bad' : mid ? 'mid' : 'good',
+      '🛡️ bilan ' + (bad ? 'à risque' : mid ? 'à surveiller' : 'sain'),
+      'Altman ' +
+        (az
+          ? fmtN(az.z, 1) + ' (' + { safe: 'zone sûre', grey: 'zone grise', distress: 'détresse' }[az.zone] + ')'
+          : 'n.d.') +
+        ' · Beneish ' +
+        (bm ? fmtN(bm.m, 2) + (bm.flag ? ' (alerte)' : ' (normal)') : 'n.d.')
+    );
+  } else q('na', '🛡️ bilan n.d.', 'Postes comptables manquants dans la source');
+  var d = x && x.discountPct != null ? x.discountPct : null;
+  if (d != null)
+    q(
+      d >= S.cfg.weights.insiders.discountMediumPct ? 'good' : 'mid',
+      '🏷️ décote ' + Math.round(d) + ' %',
+      'Prix payé par le dirigeant sous le plus haut des 52 semaines'
+    );
+  else q('na', '🏷️ décote n.d.');
+  var lq = lvLine(isin);
+  if (lq && (lq.s1 || lq.r1))
+    q(
+      lq.s1 && lq.s1.distPct >= -3 && lq.s1.kind !== 'low52'
+        ? 'good'
+        : (lq.r1 && lq.r1.distPct <= 3) || (lq.s1 && lq.s1.kind === 'low52' && lq.s1.distPct >= -3)
+          ? 'mid'
+          : 'info',
+      '📐 ' +
+        (lq.s1 ? 'support ' + pct(lq.s1.distPct) : 'support n.d.') +
+        ' · ' +
+        (lq.r1 ? 'résistance ' + pct(lq.r1.distPct) : 'au plus haut'),
+      'Supports et résistances sur un an (sommets et creux répétés) : écart avec le cours actuel'
+    );
+  else q('na', '📐 niveaux n.d.', 'Historique de cours insuffisant');
+  var c = S.computed[isin];
+  if (c) {
+    var z = ES.positionSize(i, c.score, (x && x.advice) || adviceOf(isin), S.cfg);
+    q(
+      z.pct ? 'info' : 'na',
+      '⚖️ taille ' + (z.pct ? fmtN(z.pct, z.pct % 1 ? 1 : 0) + ' %' : 'aucune'),
+      z.pct
+        ? 'Taille suggérée : part du portefeuille au plus, seuil de protection −' + z.stopPct + ' %'
+        : z.reasons.join(', ')
+    );
+  }
+  var g = dgInfo(isin);
+  if (g && !g.none) q(g.recent ? 'good' : 'mid', '👔 DG/DAF il y a ' + g.days + ' j', 'Dernier achat du DG ou du DAF');
+  else q('na', '👔 DG/DAF aucun');
+  return '<div class="qsr">' + out.join('') + '</div>';
+}
+function selectionCard() {
+  var sel = S.snapshot && S.snapshot.selection;
+  if (!sel || !sel.items) return '';
+  var rule =
+    (S.cfg.selection.requireCeoCfo ? 'Le DG ou le DAF' : 'Un dirigeant') +
+    ' a acheté au moins ' +
+    ES.fmtEur(S.cfg.insiders.minBuyerEur) +
+    ' ces ' +
+    ((S.cfg.selection || {}).recentDays || 30) +
+    ' jours ; société solide' +
+    (S.cfg.selection.peaOnly !== false ? ', éligible au PEA' : '') +
+    '.';
+  if (!sel.items.length)
+    return (
+      '<section class="card selc"><h3>Sélection de la semaine</h3><p class="muted">Aucune société ne remplit tous les critères en ce moment. ' +
+      esc(rule) +
+      '</p></section>'
+    );
+  var v = sel.verdict;
+  return (
+    '<section class="card selc"><h3>📧 Sélection de la semaine <span class="chip neutral">' +
+    esc(sel.week) +
+    '</span></h3>' +
+    '<p class="selrule">⏱ ' +
+    esc(rule) +
+    '</p>' +
+    (v && v.text ? '<p class="verdict v-' + esc(v.key) + '">' + (v.icon || '') + ' ' + esc(v.text) + '</p>' : '') +
+    '<ol class="sel">' +
+    sel.items
+      .map(function (x) {
+        var adv = x.advice || adviceOf(x.isin) || { why: [], signals: [] },
+          sm = ES.adviceSummary(adv),
+          st = ES.stars(x.score, S.cfg, x.hist && x.hist.key);
+        var w = [sm.pros[0] || null, sm.cons[0] ? sm.cons[0].split(' : ')[0] : null].filter(Boolean);
+        return (
+          '<li class="rowlink" data-a="open" data-i="' +
+          esc(x.isin) +
+          '" tabindex="0"><b>' +
+          flag(x.country) +
+          esc(x.name) +
+          '</b>' +
+          (x.isNew ? ' <span class="chip newc">Nouveau</span>' : '') +
+          '<span class="selnote"><span class="stars s' +
+          st.n +
+          '">' +
+          starInner(st) +
+          '</span> <b>' +
+          ES.note(x.score, S.cfg) +
+          '</b><span class="muted">/100</span> ' +
+          advBadge(adv) +
+          '</span><small>' +
+          esc(w.join(' · ')) +
+          '</small>' +
+          (S.inst[x.isin] ? feuxHtml(x.isin) : quickScores(x.isin, x)) +
+          '</li>'
+        );
+      })
+      .join('') +
+    '</ol><p class="foot">À étudier, pas un ordre d\'achat.</p></section>'
+  );
+}
 /** Figure de tendance et verdict du plan d'entrée d'une société (calculés chaque soir avec le plan). */
 var PLANS = [
   ['buyNow', "✅ Zone d'entrée"],
@@ -563,6 +698,70 @@ function planFor(i) {
   if (hasDetail(i)) S.planCache[i] = out;
   return out;
 }
+function figOf(i) {
+  var p = planFor(i);
+  return p ? ES.figureKey(p.wedge) : null;
+}
+/** Repères de timing du plan d'entrée, utilisables comme filtres (tous les repères cochés doivent être vrais). */
+var TIMING = [
+  [
+    'rr2',
+    '⚖️ Gain / risque ≥ 2',
+    function (p) {
+      return ES.timingKeys(p).indexOf('rr2') > -1;
+    },
+    "Le gain visé vaut au moins deux fois la perte acceptée jusqu'au stop",
+  ],
+  [
+    'rsiLow',
+    '📶 RSI survendu (< 30)',
+    function (p) {
+      return ES.timingKeys(p).indexOf('rsiLow') > -1;
+    },
+    'Le titre a beaucoup baissé en peu de temps : rebond technique fréquent',
+  ],
+  [
+    'breakout',
+    '🚀 Cassure récente',
+    function (p) {
+      return ES.timingKeys(p).indexOf('breakout') > -1;
+    },
+    "Résistance franchie, cours au-dessus de la droite haute de la figure ou au plus haut de l'année",
+  ],
+  [
+    'nearSup',
+    '🧱 Près du support',
+    function (p) {
+      return ES.timingKeys(p).indexOf('nearSup') > -1;
+    },
+    "Cours tout près d'un support : perte limitée jusqu'au stop",
+  ],
+];
+function timingOk(i, keys) {
+  var p = planFor(i);
+  if (!p) return false;
+  return keys.every(function (k) {
+    var t = TIMING.filter(function (x) {
+      return x[0] === k;
+    })[0];
+    return !t || t[2](p);
+  });
+}
+function planVerdict(i) {
+  var p = planFor(i);
+  return p ? p.verdict : null;
+}
+function convOf(i) {
+  var x = S.inst[i];
+  if (!x) return null;
+  var g = dgInfo(i);
+  return ES.convergence({
+    dgRecent: g ? !!g.recent : false,
+    sectorTrend: secTrendOf(i),
+    revision30d: Number.isFinite(+x.revision30d) && x.revision30d !== null ? +x.revision30d : null,
+    plan: planFor(i),
+  });
+}
 /** Tendance du secteur d'une société : calculée le soir, sinon retrouvée ici dans le classement des secteurs (même règle). */
 function secTrendOf(i) {
   var x = S.inst[i] || {};
@@ -587,6 +786,81 @@ function secTrendOf(i) {
 function cycOf(i) {
   var x = S.inst[i] || {};
   return S.cycle ? ES.cycleFit(S.cycle, (x.fund && x.fund.sector) || x.sector) : null;
+}
+/** Carte « phase du cycle » : frise des 4 phases, phase actuelle, secteurs portés et à contre-cycle. compact : une ligne (Opportunités). */
+function cycleCard(compact) {
+  var c = S.cycle;
+  if (!c) return '';
+  var name = c.second ? c.label + ' ou ' + c.second.toLowerCase() : c.label;
+  var secs = function (fit) {
+    return Object.keys(c.rs)
+      .filter(function (k) {
+        return ES.cycleFit(c, k).fit === fit;
+      })
+      .sort(function (a, b) {
+        return fit === 'up' ? c.rs[b] - c.rs[a] : c.rs[a] - c.rs[b];
+      })
+      .map(function (k) {
+        return ES.sectorFr(k);
+      });
+  };
+  var up = secs('up'),
+    dn = secs('down');
+  if (compact)
+    return (
+      '<button class="mood cyc-line" data-a="view" data-v="secteurs"><b>🔄 Cycle : ' +
+      esc(name) +
+      '</b>' +
+      (up.length ? ' — portés : ' + esc(up.slice(0, 3).join(', ')) : '') +
+      ' →</button>'
+    );
+  var track =
+    '<div class="cyc" role="img" aria-label="Phase du cycle : ' +
+    esc(name) +
+    '">' +
+    ES.CYCLE.map(function (p) {
+      var on = p.key === c.key,
+        alt = c.second && p.label === c.second;
+      return (
+        '<span class="cyc-p' +
+        (on ? ' on' : alt ? ' alt' : '') +
+        '"><b>' +
+        p.label.replace('Ralentissement', 'Ralen\u00adtissement') +
+        '</b><small>' +
+        p.short +
+        '</small></span>'
+      );
+    }).join('') +
+    '</div>';
+  return (
+    '<section class="card cyc-card"><h3>🔄 Phase du cycle : ' +
+    esc(name) +
+    ' <span class="chip ' +
+    (c.conf === 'nette' ? 'good' : c.conf === 'probable' ? '' : 'warn') +
+    '">' +
+    c.conf +
+    '</span></h3>' +
+    track +
+    (c.shift
+      ? '<p class="small">↪ Rotation en cours : ' +
+        esc(c.shift.from) +
+        ' sur 6 mois, ' +
+        esc(c.shift.to) +
+        ' sur 3 mois.</p>'
+      : '') +
+    (up.length ? '<p class="cyc-s"><span class="chip good">Portés</span> ' + esc(up.join(' · ')) + '</p>' : '') +
+    (dn.length
+      ? '<p class="cyc-s"><span class="chip warn">À contre-cycle</span> ' + esc(dn.join(' · ')) + '</p>'
+      : '') +
+    xpi(
+      'Lecture de ce que le marché anticipe, pas une prévision : chaque phase a ses secteurs meneurs (modèle de rotation sectorielle de Fidelity et Stovall). Force de chaque secteur face au STOXX 600 sur 3 et 6 mois. ' +
+        (c.second
+          ? "Les deux phases sont proches : un secteur n'est dit « porté » que si les deux le portent ou si sa force le confirme déjà. "
+          : '') +
+        "Testé de 1998 à 2026 : les secteurs portés n'ont pas fait mieux les 6 mois suivants, et les privilégier dans la sélection a réduit le gain ; le 🎯, lui, a battu la moyenne dans chaque phase. Repère seulement, sans effet sur la note ni sur la sélection."
+    ) +
+    '</section>'
+  );
 }
 /**
  * Feux de décision : 7 critères lisibles d'un coup d'œil (couleur + icône + valeur courte), mêmes règles partout.

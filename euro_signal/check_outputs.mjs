@@ -341,8 +341,9 @@ if (CI && CI.rows) {
     `cours du catalogue : chaque fichier contient des sociétés${thin.length ? ' (vides : ' + thin.join(', ') + ')' : ''}`
   );
 }
-// 4b. Ventes à découvert (🐻 : exclusion à Paris) : fichier présent et récent
+// 4b. Ventes à découvert (🐻 : exclusion à Paris) et actualité : fichiers présents et récents
 const SHS = read('shorts.json'),
+  NWS = read('news.json'),
   genOf = (x) => (x && (x.generatedAt || x.generated_at)) || null,
   ageD = (x) => (genOf(x) ? yearsBetween(String(genOf(x)).slice(0, 10), today) * 365 : 99);
 check(
@@ -374,6 +375,24 @@ check(
       : ''),
   true
 );
+check(
+  NWS && !NWS.__error && ageD(NWS) <= 4,
+  `actualité des sociétés : données du ${genOf(NWS) ? String(genOf(NWS)).slice(0, 10) : '?'}`,
+  true
+);
+
+// 📑 lecture des comptes par l'IA (étape 4c ter, scrapers/comptes_ia.py) : information seulement (fichier réécrit seulement quand une
+// société a de nouveaux comptes : un fichier ancien entre deux saisons de résultats n'est pas une panne)
+{
+  const CPT = read('comptes_ia.json');
+  if (CPT && !CPT.__error && CPT.items && typeof CPT.items === 'object') {
+    const L = Object.values(CPT.items).filter((c) => c && c.res),
+      at = CPT.lecture && CPT.lecture.at ? String(CPT.lecture.at).slice(0, 10) : null;
+    ok(
+      `lecture des comptes par l'IA : ${L.length} sociétés lues (${L.filter((c) => c.a === 'def' || c.al).length} avec un point d'alerte), dernière lecture le ${at ? at.slice(8, 10) + '/' + at.slice(5, 7) + '/' + at.slice(0, 4) : '?'}`
+    );
+  }
+}
 
 // 5. Secteurs
 const sec = read('sectors.json');
@@ -718,6 +737,7 @@ if (BK && !BK.__error && tonight(BK) && BK.complete && BK.complete.catalogue) {
       ['sectors.json', 'secteurs (étape 3b)'],
       ['societes-index.json', 'fiches sociétés (étape 3b)'],
       ['financials.json', 'comptes annuels (étape 4b)'],
+      ['news.json', 'actualité (étape 4c)'],
       ['euro-signal.json', 'calcul Euro Signal (étape 5b)'],
     ],
     old = STEPS.filter(([f]) => {

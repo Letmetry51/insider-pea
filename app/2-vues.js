@@ -33,9 +33,11 @@ function idle() {
 
 var VIEWS = [
   ['semaine', 'Cette semaine', '🏠'], // sur téléphone, une icône : les six onglets tiennent sur 390 px
-  ['classement', 'Classement', 'Classement'],
-  ['alertes', 'Suivi', 'Suivi'],
-  ['aide', 'Aide', 'Aide'],
+  ['classement', 'Opportunités', 'Opportunités'],
+  ['secteurs', 'Secteurs et thèmes', 'Secteurs'],
+  ['inities', 'Achats des dirigeants', 'Achats'],
+  ['alertes', 'Alertes et suivi', 'Alertes'],
+  ['aide', 'Comment ça marche', 'Aide'],
 ];
 function render() {
   var top = $('#top'),
@@ -53,9 +55,20 @@ function render() {
       : S.mode === 'remote'
         ? '<span class="chip warn">Emails en simulation</span>'
         : '';
-  // fiche ou page du catalogue : l'onglet d'où l'on vient reste allumé (Cette semaine ou Classement)
-  var from = S.view === 'fiche' ? S.back && S.back.view : S.view === 'secco' ? S.secFrom : null;
-  var cur = S.view === 'fiche' || S.view === 'secco' ? (from === 'semaine' ? 'semaine' : 'classement') : S.view;
+  var cur =
+    S.view === 'fiche'
+      ? S.ficheFrom === 'secco'
+        ? 'secteurs'
+        : S.back && S.back.view === 'semaine'
+          ? 'semaine'
+          : 'classement'
+      : S.view === 'secco'
+        ? S.secFrom === 'classement' || S.secFrom === 'semaine'
+          ? S.secFrom
+          : 'secteurs'
+        : S.view === 'dirigeant'
+          ? 'inities'
+          : S.view;
   top.innerHTML =
     // logo : le cours revient sur sa moyenne 10 semaines (rail), le feu passe au vert, la tendance repart (coche du ✅ feu vert)
     '<div class="brand"><img class="logo" src="app/logo.svg" width="34" height="34" alt=""><div><h1>Euro Signal</h1><p>' +
@@ -100,10 +113,13 @@ function render() {
         {
           semaine: vSemaine,
           classement: vClassement,
+          secteurs: vSecteurs,
           secco: vSecCo,
           fiche: vFiche,
+          inities: vInities,
           alertes: vAlertesAuto,
           aide: vAide,
+          dirigeant: vDirigeant,
         }[S.view] || vClassement
       )();
     } catch (e) {
@@ -119,7 +135,7 @@ function render() {
 }
 /* Cette semaine (13/12/2026, François : « Moi seul » : l'outil ne sert qu'à lui) : première vue réduite à ce qui sert chaque
    semaine (alerte de marché s'il y en a une, sélection à acheter, lignes et plans suivis sur cet appareil, résultats à venir) ; tout
-   le reste est dans les autres onglets (Classement : tableau de bord et liste complète). */
+   le reste est dans les autres onglets, inchangé (Opportunités : tableau de bord et liste complète). */
 function vSemaine() {
   var R = rankData();
   if (!R) return vClassement();
@@ -184,7 +200,21 @@ function peaChip(i) {
     '</span>'
   );
 }
-/* ----- Classement ----- */
+function alertChip(isin) {
+  var c = S.computed[isin],
+    d = c.dec;
+  if (d.send) return '<span class="chip good">Alerte prête</span>';
+  var dup = d.conditions.filter(function (x) {
+    return !x.ok;
+  });
+  if (dup.length === 1 && /nouvelle/.test(dup[0].label) && c.score.contributing.length)
+    return '<span class="chip neutral">Déjà signalée</span>';
+  return (
+    '<span class="chip neutral" title="' + esc(d.blocking.join('\n')) + '">Bloquée · ' + d.blocking.length + '</span>'
+  );
+}
+
+/* ----- Opportunités (classement) ----- */
 // Code pays en pastille (les drapeaux emoji ne s'affichent pas sous Windows) ; version texte pour les listes déroulantes
 function flag(cc) {
   return cc && /^[A-Z]{2}$/.test(cc) ? '<span class="cc cc-' + cc + '">' + cc + '</span> ' : '';
@@ -288,6 +318,39 @@ function staleChip() {
 function shortDate(d) {
   return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(2, 4) : '—';
 }
+function shortName(n) {
+  n = String(n || '');
+  if (/,/.test(n)) n = n.split(',').reverse().join(' ').trim();
+  return n.length > 26 ? n.slice(0, 25) + '…' : n;
+}
+/** Barre « plus bas 52 s → plus haut 52 s » : ● prix payé par le dirigeant, ◆ cours actuel. */
+function rangeBar(paidPos, curPos) {
+  var c = function (v) {
+    return Math.max(0, Math.min(100, v));
+  };
+  if (paidPos == null && curPos == null) return '<span class="muted">n.d.</span>';
+  return (
+    '<div class="rbar" role="img" aria-label="Prix payé à ' +
+    (paidPos != null ? Math.round(c(paidPos)) : '?') +
+    " % de l'intervalle 52 semaines, cours actuel à " +
+    (curPos != null ? Math.round(c(curPos)) : '?') +
+    ' %"><i class="rb-track"></i>' +
+    (paidPos != null ? '<i class="rb-paid" style="left:' + c(paidPos) + '%" title="Prix payé"></i>' : '') +
+    (curPos != null ? '<i class="rb-now" style="left:' + c(curPos) + '%" title="Cours actuel"></i>' : '') +
+    '</div><small class="rb-lbl"><span>bas 52 s.</span><span>haut</span></small>'
+  );
+}
+function discPill(d) {
+  if (!d) return '<span class="muted">n.d.</span>';
+  var v = Math.round(d.pct),
+    k =
+      v >= S.cfg.weights.insiders.discountBigPct
+        ? 'deep'
+        : v >= S.cfg.weights.insiders.discountMediumPct
+          ? 'mid'
+          : 'low';
+  return '<span class="disc ' + k + '">' + (v > 0 ? '−' : '+') + Math.abs(v) + ' %</span>';
+}
 /** Avis croisé d'une société (même règle que l'email) et ses symboles. */
 /** Achat du DG ou du DAF le plus récent : la sélection de la semaine n'en retient que de moins de 30 jours. */
 function dgInfo(i) {
@@ -306,6 +369,23 @@ function dgInfo(i) {
   if (!d) return { none: true, R: R };
   var n = ES.daysBetween(d, S.today);
   return { date: d, days: n, recent: n <= R, R: R };
+}
+function dgChip(i) {
+  var g = dgInfo(i);
+  if (!g || !(S.cfg.selection || {}).requireCeoCfo) return '';
+  if (g.none)
+    return (
+      '<small class="dgc dg-no" title="La sélection de la semaine exige un achat du DG ou du DAF de moins de ' +
+      g.R +
+      ' jours">✖ Sans achat DG/DAF</small>'
+    );
+  return g.recent
+    ? '<small class="dgc dg-ok" title="Éligible à la sélection de la semaine">✅ DG/DAF il y a ' + g.days + ' j</small>'
+    : '<small class="dgc dg-old" title="La sélection de la semaine exige un achat du DG ou du DAF de moins de ' +
+        g.R +
+        ' jours">⏱ DG/DAF il y a ' +
+        g.days +
+        ' j</small>';
 }
 function adviceOf(i) {
   var c = S.computed[i];
@@ -416,6 +496,13 @@ function adviceCard(i, c) {
     (old ? '' : '<p class="' + (/^⏱/.test(selTxt) ? 'selout' : 'foot') + '">' + esc(selTxt) + '.</p>') +
     '</section>'
   );
+}
+function statusChip(isin) {
+  var c = S.computed[isin];
+  if (c.dec.send) return '<span class="chip good">Alerte prête</span>';
+  if (c.score.fallingKnife)
+    return '<span class="chip warn" title="Le cours est passé sous ses moyennes 50 et 200 séances">Cours en repli</span>';
+  return alertChip(isin);
 }
 /** Repère historique : situe la note par rapport aux dossiers des sélections passées (rejouées). */
 /** Analyse des comptes : 4 derniers exercices, tendances et F-score de Piotroski point par point. */
