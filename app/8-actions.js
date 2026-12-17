@@ -97,18 +97,16 @@ document.addEventListener('click', function (ev) {
     var pr = document.getElementById('preuves');
     if (pr) pr.scrollIntoView();
   } else if (a === 'secCo') {
-    var fromRank =
-      el.dataset.from === 'rank' || ((S.view === 'classement' || S.view === 'semaine') && !el.dataset.from);
-    var listV = S.view === 'semaine' ? 'semaine' : 'classement';
+    var fromRank = el.dataset.from === 'rank' || (S.view === 'classement' && !el.dataset.from);
     if (S.view === 'secteurs') S.secScroll = window.scrollY;
     if (fromRank) {
-      S.back = { view: listV, y: window.scrollY, i: el.dataset.v, limit: S.limit };
+      S.back = { view: 'classement', y: window.scrollY, i: el.dataset.v, limit: S.limit };
       try {
         history.pushState(null, '', '#co=' + encodeURIComponent(el.dataset.v));
         S.pushed = true;
       } catch (e) {}
     } else if (S.view !== 'secco') S.secFrom = null;
-    if (fromRank) S.secFrom = listV;
+    if (fromRank) S.secFrom = 'classement';
     S.secSym = el.dataset.v;
     S.view = 'secco';
     S.ficheFrom = null;
@@ -239,13 +237,13 @@ document.addEventListener('click', function (ev) {
       S.ficheFrom = null;
       render();
       window.scrollTo(0, 0);
-    } else if (S.view === 'secco' && (S.secFrom === 'classement' || S.secFrom === 'semaine')) {
+    } else if (S.view === 'secco' && S.secFrom === 'classement') {
       if (S.pushed && location.hash) {
         S.pushed = false;
         history.back();
         return;
       }
-      S.view = S.secFrom;
+      S.view = 'classement';
       S.secFrom = null;
       render();
       restoreBack();
