@@ -227,27 +227,33 @@ def main():
         dv = np.array([share(r, 'devant') for r in rows_list])
         en = np.array([share(r, 'entre') for r in rows_list])
         de = np.array([share(r, 'derrière') for r in rows_list])
-        am = np.array([100 * np.mean([x[1] > x[2] for x in r]) for r in rows_list])
+        am = np.array([100 * np.mean([x[1] > x[2] for x in r if x[4]]) for r in rows_list])
         if len(rows_list) == 1:
             log(f"  {name:<34} devant les deux {dv[0]:3.0f} % · entre {en[0]:3.0f} % · derrière les deux {de[0]:3.0f} % → "
-                f"continue {dv[0] + en[0]:3.0f} % ; devant la société moyenne {am[0]:3.0f} %")
+                f"continue {dv[0] + en[0]:3.0f} % ; si seule la société moyenne comptait : continue {am[0]:3.0f} %")
         else:
             c = dv + en
             log(f"  {name:<34} devant les deux {np.median(dv):3.0f} % · entre {np.median(en):3.0f} % · derrière les deux "
                 f"{np.median(de):3.0f} % → continue {np.median(c):3.0f} % (de {c.min():.0f} à {c.max():.0f} % selon le "
-                f"tirage) ; devant la société moyenne {np.median(am):3.0f} %")
+                f"tirage) ; si seule la société moyenne comptait : continue {np.median(am):3.0f} % (de {am.min():.0f} à "
+                f"{am.max():.0f} %)")
 
     line('méthode (4 🎯 + 1 📣)', [Om])
     line('momentum simple', [Os])
     line(f'au hasard ({K} tirages, médiane)', Or)
 
     by = [('départ 2001-2008', t2001, t09), ('départ 2009-2017', t09, t18), ('départ 2018-2024', t18, T)]
-    log("  par période de départ (part des fenêtres où le bilan dit de continuer ; méthode / momentum simple / hasard médian) :")
+    log("  par période de départ, fenêtres avec le fonds (part où le bilan dit de continuer ; méthode / momentum simple / "
+        "hasard médian) :")
     for el, a, b in by:
         sub = lambda rows: [x for x in rows if a <= x[0] < b]  # noqa: E731
         cm, cs = (share(sub(Om), 'devant') + share(sub(Om), 'entre')), (share(sub(Os), 'devant') + share(sub(Os), 'entre'))
         cr = np.median([share(sub(r), 'devant') + share(sub(r), 'entre') for r in Or])
-        log(f"    {el} : {cm:3.0f} % / {cs:3.0f} % / {cr:3.0f} %")
+        nb = sum(1 for x in sub(Om) if x[4])
+        av = [np.mean([x[1] > x[2] for x in sub(r) if x[4]]) * 100 for r in (Om, Os)]
+        ar = np.median([np.mean([x[1] > x[2] for x in sub(r) if x[4]]) * 100 for r in Or])
+        log(f"    {el} ({nb} fenêtres) : {cm:3.0f} % / {cs:3.0f} % / {cr:3.0f} % ; société moyenne seule : {av[0]:3.0f} % / "
+            f"{av[1]:3.0f} % / {ar:3.0f} %")
 
     def sd2(a_, b_):
         d = np.array([x - y for x, y in zip(a_, b_)]) * 100
