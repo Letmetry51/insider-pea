@@ -73,10 +73,13 @@ with tempfile.TemporaryDirectory() as reg:
     check(b["methode"] > b["moyenne"] > 0 and b["fonds"] is None, "méthode devant la moyenne ; fonds non lu signalé")
     check(b["decision"].startswith("bilan en cours"), "avant le 31/12/2028 : rien à décider")
     fin = dt.date(2029, 1, 2)
-    check(BR.decide(0.10, 0.05, 0.06, fin).startswith("devant"), "décision : devant les deux → on continue")
+    check(BR.decide(0.10, 0.05, 0.06, fin).startswith("devant"), "décision : devant la société moyenne et le fonds → on continue")
+    check(BR.decide(0.055, 0.05, 0.06, fin).startswith("devant"),
+          "décision : devant la société moyenne, derrière le fonds → on continue (fonds pour information)")
+    check(BR.decide(0.045, 0.05, 0.04, fin).startswith("derrière"),
+          "décision : derrière la société moyenne, devant le fonds → retour au cœur publié ou au fonds (amendement du 18/12/2026)")
     check(BR.decide(0.02, 0.05, 0.06, fin).startswith("derrière"), "décision : derrière les deux → retour au cœur publié ou au fonds")
-    check(BR.decide(0.055, 0.05, 0.06, fin).startswith("entre"), "décision : entre les deux → on continue sans nouvelle règle")
-    check(BR.decide(0.10, 0.05, None, fin).startswith("bilan incomplet"), "décision : fonds illisible → pas de décision forcée")
+    check(BR.decide(0.10, 0.05, None, fin).startswith("devant"), "décision : fonds illisible → décision prise sur la société moyenne")
     check(b["bornes"] == [] and b["sans_cours"] == [], "rien à vérifier quand tout est noté normalement")
     sel.append({"semaine": "2026-W52", "liste": "choix", "rang": 1, "date": "2026-12-21", "cle": "Z", "nom": "", "cours": 1,
                 "jour_du_cours": "", "bond": "", "enregistre_le": "2026-12-22"})

@@ -10,9 +10,15 @@ Les 5 choix du registre daté dont la date est comprise entre le 14/12/2026 et l
 Même découpage en tranches, sans frais ni protection, pour la société moyenne (moyenne.csv, notée chaque semaine) et pour
 l'iShares STOXX Europe 600 (EXSA, dividendes réinvestis, cours Yahoo lus au moment du bilan).
 
-Décision fixée d'avance, au 31/12/2028 : devant les deux, on continue ; derrière les deux, retour au cœur publié (les 5 plus
-fortes hausses sur 12 mois, gardées 26 semaines) ou au fonds indiciel, au choix de François ; entre les deux, on continue sans
-nouvelle règle. Avant cette date, rien à décider, sauf si l'email de revue part et que le contrôle suivant le confirme.
+Décision fixée d'avance, au 31/12/2028 : devant la société moyenne, on continue ; derrière, retour au cœur publié (les 5 plus
+fortes hausses sur 12 mois, gardées 26 semaines) ou au fonds indiciel, au choix de François. Le fonds est affiché pour
+information. Avant cette date, rien à décider, sauf si l'email de revue part et que le contrôle suivant le confirme.
+
+Amendement du 18/12/2026, décidé par François avant tout résultat (« Faire ce qui est pertinent ») : la règle du 14/12/2026
+(devant les deux, on continue ; derrière les deux, retour ; entre les deux, on continue) laissait continuer une sélection tirée
+au hasard dans 59 % des fenêtres de 2 ans de 2008-2026, contre 16 % face à la seule société moyenne (research/biais_methode.py ;
+la méthode telle que simulée continue 71 % et 59 % du temps). La société moyenne bat le fonds dans 65 % de ces fenêtres : « entre
+les deux » voulait le plus souvent dire « derrière la société moyenne à cause des frais, devant le fonds ».
 
   python tools/bilan_registre.py DOSSIER [--sans-exsa]   (DOSSIER : copie de la branche registre, ou son adresse raw.githubusercontent)
 """
@@ -104,17 +110,13 @@ def growth(R, start, last):
 
 
 def decide(m, b1, b2, today, fin=FIN):
-    """Décision fixée d'avance : m méthode, b1 société moyenne, b2 fonds (None si indisponible)."""
+    """Décision fixée d'avance : m méthode, b1 société moyenne ; b2 fonds, affiché pour information, hors décision (amendement
+    du 18/12/2026)."""
     if today < dt.date.fromisoformat(fin):
         return "bilan en cours : rien à décider avant le " + dt.date.fromisoformat(fin).strftime("%d/%m/%Y")
-    bs = [b for b in (b1, b2) if b is not None]
-    if len(bs) < 2:
-        return "bilan incomplet : une référence manque (fonds indisponible), décision à prendre quand elle sera lue"
-    if m > max(bs):
-        return "devant la société moyenne et le fonds : on continue"
-    if m < min(bs):
-        return "derrière la société moyenne et le fonds : retour au cœur publié ou au fonds indiciel (choix de François)"
-    return "entre les deux : on continue, sans nouvelle règle"
+    if m > b1:
+        return "devant la société moyenne : on continue"
+    return "derrière la société moyenne : retour au cœur publié ou au fonds indiciel (choix de François)"
 
 
 def exsa_returns(start, last):
@@ -182,8 +184,8 @@ if __name__ == "__main__":
     if not b.get("semaines"):
         print(f"Bilan du registre : {b['decision']} ({b['choix']} choix notés depuis le {DEBUT})")
         sys.exit(0)
-    f = (f", fonds (EXSA) {b['fonds'] * 100:+.1f} % par an ({b['fonds_cumul'] * 100:+.1f} % en tout)" if b["fonds"] is not None
-         else ", fonds (EXSA) non lu")
+    f = (f", fonds (EXSA, pour information) {b['fonds'] * 100:+.1f} % par an ({b['fonds_cumul'] * 100:+.1f} % en tout)"
+         if b["fonds"] is not None else ", fonds (EXSA, pour information) non lu")
     print(f"Bilan du registre, {b['debut']} → {b['fin']} ({b['semaines']} semaines, {b['tranches']} tranches, {b['choix']} choix) : "
           f"méthode {b['methode'] * 100:+.1f} % par an ({b['methode_cumul'] * 100:+.1f} % en tout), société moyenne "
           f"{b['moyenne'] * 100:+.1f} % par an ({b['moyenne_cumul'] * 100:+.1f} % en tout){f}.")

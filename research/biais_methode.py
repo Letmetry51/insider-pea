@@ -11,7 +11,10 @@ Deux mesures, tout fixé avant le calcul, sur l'univers B (cours gratuits, comme
    - la méthode (4 🎯 + 1 📣) et le momentum simple (5 plus fortes hausses sur 12 mois en tendance, sans autre règle :
      survivant_regles.make_pick(plain=True)) ;
    - 50 sélections tirées au hasard chaque semaine parmi les sociétés investissables : aucun savoir-faire.
-   Part des fenêtres « devant les deux » et « entre les deux » (on continue), « derrière les deux » (retour au cœur ou au fonds).
+   Part des fenêtres « devant les deux » et « entre les deux » (on continue), « derrière les deux » (retour au cœur ou au fonds) ;
+   et « on continue » face à la seule société moyenne. Depuis l'amendement du 18/12/2026 (décision de François après ce
+   calcul), bilan_registre.decide applique cette seconde règle ; la règle du 14/12/2026 est rejouée à partir d'une copie
+   (decide_14_12).
    Écart-type sur 2 ans des écarts méthode − société moyenne et méthode − momentum simple : l'avantage qu'un bilan de 2 ans
    distingue du hasard est d'environ deux écarts-types.
 2. Nettoyage des cours gratuits : backtest/_long.py coupe chaque série avant son dernier saut de plus de ×2,5 ou de −65 % en une
@@ -58,6 +61,15 @@ def _run_path_raw(path, *a, **k):
             return c0(P)
         d['clean'] = clean
     return d
+
+
+def decide_14_12(m, b1, b2):
+    """Règle du bilan telle que fixée le 14/12/2026 (bilan_registre.decide jusqu'à l'amendement du 18/12/2026)."""
+    if m > max(b1, b2):
+        return "devant"
+    if m < min(b1, b2):
+        return "derrière"
+    return "entre"
 
 
 def contrib(retw, sel, T, stop=STOP, cost=COST):
@@ -208,14 +220,16 @@ def main():
             e = s + W2
             m, b1 = ann(C, s, e), ann(Cm, s, e)
             b2 = ann(Cf, s, e) if s >= f0 else None
-            dec = BR.decide(m, b1, b2, dt.date(2029, 1, 1)) if b2 is not None else ''
-            res.append((s, m, b1, b2, 'devant' if dec.startswith('devant') else 'derrière' if dec.startswith('derrière')
-                        else 'entre' if dec.startswith('entre') else ''))
+            res.append((s, m, b1, b2, decide_14_12(m, b1, b2) if b2 is not None else '',
+                        BR.decide(m, b1, b2, dt.date(2029, 1, 1)).startswith('devant')))
         return res
 
     Om, Os = outcomes(SEL), outcomes(SIMPLE)
     Or = [outcomes(r) for r in RND]
     nf = sum(1 for x in Om if x[4])
+    neq = sum(x[5] != (x[1] > x[2]) for r in [Om, Os] + Or for x in r)
+    log(f"  contrôle : bilan_registre.decide (amendé le 18/12/2026) = « devant la société moyenne » dans toutes les fenêtres "
+        f"({neq} écarts)")
     log(f"\n1. Bilan du 31/12/2028 rejoué : {len(starts)} fenêtres de 2 ans (départ toutes les {STEP} semaines, "
         f"{dates[starts[0]]} → {dates[starts[-1]]}), dont {nf} avec le fonds (décision complète)")
 
@@ -227,7 +241,7 @@ def main():
         dv = np.array([share(r, 'devant') for r in rows_list])
         en = np.array([share(r, 'entre') for r in rows_list])
         de = np.array([share(r, 'derrière') for r in rows_list])
-        am = np.array([100 * np.mean([x[1] > x[2] for x in r if x[4]]) for r in rows_list])
+        am = np.array([100 * np.mean([x[5] for x in r if x[4]]) for r in rows_list])
         if len(rows_list) == 1:
             log(f"  {name:<34} devant les deux {dv[0]:3.0f} % · entre {en[0]:3.0f} % · derrière les deux {de[0]:3.0f} % → "
                 f"continue {dv[0] + en[0]:3.0f} % ; si seule la société moyenne comptait : continue {am[0]:3.0f} %")
@@ -250,8 +264,8 @@ def main():
         cm, cs = (share(sub(Om), 'devant') + share(sub(Om), 'entre')), (share(sub(Os), 'devant') + share(sub(Os), 'entre'))
         cr = np.median([share(sub(r), 'devant') + share(sub(r), 'entre') for r in Or])
         nb = sum(1 for x in sub(Om) if x[4])
-        av = [np.mean([x[1] > x[2] for x in sub(r) if x[4]]) * 100 for r in (Om, Os)]
-        ar = np.median([np.mean([x[1] > x[2] for x in sub(r) if x[4]]) * 100 for r in Or])
+        av = [np.mean([x[5] for x in sub(r) if x[4]]) * 100 for r in (Om, Os)]
+        ar = np.median([np.mean([x[5] for x in sub(r) if x[4]]) * 100 for r in Or])
         log(f"    {el} ({nb} fenêtres) : {cm:3.0f} % / {cs:3.0f} % / {cr:3.0f} % ; société moyenne seule : {av[0]:3.0f} % / "
             f"{av[1]:3.0f} % / {ar:3.0f} %")
 

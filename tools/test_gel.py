@@ -7,6 +7,11 @@ Ce test échoue si l'un des réglages figés change dans le code. Seules excepti
 remplacer une source en panne, suivre une contrainte légale (éligibilité au PEA). Chacune est ajoutée à EXCEPTIONS ci-dessous
 (date, motif, fichier, ancienne ligne, nouvelle ligne) et datée dans la section « Plan figé » du README.
 
+Amendements : changements du plan lui-même décidés par François avant tout résultat, ajoutés à AMENDEMENTS ci-dessous (même
+forme, motif avec sa décision) et datés dans le README. 18/12/2026 : le bilan du 31/12/2028 compare la méthode à la seule société
+moyenne (research/biais_methode.py) ; après le bilan, les règles en place sont jugées à la même barre que les nouvelles idées
+(README, « Plan figé »).
+
   python tools/test_gel.py
 """
 import datetime as dt
@@ -50,6 +55,18 @@ FIGE = [  # (fichier, ligne exacte, réglage figé)
 ]
 EXCEPTIONS = [  # (date, motif, fichier, ancienne ligne, nouvelle ligne) : erreur, source en panne ou contrainte légale seulement
 ]
+AMENDEMENTS = [  # (date, motif et décision de François, fichier, ancienne ligne, nouvelle ligne), décidés avant tout résultat
+    ("2026-12-18",
+     "bilan face à la seule société moyenne, le fonds pour information : la règle « entre les deux, on continue » laissait "
+     "continuer une sélection tirée au hasard 59 % du temps sur 2008-2026, contre 16 % (research/biais_methode.py) ; "
+     "François : « Faire ce qui est pertinent »",
+     "tools/bilan_registre.py", "    if m > max(bs):", "    if m > b1:"),
+    ("2026-12-18",
+     "bilan : derrière la société moyenne, retour au cœur publié ou au fonds, que le fonds soit devant ou derrière (même décision "
+     "de François, 18/12/2026)",
+     "tools/bilan_registre.py", "    if m < min(bs):",
+     '    return "derrière la société moyenne : retour au cœur publié ou au fonds indiciel (choix de François)"'),
+]
 
 
 def check(today=None):
@@ -57,7 +74,7 @@ def check(today=None):
     today = today or dt.date.today()
     if today > FIN:
         return []
-    swap = {(f, old): new for _, _, f, old, new in EXCEPTIONS}
+    swap = {(f, old): new for _, _, f, old, new in EXCEPTIONS + AMENDEMENTS}
     bad = []
     for f, line, what in FIGE:
         want = swap.get((f, line), line)
@@ -78,6 +95,10 @@ if __name__ == "__main__":
                     "section « Plan figé » présente dans research/README.md"))
     results.append(("OK  " if check(FIN + dt.timedelta(days=1)) == [] else "ÉCHEC", "plan terminé après le 31/12/2028"))
     results.append(("OK  " if all(len(e) == 5 and e[1] for e in EXCEPTIONS) else "ÉCHEC", "chaque exception est datée et motivée"))
+    results.append(("OK  " if all(len(e) == 5 and "François" in e[1] and dt.date.fromisoformat(e[0]) <= FIN for e in AMENDEMENTS)
+                    else "ÉCHEC", "chaque amendement est daté, motivé et décidé par François"))
+    results.append(("OK  " if all(dt.date.fromisoformat(e[0]).strftime("%d/%m/%Y") in readme for e in AMENDEMENTS) else "ÉCHEC",
+                    "chaque amendement est daté dans research/README.md"))
     for status, name in results:
         print(status, name)
     if bad:
