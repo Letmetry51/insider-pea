@@ -63,6 +63,62 @@ gratuits (liquidité, durée, protection, nombre de lignes, hausse minimale, pla
   3 M€ ajoute +3,8 points en moyenne, mais les frais réels des petites valeurs ne sont pas comptés.
 - La vraie recherche a essayé plus d'idées que ces 432 réglages : ces probabilités sont optimistes.
 
+**Biais de confirmation et autres biais (18/12/2026).** François : « Vérifier que dans notre méthode il n'y ait pas de biais
+de confirmation ou autres biais ». Déjà contrôlés : le biais du survivant (EODHD), les données lues avant d'être connues
+(liquidité à la date, comptes 120 jours après la clôture), la fouille de données (test d'Aronson, Sharpe dégonflé, années jamais
+vues), les frais et le moment d'achat ; le cahier garde les échecs, presque toutes les idées ont été rejetées, et le registre daté
+ne se réécrit pas. Trois biais restent (`biais_methode.py`) :
+- **La preuve n'est exigée que dans un sens.** Une nouvelle idée doit battre la règle en place dans chaque période avec t ≥ 3.
+  Aucune règle en place ne passe elle-même cette barre (sans biais du survivant, 2001-2026) :
+
+  | Règle en direct | Apport, points par an : 2001-2008 / 2009-2017 / 2018-2026 | t |
+  |---|---|---|
+  | ⚡ cours très volatils écartés | +1,0 / +1,0 / +3,9 | 1,9 |
+  | 🔊 priorité aux volumes en hausse | +3,2 / −0,1 / −0,8 | 1,3 |
+  | Plafond de 2 sociétés par secteur | +0,2 / −0,2 / −0,2 | −0,1 |
+  | Comptes solides (filtre du 🎯) | +3,2 / +0,9 / −6,5 | −0,5 |
+  | Place 📣 | −0,4 / −1,3 / +0,9 | −0,6 |
+  | 💎 et dosage 70 / 30 | −4,9 / +0,6 / −0,6 | −1,5 |
+  | Pente du canal | −1,6 / −1,7 / −1,1 | −1,6 |
+  | ⏸️ moyenne sur 10 semaines | +0,3 / −0,3 / −1,5 | −1,7 |
+  | 📣 dans l'ordre et le repêchage | −2,5 / −1,8 / −0,3 | −1,8 |
+  | Méthode entière, face au momentum simple | +4,9 / −4,5 / +2,8 | 0,2 |
+
+  Plusieurs sont entrées sur des preuves plus faibles, puis sont restées faute de preuve contre elles : la place 📣 (adoptée le
+  27/10/2026 en levant le gel d'alors, t 2,3 sur les sociétés d'aujourd'hui, rien en 1998-2008), le 💎 (t 1,7 sur 2 ans), le
+  dosage 70 / 30 (facteurs acheteur-vendeur de Kenneth French, qui ne valent pas pour deux sélections qui ne font qu'acheter).
+  C'est un biais du statu quo, cousin du biais de confirmation : à égalité, la règle en place gagne. Appliquée dans les deux
+  sens, la barre ne garderait aucune de ces règles ; « à égalité, la version la plus simple » ramènerait la méthode au momentum
+  simple, peut-être avec ⚡. Sources : lignes « Chaque règle revérifiée sans biais du survivant », « Filtre comptes solides » et
+  « 💎 Valeur et dosage 70 / 30 ».
+- **Le bilan du 31/12/2028 n'apprend presque rien et penche pour continuer.** Son code même (`tools/bilan_registre.py`) rejoué
+  sur 221 fenêtres de 2 ans, 2008-2026 (cours gratuits, fonds EXSA depuis 2008) :
+
+  | « On continue » | Règle fixée le 14/12/2026 | Face à la seule société moyenne |
+  |---|---|---|
+  | Méthode, telle que simulée | 71 % | 59 % |
+  | Momentum simple | 61 % | 49 % |
+  | Sélection tirée au hasard (médiane de 50 tirages) | 59 % (47 à 76 %) | 16 % (0 à 43 %) |
+
+  Avec la règle fixée, une sélection sans aucun savoir-faire continue presque aussi souvent que la méthode, surtout par « entre
+  les deux » : la société moyenne bat le fonds dans 65 % des fenêtres, si bien qu'une sélection derrière elle à cause des frais
+  (−2,0 points par an) passe encore devant le fonds. Face à la seule société moyenne, le verdict distingue mieux (59 % contre 16 %)
+  mais arrête plus souvent une méthode qui marche (41 % des fenêtres au lieu de 29 %). Sur 2 ans, l'écart méthode − société
+  moyenne varie de ± 11 points par an (écart-type), méthode − momentum simple de ± 8 : distinguer une avance du hasard
+  demanderait environ 22 points par an face à la société moyenne, 15 face au momentum simple ; la méthode bat le momentum simple
+  dans 51 % des fenêtres.
+- **Le nettoyage des cours gratuits flatte la méthode.** `backtest/_long.py` coupe chaque série avant son dernier saut de plus
+  de ×2,5 ou de −65 % en une semaine (420 séries, dont 125 de sociétés liquides à 3 M€ à un moment, 6,8 ans d'historique effacés
+  en médiane) : il corrige des divisions mal ajustées, mais efface aussi de vrais effondrements. En ne retirant que les pics
+  isolés d'une semaine, comme pour EODHD, l'avance de la méthode sur la société moyenne passe de +4,9 à +2,9 points par an
+  (−4,7 / −1,3 / −0,2 par période, t −2,4) ; 18 lignes sur 6 316 traversent un saut effacé, à −75 % en médiane. La vérité est
+  entre les deux (une partie des sauts sont des erreurs). Les chiffres d'EODHD n'en dépendent pas ; les autres niveaux sur cours
+  gratuits (Sharpe, test d'Aronson, momentum absolu) sont sans doute flattés du même ordre, les comparaisons entre règles
+  beaucoup moins (même nettoyage des deux côtés).
+
+Rien n'est changé (plan figé). Restent à la décision de François : la règle du bilan (fixée avant tout résultat ; la changer
+maintenant ne s'appuierait sur aucun résultat), et la charge de la preuve pour la décision d'après 2028.
+
 **Courbe, volatilité et Sharpe, refaits sur des cours gratuits (13/12/2026).** Les cours EODHD n'ont pas été conservés : la
 simulation est refaite sur les cours Yahoo, en retirant l'essentiel du biais du survivant. Elle prend toutes les sociétés du
 catalogue éligibles au PEA, liquides ou non aujourd'hui, avec leur liquidité connue à chaque date. Seules manquent les sociétés
@@ -89,7 +145,8 @@ Sharpe de 0,27 et une pire baisse de −60 %. L'iShares STOXX Europe 600, divide
   2001, 333 en 2008, 468 en 2024.
 - La volatilité (22 %) et la pire baisse (−48 à −50 %) concordent entre les deux sources. Le rendement au seuil en direct, lui, est
   incertain, entre +13,6 et +18,7 % par an. Son avance sur la société moyenne vaut +4,7 points par an ici (t 1,3, sous la société
-  moyenne en 2009-2017), contre environ +9 points avec EODHD.
+  moyenne en 2009-2017), contre environ +9 points avec EODHD. Sans le nettoyage qui coupe les séries après un saut (18/12/2026, « Biais de
+  confirmation et autres biais »), elle tombe à +2,9 points par an.
 
 **Plan figé (14/12/2026).** Décidé après le test d'Aronson, sur proposition et avec l'accord de François (« Faire pertinent ») :
 choisir maintenant d'autres réglages reviendrait à refaire de la fouille de données.
@@ -126,8 +183,9 @@ choisir maintenant d'autres réglages reviendrait à refaire de la fouille de do
     choix sans cours : à vérifier avant de conclure (erreur de données possible). Point d'étape à tout moment :
     `bilan_suivi.py` (« Recherche (à la demande) »).
 
-  Deux ans ne prouveront pas l'avance : il faudrait 4 à 24 ans de suivi pour t ≥ 2. Ce bilan sert à arrêter une méthode qui ne
-  marche pas, pas à démontrer qu'elle marche.
+  Deux ans ne prouveront pas l'avance : il faudrait 4 à 24 ans de suivi pour t ≥ 2. Ce bilan devait servir à arrêter une
+  méthode qui ne marche pas ; rejoué sur 25 ans de cours (18/12/2026), il le fait mal : une sélection tirée au hasard y
+  « continue » 59 % du temps (« Biais de confirmation et autres biais »).
 
 **Ce qui manque.**
 - Une courbe sans aucun biais du survivant : il faudrait les cours des sociétés disparues (EODHD, abonnement arrêté le
@@ -187,6 +245,23 @@ Over the same dates, iShares STOXX Europe 600 (dividends reinvested) returned +7
 - Over 273 five-year starts with a 15-position portfolio, the median return is +19% a year, and the average stock is beaten 96% of
   the time.
 
+**Confirmation bias and other biases (18 December 2026).** Survivorship, look-ahead, data mining, costs and trade timing were
+already measured; the log keeps failures, almost every idea was rejected, and the dated register cannot be rewritten. Three
+biases remain (`biais_methode.py`):
+- The burden of proof runs one way. A new idea must beat the current rule in each of the three periods with t ≥ 3, but no live
+  rule passes that bar itself (survivorship-free, 2001–2026): ⚡ helps in each period (t 1.9); the channel slope and 📣 in the
+  ordering hurt slightly in each period (t −1.6 and −1.8); 🔊, ⏸️, the sector cap, the 📣 slot, the sound-accounts filter and
+  💎 with the 70/30 split are mixed; the whole method cannot be told apart from plain momentum (t 0.2). Several rules came in on
+  weaker evidence (📣 slot: t 2.3; 💎: t 1.7 over two years) and stayed for lack of evidence against them: a status-quo bias.
+- The 31 December 2028 review, replayed with its own code over 221 two-year windows (2008–2026, free data), says "continue" for
+  the method as simulated 71% of the time, but also 59% of the time for a random selection with no skill, mostly through "in
+  between" (behind the average stock because of costs, ahead of the cap-weighted fund). Against the average stock alone: 59%
+  versus 16%, at the price of stopping a working method more often (41% instead of 29%). Telling an edge from chance in two
+  years would take about 22 points a year.
+- Cutting price series after an abnormal weekly jump (`backtest/_long.py`) also erases real crashes: without it, the method's
+  lead over the average stock on free data falls from +4.9 to +2.9 points a year (t −2.4). EODHD figures are not affected.
+Nothing changed (frozen plan); the review rule and the burden of proof are François's decisions.
+
 **Equity curve, volatility and Sharpe ratio on free data (13 December 2026).** The licensed EODHD prices were not kept, so the
 backtest was rerun on free Yahoo prices while removing most of the survivorship bias. It uses all PEA-eligible companies in the
 catalogue, liquid today or not, with their liquidity as of each date. Only delisted companies are missing; with EODHD they cost
@@ -220,10 +295,10 @@ iShares STOXX Europe 600 (dividends reinvested) returned +5.4% a year since Janu
   to an index fund.
 - On 31 December 2028, the 5 weekly picks in the dated register (bought at the Friday close of their week, weekly tranches of
   1/26, held 26 weeks, −30% stop, 0.3% costs per side) are compared with the average stock and the iShares STOXX Europe 600.
-  Ahead of both: continue. Behind both: fall back. In between: continue without new rules. Two years cannot prove the edge;
-  they can only stop a strategy that fails. The calculation was written on 14 December 2026, before any result
-  (`tools/bilan_registre.py`), and only reads weekly returns recorded at the time in the register, so delisted companies keep
-  their recorded weeks.
+  Ahead of both: continue. Behind both: fall back. In between: continue without new rules. Two years cannot prove the edge,
+  and replayed over 25 years the rule hardly stops a failing strategy either (a random selection "continues" 59% of the time).
+  The calculation was written on 14 December 2026, before any result (`tools/bilan_registre.py`), and only reads weekly returns
+  recorded at the time in the register, so delisted companies keep their recorded weeks.
 
 **Missing.**
 - A curve with no survivorship bias at all, which would need delisted companies' prices (EODHD subscription ended in December
@@ -350,6 +425,7 @@ vérifié sur une source extérieure.
 | Courbe, volatilité et Sharpe sans EODHD (13/12/2026 ; retour de G. Coqueret : « je n'ai pas vu de rapport de performance, de rendements, de vol, de ratio de Sharpe, de courbe » ; François, au lieu de reprendre un mois d'EODHD : « trouver une autre solution »). Univers B refait sur les cours Yahoo : 2 776 sociétés du catalogue éligibles au PEA, liquides ou non aujourd'hui, échanges en euros connus à la date (clôture ajustée des divisions × volume, change Yahoo, moyenne sur 26 semaines), mêmes calculs que `survivant_eodhd.py` (rendements bornés à −95 % / +300 %, société moyenne = sociétés liquides à la date, protection −30 %, frais 0,3 % par sens), Euribor 3 mois de la BCE (1,5 % par an en moyenne) déduit pour le ratio de Sharpe ; 422 séries coupées après un saut anormal. Contrôle au seuil de 1 M€, bourses d'EODHD : +20,3 %/an, volatilité 22,1 %, Sharpe 0,88, pire baisse −50 % (société moyenne +9,5 %), contre +23,0 % (société moyenne +10,8) avec EODHD ; toutes les bourses de l'outil +18,2 %, 22,0 %, 0,81, −49 %. Seuil en direct, 3 M€ : bourses d'EODHD +13,8 %/an, 21,5 %, 0,64, −48 % ; toutes les bourses +13,6 %, 21,6 %, 0,63, −48 % (+14,6 / +13,9 / +12,4 par période ; société moyenne +8,9 %, 19,9 %, 0,45, −61 %, soit +1,8 / +16,3 / +8,3) ; avance +4,7 points par an (t 1,3), contre +18,7 %/an avec EODHD (univers C, disparues comprises) : écart en partie inexpliqué ; sociétés liquides par semaine 153 en 2001, 212 en 2004, 333 en 2008, 307 en 2012, 401 en 2016, 500 en 2020, 468 en 2024 (aujourd'hui 561 dans l'outil, PEA). Année par année, 3 M€ (méthode / société moyenne) : 2001 −6 / −9 ; 2002 −3 / −27 ; 2003 +18 / +32 ; 2004 +23 / +22 ; 2005 +84 / +36 ; 2006 +64 / +36 ; 2007 +8 / +0 ; 2008 −32 / −46 ; 2009 +13 / +60 ; 2010 +25 / +18 ; 2011 −31 / −18 ; 2012 +16 / +24 ; 2013 +84 / +30 ; 2014 −4 / +8 ; 2015 +20 / +17 ; 2016 +7 / +8 ; 2017 +20 / +20 ; 2018 −13 / −13 ; 2019 +39 / +30 ; 2020 +66 / +5 ; 2021 +24 / +25 ; 2022 −27 / −15 ; 2023 +9 / +16 ; 2024 +28 / +7 ; 2025 +11 / +18 ; 2026 +9 / +13 : 73 % d'années positives, devant la société moyenne 54 % des années, pire année −32 % (2008). Indices sur les mêmes dates : STOXX Europe 600 (sans dividendes, depuis mai 2004) +4,5 %/an, 17,4 %, 0,27, −60 % (méthode +14,9 %, 0,68) ; iShares STOXX Europe 600 (EXSA, dividendes réinvestis, depuis janvier 2008) +5,4 %, 18,6 %, 0,33, −53 % (méthode +10,4 %, 0,52). Courbe mensuelle : `courbe_sans_eodhd.png` | `performance_sans_eodhd.py` | mesuré ; rendement au seuil en direct incertain (+13,6 à +18,7 %/an) |
 | Biais de la fouille de données, méthode d'Aronson (14/12/2026 ; le professeur de finance consulté : « Plus vous testez de prédicteurs, de filtres et de modifications d'une stratégie de trading, plus vous risquez d'obtenir des résultats apparemment significatifs par pur hasard », lecture conseillée : D. Aronson, *Evidence-Based Technical Analysis*, 2006 ; François : « As-tu lu le livre recommandé […] ? Puis faire ce qui est pertinent »). Le livre : la meilleure règle d'une recherche a une performance gonflée par le choix ; il faut un test qui tient compte de toute la famille essayée (reality check de White, permutation de Monte-Carlo de Masters) ; sur 6 402 règles appliquées au S&P 500 (1980-2005), aucune n'est significative. Ici : famille des réglages explorés, recréée sur l'univers B des cours gratuits (`performance_sans_eodhd.py`, 2 776 sociétés, 2001-2026, frais 0,3 % par sens ; contrôle : simulation paramétrée identique à `sim30`) : liquidité 1 ou 3 M€ × durée 13, 26 ou 52 semaines × protection aucune, −20, −30 ou −40 % × 3, 5 ou 10 lignes × hausse minimale 40, 60 ou 80 % × avec ou sans 📣 = 432 variantes ; avance hebdomadaire sur la société moyenne de son univers ; bootstrap stationnaire (blocs de 26 puis 52 semaines, 2 000 tirages). Toutes devant la société moyenne : médiane +6,9 points par an (10 % +4,2, 90 % +10,5). Meilleure : 1 M€, 13 semaines, sans protection, 3 lignes, 40 %, sans 📣, +12,5 ; reality check de White 1,1 % (blocs de 26) et 0,5 % (52) ; SPA de Hansen 1,1 % et 0,4 % ; biais de la fouille (meilleure de 432 variantes sans avance réelle) +3,4 et +3,2 points par an. Méthode en direct (3 M€, 26 semaines, −30 %, 5 lignes, 60 %, avec 📣) : +4,7 points, rang 342 sur 432 ; test ordinaire 7,7 % et 7,0 % ; face au maximum des 432 : 35,4 % et 32,2 %. Moyenne par réglage : liquidité 1 M€ +8,8, 3 M€ +5,0 ; durée 13 semaines +8,3, 26 +6,4, 52 +6,0 ; protection aucune +7,2, −20 % +6,3, −30 % +7,0, −40 % +7,2 ; 3 lignes +7,4, 5 +6,9, 10 +6,4 ; hausse minimale 40 % +7,0, 60 % +6,9, 80 % +6,9 ; 📣 sans +7,1, avec +6,7. Lecture : l'avance de la tendance survit à la correction d'Aronson dans cette famille ; les réglages fins de la méthode en direct, eux, ne sont pas prouvés, et choisir maintenant la meilleure variante serait refaire de la fouille (gain probable gonflé d'environ 3 points). Avec EODHD, ni 13 semaines ni 1 M€ ne battaient les réglages actuels dans chaque période. Limites : la vraie recherche a essayé plus de cent idées, plus que ces 432 réglages (probabilités optimistes) ; sociétés disparues absentes (environ −1,6 point d'avance avec EODHD) ; frais fixes de 0,3 % par sens, défavorables aux variantes à 3 M€ face à 1 M€ | `biais_fouille.py` | mesuré ; aucune règle changée |
 | Momentum absolu de G. Antonacci (18/12/2026 ; réponse de l'auteur de *Dual Momentum Investing* à la question de François : « Si la notion de momentum absolu n'apportait aucune valeur ajoutée, elle n'y figurerait pas. Plusieurs études répondent à vos questions. »). Sa règle (« Absolute Momentum: A Simple Rule-Based Strategy and Universal Trend-Following Overlay », SSRN 2244633, 2013, données 1973-2012) : chaque fin de mois, rester sur l'actif risqué si son rendement des 12 derniers mois dépasse celui des bons du Trésor, sinon bons du Trésor ; dans l'article, Sharpe plus haut et pire baisse plus faible pour chaque classe d'actifs (60/40 : Sharpe 0,47 → 0,72, pire baisse −29,3 % → −13,4 %). Appliquée telle quelle, sur l'univers B des cours gratuits (3 M€, 2001-2026, sociétés disparues absentes) : marché = société moyenne dividendes compris, taux sans risque = Euribor 3 mois, signal lu chaque fin de mois ; hors marché 31 % des semaines (43 / 26 / 24 % par période), 13 sorties (2001-2003, 2007-2009, 2011-2012, 2016, 2018-2019, 2020, 2022-2023). Sur la société moyenne, la règle se vérifie : +8,9 → +7,5 % par an (Euribor sur les liquidités ; +6,9 à 0 %), Sharpe 0,45 → 0,50, pire baisse −61 → −37 %, mais tout vient de 2001-2008 (+1,8 → +14,2 %) ; ensuite +16,3 → +8,2 et +8,2 → +1,3 %. Sur la méthode (+13,8 % par an, Sharpe 0,64, pire baisse −48 %), écart en points par an (2001-2008 / 2009-2017 / 2018-2026, t sur des blocs de 26 semaines) : pause des achats −2,8 (+2,9 / −3,2 / −7,4 ; t −1,0), Sharpe 0,61, pire baisse −34 % ; surcouche (tout vendre, puis racheter le portefeuille de la méthode au retour du signal) −2,1 (+4,4 / −3,2 / −6,7) avec liquidités à 0 % (PEA), −1,5 (+6,0 / −3,0 / −6,5 ; t −0,5), Sharpe 0,66, pire baisse −34 % avec l'Euribor (compte-titres) ; sortie complète puis rachat par tranches −4,6 (t −1,5), Sharpe 0,53. La baisse est bien réduite (−34 % au lieu de −48 %) et 2001-2008 gagne, mais aucune variante ne bat la méthode dans chaque période : depuis 2009, le signal sort souvent à contretemps (2011, 2016, 2018-2019, 2020, 2022-2023). Même compromis que la pause pendant l'alerte krach et l'état « baisse » du marché (lignes plus haut) : moins de baisse contre moins de rendement, pas d'avance | `momentum_absolu.py` | mesuré ; aucune règle changée (plan figé) |
+| Biais de confirmation et autres biais (18/12/2026, François : « Vérifier que dans notre méthode il n'y ait pas de biais de confirmation ou autres biais »). Relecture du cahier : survivant, données lues avant d'être connues, fouille, frais et moment d'achat déjà mesurés. (1) Charge de la preuve : une nouvelle idée doit battre la règle en place dans chaque période avec t ≥ 3 ; aucune règle en place ne passe cette barre (univers C, apport par an sur 2001-2008 / 2009-2017 / 2018-2026) : ⚡ +1,0 / +1,0 / +3,9 (t 1,9), 🔊 +3,2 / −0,1 / −0,8 (t 1,3), plafond par secteur +0,2 / −0,2 / −0,2 (t −0,1), comptes solides +3,2 / +0,9 / −6,5 (t −0,5), place 📣 −0,4 / −1,3 / +0,9 (t −0,6), 💎 et dosage 70 / 30 −4,9 / +0,6 / −0,6 (t −1,5), pente du canal −1,6 / −1,7 / −1,1 (t −1,6), ⏸️ +0,3 / −0,3 / −1,5 (t −1,7), 📣 dans l'ordre et le repêchage −2,5 / −1,8 / −0,3 (t −1,8) ; méthode entière face au momentum simple +4,9 / −4,5 / +2,8 (t 0,2). Entrées sur des preuves plus faibles (place 📣 t 2,3 en levant le gel d'alors, 💎 t 1,7 sur 2 ans, dosage 70 / 30 sur des facteurs acheteur-vendeur), gardées faute de preuve contre elles : biais du statu quo. (2) Bilan du 31/12/2028 rejoué avec son propre code (`bilan_registre.simulate`, `growth`, `decide` ; écart au code 2,2e-16, tranches = sim30 à 8e-17) sur l'univers B à 3 M€ (924 sociétés liquides à un moment), 313 fenêtres de 104 semaines de 2001 à 2026 (départ toutes les 4 semaines), dont 221 avec le fonds (EXSA chez Yahoo depuis 2008) : méthode devant les deux 58 %, entre 13 %, derrière les deux 29 % ; momentum simple 48 / 14 / 39 ; 50 sélections tirées au hasard parmi les sociétés investissables, médiane 12 / 48 / 41 (« on continue » 47 à 76 % selon le tirage) ; face à la seule société moyenne, « on continue » 59 % / 49 % / 16 % (0 à 43 %) ; par départ 2009-2017 et 2018-2024 : règle fixée 69 / 55 / 75 % et 69 / 68 / 34 %, société moyenne seule 53 / 38 / 15 % et 67 / 66 / 15 % ; société moyenne devant le fonds dans 65 % des fenêtres ; écart sur 2 ans méthode − société moyenne +6,4 ± 11,2 points par an, méthode − momentum simple −0,6 ± 7,7 (méthode devant dans 51 % des fenêtres), hasard − société moyenne −2,0 ± 2,4. (3) Nettoyage des cours gratuits (`_long.clean`) : 420 séries coupées (125 liquides à 3 M€ à un moment, 6,8 ans effacés en médiane) ; après le seul retrait de 138 pics isolés (`survivant_eodhd.despike`), 397 gardent un saut (dernier : 187 à la baisse, 210 à la hausse) ; méthode / société moyenne +13,8 / +8,9 % par an avec le nettoyage publié (2001-2008 +14,7 / +1,8, 2009-2017 +13,9 / +16,3, 2018-2026 +12,7 / +8,2), +12,0 / +9,1 % sans (+10,8 / +2,5, +12,5 / +16,3, +12,4 / +8,1) : avance −4,7 / −1,3 / −0,2 point par an (t −2,4) ; 18 lignes sur 6 316 traversent un saut effacé (17 à la baisse), −39 % en moyenne, −75 % en médiane. Rien de changé (plan figé) ; règle du bilan et charge de la preuve : à la décision de François | `biais_methode.py` | mesuré, rien de changé ; deux décisions pour François |
 | Bilan fixé d'avance du plan figé (14/12/2026, François : « faire pertinent »). Pourquoi l'écrire maintenant : en 2028, les sociétés rachetées ou retirées de la cote auront disparu des cours gratuits, et une société moyenne recalculée alors les oublierait (biais du survivant), tandis qu'un calcul écrit après coup pourrait être choisi selon le résultat. Le registre daté note donc chaque semaine, au moment même, le rendement de chacun des 5 choix pendant 26 semaines (`lignes.csv`) et celui de la société moyenne (`moyenne.csv` : sociétés du PEA échangeant au moins 1 M€ par jour, à parts égales, dividendes compris, comme le 📒 de la page), une seule fois, jamais recalculé ; le calcul du bilan (tranches de 1/26 comme `sim30`, protection −30 %, 0,3 % par sens, semaine manquante comptée zéro) et la décision sont figés par le garde-fou. Essai sur les données publiées du 14/12/2026 : 7 semaines de société moyenne (842 à 852 sociétés), 140 semaines de lignes pour les 35 choix entrés depuis la semaine 43, tous reliés au catalogue ; aucun choix postérieur au 14/12/2026 encore entré | `tools/registre.py`, `tools/bilan_registre.py`, `bilan_suivi.py` | appliqué le 14/12/2026 : mesure seulement, aucune règle |
 | Biais du survivant mesuré (22/11/2026, François a pris un mois de la formule « Historian » d'EODHD : « Faire ce qui est pertinent »). Toutes les actions ordinaires de l'EEE de 12 bourses de l'étude (Milan absent chez EODHD), cotées ou retirées de la cote : 6 199 séries hebdomadaires ajustées (une par ISIN), dont 2 036 sociétés liquides à un moment (≥ 1 M€ par jour), 694 disparues depuis ; liquidité connue à la date (moyenne des 26 semaines précédentes, change EODHD) ; mêmes règles et mêmes calculs que les autres études ; société disparue vendue à son dernier cours (variante −30 % après une chute de moitié sur l'année, Shumway 1997 : même résultat) ; rendements bornés à −95 % / +300 %. Portefeuille simulé 2001-2026 (4 🎯 + 1 📣, 6 mois, protection −30 %, frais 0,3 % par sens) face à la moyenne des sociétés du même univers : A. sociétés encore cotées et liquides aujourd'hui, comme l'étude Yahoo, +40,1 %/an contre +14,0 (écart +26,2 points par an, t 5,7 ; l'étude Yahoo donnait +39,9) ; B. encore cotées, liquidité connue à la date, +23,0 contre +10,8 (+12,1, t 3,6) ; C. toutes, disparues comprises, +20,6 contre +10,0 (+10,6, t 3,5 ; 2001-2008 +26,8 contre +4,6, 2009-2017 +19,7 contre +17,6, 2018-2026 +16,0 contre +7,5 ; pire baisse −47 %, −52 % sans la protection). Écart des sociétés choisies à 6 mois : A +12,5, B +6,8, C +6,1 points (+10,0 / +2,3 / +6,4). L'essentiel du biais vient du choix des sociétés liquides aujourd'hui, qui ont grandi (A → B −17 points par an), pas des faillites (B → C −2,4) : 4,2 % des choix disparaissent dans les 6 mois, en moyenne +2 % (rachats surtout). Univers C : 10 lignes +17,8 %/an sans protection ; frais 0,5 % par sens +19,2 (+20,1 à 0,3 %). Ratio de Sharpe dégonflé de l'avance trimestrielle : A 1,22 par an, 100 % pour 1 000 essais ; C 0,68, 97 % pour 10 essais, 81 % pour 100, 57 % pour 1 000 : avance probable, pas prouvée | `survivant_eodhd.py` | mesuré |
 | Chaque règle revérifiée sans biais du survivant (22/11/2026, univers C de `survivant_eodhd.py` : 2 036 sociétés de 12 bourses, disparues comprises, liquidité connue à la date, 2001-2026). Règle actuelle +20,6 %/an avec la protection −30 % (+20,1 sans), société moyenne +10,0. Écart de la variante, points par an sur 2001-2008 / 2009-2017 / 2018-2026, protection comprise : sans 🔊 −3,2 / +0,1 / +0,8 (t −1,3) ; sans 📣 dans l'ordre et le repêchage +2,5 / +1,8 / +0,3 (t 1,8) ; sans la place 📣 +0,4 / +1,3 / −0,9 (t 0,6) ; sans ⚡ −1,0 / −1,0 / −3,9 (t −1,9) ; sans ⏸️ −0,3 / +0,3 / +1,5 (t 1,7) ; sans la pente du canal +1,6 / +1,7 / +1,1 (t 1,6) ; sans plafond par secteur −0,2 / +0,2 / +0,2 (t 0,1) ; momentum simple (5 plus fortes hausses en tendance) −4,9 / +4,5 / −2,8 (t −0,2). ⚡ aide dans chaque période. Aucune variante ne bat la règle actuelle avec t ≥ 3 ; deux font un peu mieux dans chaque période (📣 dans l'ordre retiré, pente du canal retirée), ce que le hasard donne souvent sur 8 essais (une chance sur 8 pour chacun) : à revoir à la revue du 31/01/2027, sans changement d'ici là | `survivant_regles.py` | mesuré, aucune règle à changer |
@@ -454,7 +530,9 @@ d'EODHD (sociétés disparues comprises, liquidité connue à la date) ; sinon c
   de −45 %), cousines de la pause pendant l'alerte krach ; seuil de liquidité du 🎯 : 1 M€ fait mieux que les
   3 M€ en direct avec les deux sources (EODHD +1,9 point par an, t 0,8 ; cours gratuits, 13/12/2026, +4,6), et le rendement
   au seuil en direct est incertain (+13,6 à +18,7 % par an selon la source) ; test d'Aronson (14/12/2026) : ne pas retenir la
-  meilleure variante d'une recherche (gonflée d'environ 3 points par an par le seul choix).
+  meilleure variante d'une recherche (gonflée d'environ 3 points par an par le seul choix) ; charge de la preuve (18/12/2026) :
+  juger les règles en place à la même barre que les nouvelles idées, ou, à égalité, préférer la version la plus simple
+  (momentum simple, peut-être avec ⚡), et règle du bilan face à la seule société moyenne : à la décision de François.
 
 ## Limites communes
 
@@ -465,7 +543,8 @@ d'EODHD (sociétés disparues comprises, liquidité connue à la date) ; sinon c
   sur la moyenne des sociétés tombe de +26 à +11 points par an (2001-2026) ; l'essentiel vient du choix des sociétés liquides
   aujourd'hui, pas des faillites.
 - **Données Yahoo** : cours ajustés des divisions et des dividendes (dividendes inclus), parfois erronés (sauts non
-  ajustés coupés par `_long.py`).
+  ajustés coupés par `_long.py`). Cette coupure efface aussi de vrais effondrements : sans elle, l'avance de la méthode sur
+  cours gratuits passe de +4,9 à +2,9 points par an (18/12/2026, `biais_methode.py`).
 - **Fin d'EODHD** : François a arrêté ses deux abonnements EODHD (« EOD Historical Data — All World » et « Fundamentals »)
   le 05/12/2026 ; l'accès reste ouvert jusqu'à la fin des périodes payées, puis la clé passe à la formule gratuite. Les
   scripts qui lisent EODHD (univers C, 1991-2026, comptes, révisions des analystes…) ne pourront plus être relancés sans
@@ -473,6 +552,9 @@ d'EODHD (sociétés disparues comprises, liquidité connue à la date) ; sinon c
   collecteurs n'utilisent pas EODHD (seul `research.yml` lit sa clé) : rien d'autre ne change.
 - **Frais** : déduits dans le chiffre prudent (1 % par achat-vente) et dans les portefeuilles simulés, pas dans les études
   de règles (elles comparent des groupes entre eux). Impôts : aucun dans un PEA tant que l'argent y reste.
+- **Charge de la preuve** : les nouvelles idées doivent battre la règle en place dans chaque période avec t ≥ 3, mais aucune
+  règle en place ne passe elle-même cette barre ; à égalité, la règle en place gagne (biais du statu quo, 18/12/2026, ligne
+  « Biais de confirmation et autres biais »).
 - **Beaucoup de variantes essayées** : une règle qui ne tient que sur une période peut devoir son résultat au hasard.
   Seuil retenu : t ≥ 3 (Harvey, Liu et Zhu, 2016) sur des années jamais vues ; le suivi réel des sélections (depuis le
   18/10/2026) est vérifié chaque soir, règle par règle.
