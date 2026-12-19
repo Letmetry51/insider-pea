@@ -1,0 +1,5 @@
+{
+ "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='www.afm.nl', port=443): Max retries exceeded with url: /export.aspx?type=0ee836dc-5520-459d-bcf4-a4a689de6614&format=csv (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.afm.nl', port=443) at 0x7f5793232890>, 'Connection to www.afm.nl ",
+ "xmlError": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='www.afm.nl', port=443): Max retries exceeded with url: /export.aspx?type=0ee836dc-5520-459d-bcf4-a4a689de6614&format=xml (Caused by ConnectTimeo",
+ "at": "2026-12-18T18:19:19.147047+00:00"
+}
