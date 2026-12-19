@@ -1024,15 +1024,19 @@ function planVisuals(plan, adj) {
           ],
           'Gain sur risque ' + rr
         ) +
-          (pr.prob != null && pr.prob < 20 ? '<p class="small"><b>⚠️ Niveau peu probable d\'ici 3 mois</b></p>' : '') +
+          (pr.prob != null && pr.prob < 20
+            ? '<p class="small"><b>⚠️ Niveau d\'entrée peu probable d\'ici 3 mois</b></p>'
+            : '') +
           (pr.prob != null
-            ? '<p class="small">🎯 Atteint d\'ici 3 mois : <b>' +
+            ? '<p class="small">📍 Le cours touche ' +
+              f2(pr.key === 'breakout' ? pr.trigger : pr.level) +
+              " (niveau d'entrée) d'ici 3 mois : <b>" +
               pr.prob +
               ' %</b></p><div class="pbar"><i style="width:' +
               Math.max(0, Math.min(100, pr.prob)) +
               '%"></i></div>'
             : ''),
-        "Gain visé jusqu'à l'objectif divisé par la perte acceptée jusqu'au stop. Euro Signal exige au moins 1,5 pour parler de « zone d'entrée » ; au-dessus de 2, le gain potentiel vaut largement le risque."
+        "Gain visé jusqu'à l'objectif divisé par la perte acceptée jusqu'au stop. Euro Signal exige au moins 1,5 pour parler de « zone d'entrée » ; au-dessus de 2, le gain potentiel vaut largement le risque. Le pourcentage 📍 est la chance que le cours touche le niveau d'entrée (bas de la zone d'achat, ou seuil de cassure) au moins une fois dans les 60 prochaines séances, estimée par la volatilité des 60 dernières, comme si le cours allait au hasard : il dit si l'achat a des chances de se faire, pas si l'objectif sera atteint."
       )
     );
   }
