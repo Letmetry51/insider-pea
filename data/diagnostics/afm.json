@@ -1,0 +1,41 @@
+{
+ "status": 200,
+ "contentType": null,
+ "bytes": 689271,
+ "encoding": "cp1252",
+ "head": "\"Transaction\";\"Issuing institution\";\"Notifiable\";\"NotifiableLastName\"\r\n\"2026-12-24 00:00:00\";\"ASR Nederland N.V.\";\"Dekker R.E.\";\"Dekker\"\r\n\"2026-12-24 00:00:00\";\"ASR Nederland N.V.\";\"Sappelli J.F.\";\"Sappelli\"\r\n\"2026-12-24 00:00:00\";\"ASR Nederland N.V.\";\"Berg, van den W.\";\"Berg\"\r\n\"2026-12-24 00:00:00\";\"Euronext N.V.\";\"Melato D.\";\"Melato\"\r\n\"2026-12-23 00:00:00\";\"Shell Plc\";\"Costello P.\";\"Costello\"\r\n\"2026-12-23 00:00:00\";\"NN Group N.V.\";\"Eijsink F.\";\"Eijsink\"\r\n\"2026-12-23 00:00:00\";\"Shell Plc\";\"Bounds P.\";\"Bounds\"\r\n\"2026-12-23 00:00:00\";\"Shell Plc\";\"Cremers C.\";\"Cremers\"\r\n\"2026-12-23 00:00:00\";\"ar",
+ "rawStart": "225472616e73616374696f6e223b2249737375696e672069",
+ "delimiter": ";",
+ "headers": [
+  "Transaction",
+  "Issuing institution",
+  "Notifiable",
+  "NotifiableLastName"
+ ],
+ "sampleRows": [
+  [
+   "2026-12-24 00:00:00",
+   "ASR Nederland N.V.",
+   "Dekker R.E.",
+   "Dekker"
+  ],
+  [
+   "2026-12-24 00:00:00",
+   "ASR Nederland N.V.",
+   "Sappelli J.F.",
+   "Sappelli"
+  ],
+  [
+   "2026-12-24 00:00:00",
+   "ASR Nederland N.V.",
+   "Berg, van den W.",
+   "Berg"
+  ]
+ ],
+ "rowCount": 9763,
+ "columnMap": {
+  "issuer": "Issuing institution"
+ },
+ "xmlSample": "<register name=\"transacties-leidinggevenden-mar19-\"><vermelding><meldingid>202612241A814BD7-C4E5-4098-A4F3-E8B91B7D255F</meldingid><transactiedatum>12/24/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>ASR Nederland N.V.</uitgevendeinstelling><meldingsplichtige>Dekker R.E.</meldingsplichtige><meldingsplichtigeachternaam>Dekker</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>CRO - lid Management Board</functie><lei>7245000G0HS48PZWUD53</lei><vermelding>ASR Nederland N.V. - Dekker R.E. - </vermelding></vermelding><vermelding><meldingid>2026122421562DD3-C3AA-412A-A445-C8243509574F</meldingid><transactiedatum>12/24/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>ASR Nederland N.V.</uitgevendeinstelling><meldingsplichtige>Sappelli J.F.</meldingsplichtige><meldingsplichtigeachternaam>Sappelli</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>CHRO - lid Management Board</functie><lei>7245000G0HS48PZWUD53</lei><vermelding>ASR Nederland N.V. - Sappelli J.F. - </vermelding></vermelding><vermelding><meldingid>20261224C4232786-36A9-46B6-AB81-8218A0D5866E</meldingid><transactiedatum>12/24/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>ASR Nederland N.V.</uitgevendeinstelling><meldingsplichtige>Berg, van den W.</meldingsplichtige><meldingsplichtigeachternaam>Berg</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>COO Life - lid Management Board</functie><lei>7245000G0HS48PZWUD53</lei><vermelding>ASR Nederland N.V. - Berg, van den W. - </vermelding></vermelding><vermelding><meldingid>20261224F6183F46-2DF8-40F9-95F0-05AF0A4A9AD7</meldingid><transactiedatum>12/24/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>Euronext N.V.</uitgevendeinstelling><meldingsplichtige>Melato D.</meldingsplichtige><meldingsplichtigeachternaam>Melato</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>Head of Group Data Services</functie><lei>724500QJ4QSZ3H9QU415</lei><vermelding>Euronext N.V. - Melato D. - </vermelding></vermelding><vermelding><meldingid>202612230257EFAF-5024-4300-B26C-1F8221E1CE0D</meldingid><transactiedatum>12/23/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>Shell Plc</uitgevendeinstelling><meldingsplichtige>Costello P.</meldingsplichtige><meldingsplichtigeachternaam>Costello</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>President, Upstream</functie><lei>21380068P1DRHMJ8KU70</lei><vermelding>Shell Plc - Costello P. - </vermelding></vermelding><vermelding><meldingid>2026122326C51D7D-EAC2-434B-A90A-2970ECFC677F</meldingid><transactiedatum>12/23/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>NN Group N.V.</uitgevendeinstelling><meldingsplichtige>Eijsink F.</meldingsplichtige><meldingsplichtigeachternaam>Eijsink</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>Management Board member</functie><lei>724500OHYNDT9OY6Q215</lei><vermelding>NN Group N.V. - Eijsink F. - </vermelding></v",
+ "at": "2026-12-25T18:16:37.486591+00:00"
+}

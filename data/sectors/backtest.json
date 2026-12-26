@@ -1,0 +1,987 @@
+{
+ "periods": 90,
+ "from": "2020-01-17",
+ "to": "2026-11-13",
+ "stepWeeks": 4,
+ "topGroups": 3,
+ "cost": 0.003,
+ "perf": {
+  "top": {
+   "cagr": 0.105101,
+   "vol": 0.212706,
+   "sharpe": 0.57855,
+   "maxdd": -0.333119,
+   "n": 90
+  },
+  "universeEW": {
+   "cagr": 0.131065,
+   "vol": 0.194342,
+   "sharpe": 0.740147,
+   "maxdd": -0.291823,
+   "n": 90
+  },
+  "stoxx": {
+   "cagr": 0.061951,
+   "vol": 0.181874,
+   "sharpe": 0.430936,
+   "maxdd": -0.305119,
+   "n": 90
+  },
+  "leaders": {
+   "cagr": 0.043741,
+   "vol": 0.260638,
+   "sharpe": 0.301077,
+   "maxdd": -0.500009,
+   "n": 90
+  },
+  "challengers": {
+   "cagr": -0.0116,
+   "vol": 0.265054,
+   "sharpe": 0.095677,
+   "maxdd": -0.546758,
+   "n": 90
+  }
+ },
+ "vsUniverse": {
+  "top": {
+   "meanPerPeriod": -0.001598,
+   "t": -0.314099,
+   "beatPct": 0.444444,
+   "n": 90
+  },
+  "leaders": {
+   "meanPerPeriod": -0.005028,
+   "t": -0.8514,
+   "beatPct": 0.411111,
+   "n": 90
+  },
+  "challengers": {
+   "meanPerPeriod": -0.009114,
+   "t": -1.39697,
+   "beatPct": 0.466667,
+   "n": 90
+  }
+ },
+ "vsStoxx": {
+  "top": {
+   "meanPerPeriod": 0.003437,
+   "t": 0.636182,
+   "beatPct": 0.533333,
+   "n": 90
+  },
+  "leaders": {
+   "meanPerPeriod": 7e-06,
+   "t": 0.001259,
+   "beatPct": 0.488889,
+   "n": 90
+  },
+  "challengers": {
+   "meanPerPeriod": -0.004078,
+   "t": -0.611472,
+   "beatPct": 0.488889,
+   "n": 90
+  },
+  "universeEW": {
+   "meanPerPeriod": 0.005036,
+   "t": 2.619305,
+   "beatPct": 0.6,
+   "n": 90
+  }
+ },
+ "challengerVsLeader": {
+  "meanPerPeriod": -0.004086,
+  "t": -0.610715,
+  "beatPct": 0.455556,
+  "n": 90
+ },
+ "halves": {
+  "top": [
+   {
+    "meanPerPeriod": -0.000897,
+    "t": -0.113821,
+    "beatPct": 0.434783,
+    "n": 46
+   },
+   {
+    "meanPerPeriod": -0.003943,
+    "t": -0.605497,
+    "beatPct": 0.444444,
+    "n": 45
+   }
+  ],
+  "leaders": [
+   {
+    "meanPerPeriod": -0.00746,
+    "t": -1.079232,
+    "beatPct": 0.326087,
+    "n": 46
+   },
+   {
+    "meanPerPeriod": -0.003861,
+    "t": -0.400917,
+    "beatPct": 0.488889,
+    "n": 45
+   }
+  ],
+  "challengers": [
+   {
+    "meanPerPeriod": -0.008532,
+    "t": -0.993553,
+    "beatPct": 0.543478,
+    "n": 46
+   },
+   {
+    "meanPerPeriod": -0.012308,
+    "t": -1.220084,
+    "beatPct": 0.377778,
+    "n": 45
+   }
+  ]
+ },
+ "halvesSplit": "2023-06-30",
+ "stress": {
+  "trials": 26,
+  "grid": [
+   {
+    "signal": "composite",
+    "top": 3,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.105101,
+    "cagrEW": 0.131065,
+    "excessPerYear": -0.02078,
+    "t": -0.314099,
+    "beatPct": 0.444444,
+    "maxdd": -0.333119
+   },
+   {
+    "signal": "composite",
+    "top": 3,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.141179,
+    "cagrEW": 0.129942,
+    "excessPerYear": 0.010549,
+    "t": 0.244241,
+    "beatPct": 0.481481,
+    "maxdd": -0.204043
+   },
+   {
+    "signal": "composite",
+    "top": 6,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.092453,
+    "cagrEW": 0.131065,
+    "excessPerYear": -0.031435,
+    "t": -0.656141,
+    "beatPct": 0.433333,
+    "maxdd": -0.294546
+   },
+   {
+    "signal": "composite",
+    "top": 6,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.174125,
+    "cagrEW": 0.129942,
+    "excessPerYear": 0.038009,
+    "t": 1.101568,
+    "beatPct": 0.62963,
+    "maxdd": -0.105816
+   },
+   {
+    "signal": "mom12",
+    "top": 3,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.21776,
+    "cagrEW": 0.131065,
+    "excessPerYear": 0.085838,
+    "t": 1.190897,
+    "beatPct": 0.544444,
+    "maxdd": -0.310352
+   },
+   {
+    "signal": "mom12",
+    "top": 3,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.165506,
+    "cagrEW": 0.129942,
+    "excessPerYear": 0.030203,
+    "t": 0.504595,
+    "beatPct": 0.481481,
+    "maxdd": -0.150434
+   },
+   {
+    "signal": "mom12",
+    "top": 6,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.170373,
+    "cagrEW": 0.131065,
+    "excessPerYear": 0.036672,
+    "t": 0.739544,
+    "beatPct": 0.522222,
+    "maxdd": -0.267126
+   },
+   {
+    "signal": "mom12",
+    "top": 6,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.197345,
+    "cagrEW": 0.129942,
+    "excessPerYear": 0.055704,
+    "t": 1.161221,
+    "beatPct": 0.666667,
+    "maxdd": -0.128994
+   },
+   {
+    "signal": "high52",
+    "top": 3,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.153174,
+    "cagrEW": 0.131065,
+    "excessPerYear": 0.024637,
+    "t": 0.420285,
+    "beatPct": 0.533333,
+    "maxdd": -0.28825
+   },
+   {
+    "signal": "high52",
+    "top": 3,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.028412,
+    "cagrEW": 0.129942,
+    "excessPerYear": -0.087884,
+    "t": -2.034004,
+    "beatPct": 0.37037,
+    "maxdd": -0.309003
+   },
+   {
+    "signal": "high52",
+    "top": 6,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.147822,
+    "cagrEW": 0.131065,
+    "excessPerYear": 0.014051,
+    "t": 0.292237,
+    "beatPct": 0.566667,
+    "maxdd": -0.266716
+   },
+   {
+    "signal": "high52",
+    "top": 6,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.088524,
+    "cagrEW": 0.129942,
+    "excessPerYear": -0.03672,
+    "t": -1.101941,
+    "beatPct": 0.407407,
+    "maxdd": -0.233385
+   },
+   {
+    "signal": "emerging",
+    "top": 3,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.039971,
+    "cagrEW": 0.131065,
+    "excessPerYear": -0.078244,
+    "t": -1.519781,
+    "beatPct": 0.388889,
+    "maxdd": -0.44804
+   },
+   {
+    "signal": "emerging",
+    "top": 3,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.01277,
+    "cagrEW": 0.129942,
+    "excessPerYear": -0.110598,
+    "t": -2.633078,
+    "beatPct": 0.222222,
+    "maxdd": -0.348818
+   },
+   {
+    "signal": "emerging",
+    "top": 6,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.066793,
+    "cagrEW": 0.131065,
+    "excessPerYear": -0.056202,
+    "t": -1.531978,
+    "beatPct": 0.433333,
+    "maxdd": -0.344138
+   },
+   {
+    "signal": "emerging",
+    "top": 6,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.065167,
+    "cagrEW": 0.129942,
+    "excessPerYear": -0.061034,
+    "t": -1.694628,
+    "beatPct": 0.333333,
+    "maxdd": -0.276405
+   },
+   {
+    "signal": "volume",
+    "top": 3,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.08745,
+    "cagrEW": 0.131065,
+    "excessPerYear": -0.036951,
+    "t": -0.693181,
+    "beatPct": 0.411111,
+    "maxdd": -0.3699
+   },
+   {
+    "signal": "volume",
+    "top": 3,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.110557,
+    "cagrEW": 0.129942,
+    "excessPerYear": -0.013822,
+    "t": -0.25292,
+    "beatPct": 0.481481,
+    "maxdd": -0.265337
+   },
+   {
+    "signal": "volume",
+    "top": 6,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.060601,
+    "cagrEW": 0.131065,
+    "excessPerYear": -0.063953,
+    "t": -1.693507,
+    "beatPct": 0.411111,
+    "maxdd": -0.270238
+   },
+   {
+    "signal": "volume",
+    "top": 6,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.126073,
+    "cagrEW": 0.129942,
+    "excessPerYear": -0.001509,
+    "t": -0.037922,
+    "beatPct": 0.481481,
+    "maxdd": -0.174778
+   },
+   {
+    "signal": "surprise",
+    "top": 3,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.125582,
+    "cagrEW": 0.131065,
+    "excessPerYear": 0.000344,
+    "t": 0.01093,
+    "beatPct": 0.488889,
+    "maxdd": -0.322294
+   },
+   {
+    "signal": "surprise",
+    "top": 3,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.182635,
+    "cagrEW": 0.129942,
+    "excessPerYear": 0.051631,
+    "t": 1.489728,
+    "beatPct": 0.62963,
+    "maxdd": -0.17625
+   },
+   {
+    "signal": "surprise",
+    "top": 6,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.110673,
+    "cagrEW": 0.131065,
+    "excessPerYear": -0.015493,
+    "t": -0.6016,
+    "beatPct": 0.455556,
+    "maxdd": -0.303789
+   },
+   {
+    "signal": "surprise",
+    "top": 6,
+    "step": 13,
+    "from": "2020-01-17",
+    "periods": 27,
+    "cagr": 0.163409,
+    "cagrEW": 0.129942,
+    "excessPerYear": 0.032033,
+    "t": 0.901849,
+    "beatPct": 0.444444,
+    "maxdd": -0.088951
+   },
+   {
+    "signal": "composite+conservation",
+    "top": 3,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.071786,
+    "cagrEW": 0.131065,
+    "excessPerYear": -0.052475,
+    "t": -0.838447,
+    "beatPct": 0.455556,
+    "maxdd": -0.377627
+   },
+   {
+    "signal": "mom12+conservation",
+    "top": 3,
+    "step": 4,
+    "from": "2020-01-17",
+    "periods": 90,
+    "cagr": 0.232567,
+    "cagrEW": 0.131065,
+    "excessPerYear": 0.090574,
+    "t": 1.520998,
+    "beatPct": 0.511111,
+    "maxdd": -0.203118
+   }
+  ],
+  "best": {
+   "signal": "mom12+conservation",
+   "top": 3,
+   "step": 4,
+   "from": "2020-01-17",
+   "periods": 90,
+   "cagr": 0.232567,
+   "cagrEW": 0.131065,
+   "excessPerYear": 0.090574,
+   "t": 1.520998,
+   "beatPct": 0.511111,
+   "maxdd": -0.203118
+  },
+  "deflatedSharpe": 0.016762,
+  "sharpeByChance": 1.387217,
+  "bootstrapComposite": {
+   "p5": -0.008574,
+   "p50": -0.00191,
+   "p95": 0.005819,
+   "pNeg": 0.67
+  },
+  "doubleCost": {
+   "meanPerPeriod": -0.005433,
+   "t": -1.070334,
+   "beatPct": 0.377778,
+   "n": 90
+  },
+  "crises": [
+   {
+    "from": "2020-02-01",
+    "to": "2020-05-01",
+    "top": -0.120713,
+    "universeEW": -0.203386,
+    "stoxx": -0.207818,
+    "periods": 3
+   },
+   {
+    "from": "2022-01-01",
+    "to": "2022-10-15",
+    "top": -0.131858,
+    "universeEW": -0.192958,
+    "stoxx": -0.176386,
+    "periods": 10
+   }
+  ],
+  "placebo": {
+   "n": 500,
+   "actual": 0.002236,
+   "p5": -0.00542,
+   "p95": 0.004372,
+   "pctBelow": 0.79
+  }
+ },
+ "leadLag": [
+  {
+   "theme": "ia-puces",
+   "name": "IA : puces et équipements",
+   "us": [
+    "NVDA",
+    "AVGO",
+    "AMD",
+    "TSM",
+    "MU"
+   ],
+   "eu": [
+    "ASML.AS",
+    "ASM.AS",
+    "BESI.AS",
+    "AIXA.DE",
+    "IFX.DE",
+    "SOI.PA",
+    "TPRO.MI",
+    "WAF.DE",
+    "NOD.OL"
+   ],
+   "corr": {
+    "t+0": 0.671419,
+    "t+1": -0.036559,
+    "t+2": -0.079112,
+    "t+3": -0.07335
+   },
+   "rule": {
+    "cagr": 0.310831,
+    "vol": 0.341257,
+    "sharpe": 0.968621,
+    "maxdd": -0.356826,
+    "n": 100
+   },
+   "alwaysEU": {
+    "cagr": 0.247762,
+    "vol": 0.38327,
+    "sharpe": 0.771081,
+    "maxdd": -0.420068,
+    "n": 100
+   },
+   "stoxx": {
+    "cagr": 0.068185,
+    "vol": 0.174348,
+    "sharpe": 0.474779,
+    "maxdd": -0.305119,
+    "n": 100
+   },
+   "ruleVsAlways": {
+    "meanPerPeriod": 0.002694,
+    "t": 0.672618,
+    "beatPct": 0.17,
+    "n": 100
+   }
+  },
+  {
+   "theme": "ia-energie",
+   "name": "IA : électricité et data centers",
+   "us": [
+    "VRT",
+    "ETN",
+    "PWR",
+    "MSFT",
+    "AMZN",
+    "GOOGL",
+    "META"
+   ],
+   "eu": [
+    "SU.PA",
+    "LR.PA",
+    "PRY.MI",
+    "NEX.PA",
+    "ENR.DE",
+    "SIE.DE",
+    "SPIE.PA",
+    "MTRS.ST",
+    "NKT.CO"
+   ],
+   "corr": {
+    "t+0": 0.512445,
+    "t+1": 0.013631,
+    "t+2": -0.024053,
+    "t+3": -0.021698
+   },
+   "rule": {
+    "cagr": 0.180929,
+    "vol": 0.23647,
+    "sharpe": 0.833405,
+    "maxdd": -0.344433,
+    "n": 100
+   },
+   "alwaysEU": {
+    "cagr": 0.252441,
+    "vol": 0.264642,
+    "sharpe": 0.995557,
+    "maxdd": -0.344433,
+    "n": 100
+   },
+   "stoxx": {
+    "cagr": 0.068185,
+    "vol": 0.174348,
+    "sharpe": 0.474779,
+    "maxdd": -0.305119,
+    "n": 100
+   },
+   "ruleVsAlways": {
+    "meanPerPeriod": -0.005107,
+    "t": -1.807133,
+    "beatPct": 0.11,
+    "n": 100
+   }
+  },
+  {
+   "theme": "ia-logiciel",
+   "name": "IA : logiciels et services",
+   "us": [
+    "MSFT",
+    "GOOGL",
+    "META",
+    "ORCL",
+    "NOW"
+   ],
+   "eu": [
+    "SAP.DE",
+    "DSY.PA",
+    "CAP.PA",
+    "NEM.DE",
+    "SOP.PA",
+    "REY.MI"
+   ],
+   "corr": {
+    "t+0": 0.609587,
+    "t+1": -0.115331,
+    "t+2": 0.07519,
+    "t+3": 0.187659
+   },
+   "rule": {
+    "cagr": 0.092447,
+    "vol": 0.225596,
+    "sharpe": 0.5102,
+    "maxdd": -0.31012,
+    "n": 100
+   },
+   "alwaysEU": {
+    "cagr": 0.080499,
+    "vol": 0.271634,
+    "sharpe": 0.424703,
+    "maxdd": -0.429877,
+    "n": 100
+   },
+   "stoxx": {
+    "cagr": 0.068185,
+    "vol": 0.174348,
+    "sharpe": 0.474779,
+    "maxdd": -0.305119,
+    "n": 100
+   },
+   "ruleVsAlways": {
+    "meanPerPeriod": -2e-05,
+    "t": -0.005484,
+    "beatPct": 0.19,
+    "n": 100
+   }
+  },
+  {
+   "theme": "cyber",
+   "name": "Cybersécurité",
+   "us": [
+    "CRWD",
+    "PANW",
+    "FTNT",
+    "ZS",
+    "NET",
+    "CHKP"
+   ],
+   "eu": [
+    "HO.PA",
+    "YSN.DE",
+    "YUBICO.ST",
+    "FSECURE.HE",
+    "ALLIX.PA",
+    "CLAV.ST",
+    "HAG.DE"
+   ],
+   "corr": {
+    "t+0": 0.187619,
+    "t+1": 0.114965,
+    "t+2": -0.058348,
+    "t+3": 0.036846
+   },
+   "rule": {
+    "cagr": 0.160218,
+    "vol": 0.276136,
+    "sharpe": 0.673869,
+    "maxdd": -0.385469,
+    "n": 100
+   },
+   "alwaysEU": {
+    "cagr": 0.19815,
+    "vol": 0.299069,
+    "sharpe": 0.752047,
+    "maxdd": -0.279152,
+    "n": 100
+   },
+   "stoxx": {
+    "cagr": 0.068185,
+    "vol": 0.174348,
+    "sharpe": 0.474779,
+    "maxdd": -0.305119,
+    "n": 100
+   },
+   "ruleVsAlways": {
+    "meanPerPeriod": -0.002987,
+    "t": -0.765243,
+    "beatPct": 0.18,
+    "n": 100
+   }
+  },
+  {
+   "theme": "defense",
+   "name": "Défense",
+   "us": [
+    "LMT",
+    "RTX",
+    "NOC",
+    "GD"
+   ],
+   "eu": [
+    "RHM.DE",
+    "HO.PA",
+    "SAF.PA",
+    "LDO.MI",
+    "AM.PA",
+    "HAG.DE",
+    "R3NK.DE",
+    "KOG.OL",
+    "SAAB-B.ST",
+    "EXA.PA"
+   ],
+   "corr": {
+    "t+0": 0.481238,
+    "t+1": 0.03653,
+    "t+2": 0.1648,
+    "t+3": -0.068631
+   },
+   "rule": {
+    "cagr": 0.21483,
+    "vol": 0.24756,
+    "sharpe": 0.913153,
+    "maxdd": -0.305119,
+    "n": 100
+   },
+   "alwaysEU": {
+    "cagr": 0.318748,
+    "vol": 0.338376,
+    "sharpe": 0.985737,
+    "maxdd": -0.348405,
+    "n": 100
+   },
+   "stoxx": {
+    "cagr": 0.068185,
+    "vol": 0.174348,
+    "sharpe": 0.474779,
+    "maxdd": -0.305119,
+    "n": 100
+   },
+   "ruleVsAlways": {
+    "meanPerPeriod": -0.008268,
+    "t": -1.311254,
+    "beatPct": 0.27,
+    "n": 100
+   }
+  },
+  {
+   "theme": "obesite",
+   "name": "Obésité (GLP-1)",
+   "us": [
+    "LLY"
+   ],
+   "eu": [
+    "NOVO-B.CO",
+    "ZEAL.CO"
+   ],
+   "corr": {
+    "t+0": 0.205739,
+    "t+1": 0.138568,
+    "t+2": 0.021207,
+    "t+3": -0.152418
+   },
+   "rule": {
+    "cagr": 0.131316,
+    "vol": 0.34955,
+    "sharpe": 0.530471,
+    "maxdd": -0.632078,
+    "n": 100
+   },
+   "alwaysEU": {
+    "cagr": 0.137682,
+    "vol": 0.380197,
+    "sharpe": 0.531632,
+    "maxdd": -0.712805,
+    "n": 100
+   },
+   "stoxx": {
+    "cagr": 0.068185,
+    "vol": 0.174348,
+    "sharpe": 0.474779,
+    "maxdd": -0.305119,
+    "n": 100
+   },
+   "ruleVsAlways": {
+    "meanPerPeriod": -0.001285,
+    "t": -0.300375,
+    "beatPct": 0.15,
+    "n": 100
+   }
+  }
+ ],
+ "aiCase": {
+  "chatgpt": "2022-11-30",
+  "usBarometerConfirmed": "2022-12-23",
+  "groups": [
+   {
+    "group": "Semiconductor Equipment & Materials",
+    "example": "ASML.AS",
+    "firstTrending": "2022-12-16",
+    "leader": "ASML.AS",
+    "challenger": "BESI.AS",
+    "weeksAfterChatGPT": 2,
+    "leader12m": 0.298134,
+    "challenger12m": 1.505401,
+    "stoxx12m": 0.122122,
+    "leaderToNow": 1.53105,
+    "challengerToNow": 1.715286,
+    "stoxxToNow": 0.515586,
+    "leaderFromChatGPT": 1.380404
+   },
+   {
+    "group": "Specialty Industrial Machinery",
+    "example": "SU.PA",
+    "firstTrending": "2022-12-09",
+    "leader": "SIE.DE",
+    "challenger": "ATCO-A.ST",
+    "weeksAfterChatGPT": 1,
+    "leader12m": 0.252798,
+    "challenger12m": 0.201508,
+    "stoxx12m": 0.075445,
+    "leaderToNow": 1.120471,
+    "challengerToNow": 0.483013,
+    "stoxxToNow": 0.465921,
+    "leaderFromChatGPT": 1.100616
+   },
+   {
+    "group": "Semiconductors",
+    "example": "IFX.DE",
+    "firstTrending": "2023-07-21",
+    "leader": "IFX.DE",
+    "challenger": "TPRO.MI",
+    "weeksAfterChatGPT": 33,
+    "leader12m": -0.093264,
+    "challenger12m": 0.121734,
+    "stoxx12m": 0.095896,
+    "leaderToNow": 0.392835,
+    "challengerToNow": 1.56979,
+    "stoxxToNow": 0.383176,
+    "leaderFromChatGPT": 0.615196
+   },
+   {
+    "group": "Electrical Equipment & Parts",
+    "example": "PRY.MI",
+    "firstTrending": "2022-12-02",
+    "leader": "LR.PA",
+    "challenger": "PRY.MI",
+    "weeksAfterChatGPT": 0,
+    "leader12m": 0.147596,
+    "challenger12m": 0.101105,
+    "stoxx12m": 0.051682,
+    "leaderToNow": 0.846139,
+    "challengerToNow": 2.277583,
+    "stoxxToNow": 0.452164,
+    "leaderFromChatGPT": 0.846139
+   }
+  ]
+ },
+ "trends": {
+  "at": "2026-12-20",
+  "themes": [
+   {
+    "theme": "ia-puces",
+    "keyword": "Nvidia",
+    "n": 63,
+    "corrNext": -0.023143,
+    "corrSame": 0.022252,
+    "last": 29.0,
+    "change3m": 0.526316
+   },
+   {
+    "theme": "ia-energie",
+    "keyword": "data center",
+    "n": 63,
+    "corrNext": 0.096921,
+    "corrSame": 0.111923,
+    "last": 16.0,
+    "change3m": -0.804878
+   },
+   {
+    "theme": "ia-logiciel",
+    "keyword": "ChatGPT",
+    "n": 63,
+    "corrNext": 0.130962,
+    "corrSame": -0.018607,
+    "last": 57.0,
+    "change3m": -0.161765
+   },
+   {
+    "theme": "cyber",
+    "keyword": "cybersecurity",
+    "n": 63,
+    "corrNext": 0.046022,
+    "corrSame": -0.159427,
+    "last": 22.0,
+    "change3m": -0.78
+   },
+   {
+    "theme": "defense",
+    "keyword": "defense stocks",
+    "n": 63,
+    "corrNext": 0.127553,
+    "corrSame": 0.346299,
+    "last": 1.0,
+    "change3m": -0.875
+   },
+   {
+    "theme": "obesite",
+    "keyword": "Ozempic",
+    "n": 63,
+    "corrNext": 0.195576,
+    "corrSame": -0.019481,
+    "last": 46.0,
+    "change3m": -0.148148
+   }
+  ]
+ },
+ "generatedAt": "2026-12-20T08:49:47.109625+00:00",
+ "universe": {
+  "n": 1051,
+  "minCapEur": 500000000.0,
+  "bias": "univers d'aujourd'hui appliqué au passé : les sociétés disparues ou devenues petites manquent (biais du survivant) ; comparer à l'univers à poids égaux, qui a le même biais, plutôt qu'au STOXX 600"
+ }
+}
