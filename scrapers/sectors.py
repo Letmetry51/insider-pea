@@ -74,6 +74,9 @@ COUNTRY = {"PAR": "FR", "GER": "DE", "AMS": "NL", "MIL": "IT", "MCE": "ES", "BRU
 SUFFIX = {"PA": "FR", "DE": "DE", "AS": "NL", "MI": "IT", "MC": "ES", "BR": "BE", "LS": "PT", "HE": "FI", "IR": "IE",
           "VI": "AT", "ST": "SE", "CO": "DK", "OL": "NO"}
 EU_EEA = set(COUNTRY.values()) | {"LU", "GR", "PL", "CZ", "HU", "RO", "IS", "LI", "CY", "MT", "EE", "LV", "LT", "SI", "SK", "HR", "BG"}
+# Cotées dans l'UE mais à siège statutaire hors UE / EEE : exclues du PEA (contrainte légale, audit du 29/12/2026). Le pays du
+# siège lu chez Yahoo est celui des bureaux (Stockholm pour Autoliv), pas celui de l'immatriculation.
+NONPEA_SYMBOLS = {"ALIV-SDB.ST": "Autoliv, Inc. : société du Delaware (États-Unis), certificats suédois (SDB)"}
 HQ = {"France": "FR", "Germany": "DE", "Netherlands": "NL", "Italy": "IT", "Spain": "ES", "Belgium": "BE", "Portugal": "PT",
       "Finland": "FI", "Ireland": "IE", "Austria": "AT", "Sweden": "SE", "Denmark": "DK", "Norway": "NO", "Luxembourg": "LU",
       "Greece": "GR", "Poland": "PL", "Czech Republic": "CZ", "Czechia": "CZ", "Hungary": "HU", "Romania": "RO", "Iceland": "IS",
@@ -477,7 +480,7 @@ def make_item(s, base, inf, fx_now):
             "analysts": inf.get("numberOfAnalystOpinions"), "reco": inf.get("recommendationMean"),
             "upside": (inf["targetMeanPrice"] / px - 1) if inf.get("targetMeanPrice") and px else None,
             "instPct": inf.get("heldPercentInstitutions"), "insiderPct": inf.get("heldPercentInsiders"),
-            "pea": (hq in EU_EEA) if hq else (country in EU_EEA)}
+            "pea": s not in NONPEA_SYMBOLS and ((hq in EU_EEA) if hq else (country in EU_EEA))}
 
 
 def place_of(sym):
@@ -1619,6 +1622,8 @@ def companies(uni, extra, stock, W, groups, out_groups, themes, fetch_daily=True
                    grossMargin=it.get("grossMargin"), revenue=it.get("revenue"), reco=it.get("reco"), insiderPct=it.get("insiderPct"),
                    turnoverEur=it.get("turnoverEur"), group=g, groupRank=gi.get("rank"), groupTrending=gi.get("trending"), groupEmerging=gi.get("emerging"),
                    roles=roles.get(sym) or [], basic=sym in cat_only, **book_fields(info.get(sym)))
+        if sym in NONPEA_SYMBOLS:  # siège statutaire hors UE / EEE : pas de PEA (contrainte légale)
+            rec["pea"] = False
         inf = info.get(sym) or {}
         if not rec.get("name"):  # nom absent du catalogue Yahoo : fiche de la société, à défaut le symbole
             rec["name"] = inf.get("longName") or inf.get("shortName") or sym
