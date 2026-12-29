@@ -601,12 +601,20 @@ if (BK && !BK.__error && tonight(BK)) {
       .map(([k, v]) => k + ' ' + v)
       .join(', ');
   const left = (c.needed || 0) - (c.filled || 0);
+  // Nasdaq Nordic injoignable (depuis le 17/12/2026, plus de réponse aux machines de GitHub ; jusqu'au 29/12/2026, rien ne le
+  // disait) : écrit dans la ligne, sans alerte chaque soir. TradingView reste en secours de ces bourses, et une dernière clôture
+  // manquante est vue plus bas, place par place
+  const nordicDown =
+    BK.nordic && BK.nordic.down
+      ? ' ; Nasdaq Nordic injoignable : Stockholm, Helsinki et Copenhague secourues par TradingView seul'
+      : '';
   if (BK.euronext && BK.euronext.error) {
     // Euronext muet : séance prise dans le calendrier, secours nordique quand même (21/10/2026) ; reste-t-il des trous ?
     const m =
       `cours de secours : liste Euronext injoignable (${BK.euronext.error}), séance du ${BK.session || '?'}` +
       (BK.sessionSource === 'calendrier' ? " d'après le calendrier" : '') +
-      ` ; ${c.filled || 0} fiches complétées par Nasdaq Nordic sur ${c.needed || 0} sans clôture Yahoo`;
+      ` ; ${c.filled || 0} fiches complétées par les autres secours sur ${c.needed || 0} sans clôture Yahoo` +
+      nordicDown;
     if (left >= 200) ko(m);
     else if (left > 0) warn(m);
     else ok(m);
@@ -617,7 +625,8 @@ if (BK && !BK.__error && tonight(BK)) {
         `, ${p.filled || 0} cours Euro Signal complétés, ${(c.rejected || 0) + (p.rejected || 0)} clôtures écartées` +
         (BK.yahoo && BK.yahoo.todo
           ? ` ; Yahoo titre par titre : ${BK.yahoo.session || 0} cours de la séance sur ${BK.yahoo.asked || 0} demandés`
-          : '')
+          : '') +
+        nordicDown
     );
 } else warn('cours de secours : pas de compteurs ce soir (diagnostics/backup.json)');
 

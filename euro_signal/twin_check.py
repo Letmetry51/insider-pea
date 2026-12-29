@@ -777,12 +777,20 @@ def run(data_dir):
     eng_p10 = rank.get("pick10") or []
     name = {r["key"]: r["name"] for r in rows}
     name.update({r["isin"] or r["sym"]: r["name"] for r in rows})
-    # trous dans les cours hebdomadaires de l'année d'une société de la sélection : la hausse sur 12 mois porte alors sur plus d'un an
+    # trous dans les cours hebdomadaires de l'année d'une société de la sélection : la hausse sur 12 mois porte alors sur plus d'un an.
+    # Semaine en cours sans clôture hebdomadaire alors que la séance du jour est là (lundi soir : Yahoo n'a pas encore la barre de la
+    # nouvelle semaine) : pas un trou, le moteur la remplit par la clôture précédente et la hausse sur 12 mois (semaines −53 à −5)
+    # n'en dépend pas. Jusqu'au 29/12/2026, chaque lundi soir, les 5 sociétés de la sélection étaient signalées à tort.
     gaps = []
     for k in eng_sel:
         r = twin.get(k)
         x = co.get(r["sym"]) if r else None
-        if x and any(not positive(v) for v in (x.get("w") or [])[-53:]):
+        if not x:
+            continue
+        w, d = (x.get("w") or [])[-53:], x.get("d") or []
+        if w and not positive(w[-1]) and d and positive(d[-1]):
+            w = w[:-1]
+        if any(not positive(v) for v in w):
             gaps.append(name.get(k, k))
     diffs = sum(by_field.values())
     return {

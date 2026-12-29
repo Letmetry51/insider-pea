@@ -315,7 +315,44 @@ def _():
     dead = B.Nordic({}, "2026-10-19", get=fake_get(lambda u, p: None, []))
     for k in range(8):
         dead.quotes(f"T{k}.ST")
-    assert dead.asked == 5 and dead.errors == 5  # source muette : arrêt après 5 erreurs de suite
+    assert dead.asked == 5 and dead.errors == 5 and not dead.down  # source muette : arrêt après 5 erreurs de suite
+
+
+@case("Nasdaq Nordic injoignable (délai dépassé depuis GitHub, 17/12/2026) : arrêt après 2 échecs réseau, plus aucune requête")
+def _():
+    calls = []
+
+    def timeout(url, params=None, accept=None, tries=1, timeout=20):
+        calls.append(url)
+        raise RuntimeError("ReadTimeout")
+    n = B.Nordic({"INVE-A.ST": ["TX75", "2026-12-01"]}, "2026-12-28", get=timeout)
+    out, info = n.lists("2026-12-28")
+    assert out == {} and n.down and len(calls) == 2 and n.errors == 2, (len(calls), n.errors)
+    assert all(not v["used"] and v["rows"] == 0 for v in info.values())
+    assert n.quotes("INVE-A.ST") is None and n.asked == 0 and len(calls) == 2  # titre par titre : rien de demandé
+    calls.clear()
+    seq = iter([RuntimeError("ReadTimeout"), LIST_STO] + [{"data": {"instrumentListing": {"rows": []}}}] * 10)
+
+    def once(url, params=None, accept=None, tries=1, timeout=20):  # un seul délai dépassé, puis la source répond : on continue
+        calls.append(url)
+        x = next(seq)
+        if isinstance(x, Exception):
+            raise x
+
+        class R:
+            def json(self):
+                return x
+        return R()
+    n2 = B.Nordic({}, "2026-12-28", get=once)
+    n2.lists("2026-12-28")
+    assert not n2.down and len(calls) > 2
+    # table ISIN → symbole : les ISIN nordiques de la veille restent quand les listes nordiques sont muettes
+    old = {"date": "2026-12-16", "isins": {"SE0015811559": ["BOL.ST", "SEK"], "FR0000120271": ["TTE.PA", "EUR"],
+                                           "FI0009000681": ["NOKIA.HE", "EUR"], "XX": "abîmé"}}
+    t = B.keep_nordic_isins({"FR0000120271": ["TTE.PA", "EUR"], "NO0010096985": ["EQNR.OL", "NOK"]}, old)
+    assert t == {"FR0000120271": ["TTE.PA", "EUR"], "NO0010096985": ["EQNR.OL", "NOK"], "SE0015811559": ["BOL.ST", "SEK"],
+                 "FI0009000681": ["NOKIA.HE", "EUR"]}, t
+    assert B.keep_nordic_isins({"A": 1}, None) == {"A": 1} and B.keep_nordic_isins({}, {"isins": None}) == {}
 
 
 @case("Cours Euro Signal : séances manquantes ajoutées à la suite, semaine mise à jour, garde-fous")
