@@ -161,7 +161,13 @@ choisir maintenant d'autres réglages reviendrait à refaire de la fouille de do
     31/01/2027, est prolongé au 31/12/2028 (`frozenUntil` dans `euro_signal/config.json`, sous le garde-fou), précisé le
     15/12/2026. Les emails du point de revue et d'auto-surveillance rappellent ce plan.
 - **Seules exceptions** : corriger une erreur de code ou de données, remplacer une source en panne, suivre une contrainte légale
-  (éligibilité au PEA). Chacune est datée ici et dans le garde-fou. Aucune à ce jour.
+  (éligibilité au PEA). Chacune est datée ici et dans le garde-fou :
+  - 29/12/2026 (audit), erreur de données : le thermomètre de panique et l'alerte krach ne comptent plus la semaine en cours
+    quand elle n'est connue que pour quelques titres. Un lundi soir, sur les 5 ans du catalogue (calcul de secours sans
+    l'historique de 8 ans), 139 sociétés au lieu d'environ 3 000, souvent aux cours figés, dont 27 % « au plus bas de l'année » :
+    fausse panique générale. Seuils inchangés.
+  - 29/12/2026 (audit), erreur de saisie : un prix d'achat plus de 3 fois loin de la clôture du jour de l'achat (euros saisis pour
+    une action cotée en couronnes) est remplacé par cette clôture, sinon la protection à −30 % ne partait plus. Règle inchangée.
 - **Amendements** du plan lui-même, décidés par François avant tout résultat, datés ici et dans `AMENDEMENTS` du garde-fou :
   18/12/2026, bilan face à la seule société moyenne et même barre pour les règles en place après le bilan (ci-dessous).
 - **Revues** (31/01/2027 et suivantes) : elles contrôlent le suivi réel et les erreurs, sans changer de règle. Les pistes de la
@@ -317,7 +323,9 @@ iShares STOXX Europe 600 (dividends reinvested) returned +5.4% a year since Janu
   per sector, sound accounts, exits after 26 weeks or at −30%, crash alert at −20% over a year. A guard test (`tools/test_gel.py`)
   fails if any of these settings changes.
 - The only exceptions are fixing code or data errors, replacing a broken data source, or legal constraints (PEA eligibility),
-  each dated here. Reviews check the live record and errors only.
+  each dated here (29 December 2026: panic and crash gauges no longer use a barely covered current week; a purchase price more
+  than 3 times away from that day's close is replaced by the close, so the −30% stop still fires). Reviews check the live record
+  and errors only.
 - If the review email fires (live results outside the 95% band of a working strategy) and the next check six months later
   confirms it, the strategy falls back either to the published core (each week, the top 5 by 12-month return, held 26 weeks) or
   to an index fund.

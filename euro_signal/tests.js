@@ -4497,6 +4497,30 @@ t('Trend Template de Minervini et psychologie du marché (ampleur, régimes)', (
   const crash = {};
   for (let s = 0; s < 150; s++) crash['S' + s] = dates.map((_, k) => 20 * Math.pow(0.993, k));
   ok(ES.marketBreadth(dates, crash).now.m52 < ES.MOM_CRASH_M52, 'baisse continue : alerte krach du momentum');
+  // lundi soir (28/12/2026) : semaine en cours connue pour quelques titres seulement, aux cours figés (« au plus bas ») : écartée
+  const mon = {},
+    dm = dates.concat([ES.addDays(dates[nW - 1], 3)]);
+  for (let s = 0; s < 150; s++) mon['S' + s] = series['S' + s].concat([s < 120 ? null : series['S' + s][nW - 1]]);
+  for (let s = 0; s < 30; s++) mon['F' + s] = dm.map(() => 5); // 30 titres aux cours figés, présents la semaine en cours
+  const bm = ES.marketBreadth(dm, mon, { minCross: 25 }),
+    b0 = ES.marketBreadth(dates, Object.assign({}, series, mon));
+  eq(bm.now.date, dates[nW - 1], 'semaine en cours à peine couverte : dernière semaine complète gardée');
+  eq(bm.now.n, 180);
+  ok(bm.now.lo < 25 && bm.to === dates[nW - 1], 'pas de fausse panique : ' + bm.now.lo + ' %');
+  ok(b0 && b0.now.date === dates[nW - 1], 'semaines toutes couvertes : rien d’écarté');
+  eq(
+    ES.marketBreadth(dates, crash).now.m52,
+    ES.marketBreadth(
+      dates.concat(['2026-12-28']),
+      (() => {
+        const c = {};
+        Object.keys(crash).forEach((k, i) => (c[k] = crash[k].concat([i < 5 ? 20 : null])));
+        return c;
+      })(),
+      { minCross: 5 }
+    ).now.m52,
+    'variation sur un an à la date de la dernière semaine gardée'
+  );
 });
 
 t('Agenda des résultats : semaines du lundi au dimanche, publications récentes, une ligne par société', () => {

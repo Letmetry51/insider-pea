@@ -10759,6 +10759,10 @@
         f26: fw[26].length > 50 ? mean(fw[26]) : null,
       });
     }
+    // semaine en cours à peine couverte (lundi soir : la barre de la nouvelle semaine n'existe encore que pour quelques titres, surtout
+    // peu échangés, aux cours figés, donc « au plus bas » et « au plus haut » à la fois) : écartée. Le 28/12/2026, calcul de secours sur
+    // les 5 ans du catalogue : 139 sociétés au lieu d'environ 3 000, dont 27 % « au plus bas de l'année », fausse panique générale
+    while (rows.length > 1 && rows[rows.length - 1].n < 0.5 * rows[rows.length - 2].n) rows.pop();
     if (!rows.length) return null;
     // indice équipondéré (moyenne des variations hebdomadaires) : variation sur 52 semaines, pour l'alerte « krach du momentum »
     var idx = [1];
@@ -10770,7 +10774,9 @@
       });
       idx.push(idx[u - 1] * (1 + (rr0.length >= 30 ? mean(rr0) : 0)));
     }
-    var m52 = nD > 52 ? +((idx[nD - 1] / idx[nD - 53] - 1) * 100).toFixed(1) : null;
+    // à la date de la dernière ligne gardée (semaine en cours écartée ci-dessus : sa variation ne compte pas non plus)
+    var tN = dates.lastIndexOf(rows[rows.length - 1].d);
+    var m52 = tN > 51 ? +((idx[tN] / idx[tN - 52] - 1) * 100).toFixed(1) : null;
     var srt = rows
         .map(function (r) {
           return r.up;

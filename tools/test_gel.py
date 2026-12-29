@@ -54,6 +54,18 @@ FIGE = [  # (fichier, ligne exacte, réglage figé)
      "société moyenne : sociétés du PEA à 1 M€ par jour ou plus"),
 ]
 EXCEPTIONS = [  # (date, motif, fichier, ancienne ligne, nouvelle ligne) : erreur, source en panne ou contrainte légale seulement
+    ("2026-12-29",
+     "erreur de données (audit du 29/12/2026) : thermomètre de panique et alerte krach calculés sur la semaine en cours quand elle "
+     "n'est connue que pour quelques titres (lundi soir, calcul de secours sur les 5 ans du catalogue : 139 sociétés au lieu "
+     "d'environ 3 000, 27 % « au plus bas », fausse panique générale) ; semaine écartée, seuils inchangés",
+     "euro_signal/core.js", "var m52 = nD > 52 ? +((idx[nD - 1] / idx[nD - 53] - 1) * 100).toFixed(1) : null;",
+     "var m52 = tN > 51 ? +((idx[tN] / idx[tN - 52] - 1) * 100).toFixed(1) : null;"),
+    ("2026-12-29",
+     "erreur de saisie (audit du 29/12/2026, PR #337) : prix d'achat plus de 3 fois loin de la clôture du jour de l'achat (euros "
+     "saisis pour une action cotée en couronnes) remplacé par cette clôture ; sans cela la protection à −30 % ne partait plus ; "
+     "règle inchangée",
+     "euro_signal/positions.py", "(aucune : contrôle ajouté)",
+     "        if at_buy and at_buy[0] > 0 and buy > 0 and not (1 / 3 <= buy / at_buy[0] <= 3):"),
 ]
 AMENDEMENTS = [  # (date, motif et décision de François, fichier, ancienne ligne, nouvelle ligne), décidés avant tout résultat
     ("2026-12-18",
