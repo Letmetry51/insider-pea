@@ -398,6 +398,21 @@ try:
     bad_co[s0]["w"][-10] = None
     write(payload, bad_co)
     check(tw.run(tmp)["gaps"] == [sel[0]["name"]], "trou dans les cours d'une société de la sélection : signalé")
+    # lundi soir (29/12/2026) : semaine en cours sans barre hebdomadaire chez Yahoo, séance du jour présente : pas un trou
+    mon_co = copy.deepcopy(co)
+    for x in mon_co.values():
+        if x.get("w"):
+            x["w"][-1] = None
+    write(payload, mon_co)
+    check(tw.run(tmp)["gaps"] == [], "semaine en cours sans barre hebdomadaire (lundi soir), séance du jour là : pas de trou signalé")
+    mon_co[s0]["w"][-53] = None
+    write(payload, mon_co)
+    check(tw.run(tmp)["gaps"] == [sel[0]["name"]], "et un vrai trou il y a un an : toujours signalé")
+    mon_co = copy.deepcopy(co)
+    mon_co[s0]["w"][-1] = None
+    mon_co[s0]["d"][-1] = None
+    write(payload, mon_co)
+    check(tw.run(tmp)["gaps"] == [sel[0]["name"]], "semaine en cours sans barre ni séance du jour : signalé")
 
     # 5. données absentes : rapport en erreur
     os.remove(os.path.join(tmp, "euro-signal.json"))

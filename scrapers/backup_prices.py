@@ -66,6 +66,11 @@ LIQUID_EUR = 1e6  # échanges quotidiens au moins pour compter dans le contrôle
 MIN_NEW_SESSION = 30  # titres au moins pour ajouter une séance aux fiches
 NORDIC_MAX = 100  # titres demandés un par un à Nasdaq Nordic au plus par soir (secours du secours : ≈ 5 s par titre)
 NORDIC_SECONDS = 240  # et pendant 4 minutes au plus
+# Nasdaq injoignable (délai dépassé, connexion refusée : pas une réponse HTTP) deux fois de suite : plus aucune requête ce soir.
+# Depuis le 17/12/2026, api.nasdaq.com ne répond plus aux machines de GitHub (sonde du 29/12/2026 : délai dépassé avec ou sans
+# en-têtes de navigateur) : 6 requêtes de 20 s chaque soir, plus de 2 minutes perdues, sans que le contrôle du soir le dise
+NORDIC_NET_FAILS = 2
+NET_FAIL = re.compile(r"Timeout|ConnectionError|SSLError|ProxyError")
 ID_RETRY_DAYS = 30  # titre introuvable chez Nasdaq : nouvelle recherche après 30 jours
 YAHOO_MAX = 1500  # titres demandés un par un à Yahoo (dernier cours de la cotation) au plus par soir
 YAHOO_SECONDS = 300  # et pendant 5 minutes au plus
@@ -179,6 +184,16 @@ def put_isin(out, isin, sym, cur):
         out[isin] = [sym, cur]
 
 
+def keep_nordic_isins(table, old):
+    """Listes nordiques muettes ce soir : ISIN de Stockholm, Helsinki et Copenhague de la table de la veille (old, contenu de
+    data/backup-isins.json) remis dans la table du soir. Du 17 au 29/12/2026, la table réécrite chaque soir les avait perdus :
+    plus de pays du siège pour le PEA ni de secours de la recherche des cotations (prices.py) pour ces bourses."""
+    for isin, v in ((old.get("isins") if isinstance(old, dict) else None) or {}).items():
+        if isin not in table and isinstance(v, list) and len(v) == 2 and str(v[0]).rsplit(".", 1)[-1] in NORDIC:
+            table[isin] = v
+    return table
+
+
 def nordic_symbol(sym):
     """Symbole Yahoo → symbole Nasdaq Nordic : « INVE-B.ST » → « INVE B », « NDA-FI.HE » → « NDA FI »."""
     return sym.rsplit(".", 1)[0].replace("-", " ").upper()
@@ -280,17 +295,23 @@ class Nordic:
         self.ids, self.today, self.max_n = ids, today, max_n
         self.until = time.time() + seconds
         self.get = get or http_get
-        self.asked = self.got = self.errors = self.fails_in_row = 0
+        self.asked = self.got = self.errors = self.fails_in_row = self.net_fails = 0
+        self.down = False  # injoignable ce soir (NORDIC_NET_FAILS échecs réseau de suite) : plus aucune requête
         self.cache, self.isins = {}, {}
 
     def _json(self, url, params):
+        if self.down:
+            return None
         try:
             r = self.get(url, params=params, accept="application/json", tries=1, timeout=20)
-            self.fails_in_row = 0
+            self.fails_in_row = self.net_fails = 0
             return r.json()
-        except Exception:
+        except Exception as e:
             self.errors += 1
             self.fails_in_row += 1
+            self.net_fails = self.net_fails + 1 if NET_FAIL.search(str(e)) else 0
+            if self.net_fails >= NORDIC_NET_FAILS:
+                self.down = True
             return None
 
     def quotes(self, sym):
@@ -305,7 +326,7 @@ class Nordic:
         if not oid and isinstance(known, list) and len(known) > 1 and str(known[1]) >= cutoff:
             self.cache[sym] = []  # introuvable il y a moins de 30 jours : pas de nouvelle recherche
             return []
-        if self.asked >= self.max_n or time.time() > self.until or self.fails_in_row >= 5:
+        if self.down or self.asked >= self.max_n or time.time() > self.until or self.fails_in_row >= 5:
             return None
         self.asked += 1
         if not oid:
@@ -925,7 +946,8 @@ def main():
         diag["complete"] = completeness([sh for _, sh in ok], prices, reference_day(datetime.now(ZoneInfo("Europe/Paris"))), calendars())
     except Exception as e:
         diag["complete"] = {"error": str(e)[:120]}
-    diag["nordic"] = {"lists": ninfo, "quotes": len(nl), "asked": nordic.asked, "got": nordic.got, "errors": nordic.errors}
+    diag["nordic"] = {"lists": ninfo, "quotes": len(nl), "asked": nordic.asked, "got": nordic.got, "errors": nordic.errors,
+                      "down": nordic.down}
     if sc["filled"] or sc.get("mode") == "append" or cc["corrected"]:
         for f, sh in ok:
             write_json(f, sh)
@@ -936,6 +958,8 @@ def main():
     table = dict(nordic.isins)
     for isin, v in isins.items():
         put_isin(table, isin, v[0], v[1])
+    if not nordic.isins:
+        keep_nordic_isins(table, read_json(DATA / "backup-isins.json", {}))
     if len(table) >= ISIN_TABLE_MIN:  # ISIN → symbole Yahoo des listes officielles : secours de la recherche des cotations (prices.py)
         write_json(DATA / "backup-isins.json", {"date": today, "isins": table})
     (DATA / "diagnostics").mkdir(parents=True, exist_ok=True)
@@ -952,7 +976,9 @@ def main():
     log(f"Complétude (clôture attendue du {cm.get('refDay')}, calendriers {'oui' if cm.get('calendar') else 'non'}) : "
         + (", ".join(holes) if holes else "toutes les sociétés liquides ont leur dernière clôture"))
     log(f"Nasdaq Nordic : {len(nl)} cours des listes, {nordic.asked} titres demandés un par un, {nordic.got} avec des cours, "
-        f"{nordic.errors} erreurs ({diag['seconds']} s au total)")
+        f"{nordic.errors} erreurs ({diag['seconds']} s au total)"
+        + (" ; injoignable ce soir (délai dépassé ou connexion refusée), plus aucune requête : Stockholm, Helsinki et Copenhague"
+           " n'ont que TradingView en secours" if nordic.down else ""))
     return 0
 
 
