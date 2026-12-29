@@ -596,7 +596,17 @@ d'EODHD (sociétés disparues comprises, liquidité connue à la date) ; sinon c
   reprendre un abonnement : leurs chiffres restent dans ce tableau et dans les journaux des runs. Le calcul du soir et les
   collecteurs n'utilisent pas EODHD (seul `research.yml` lit sa clé) : rien d'autre ne change.
 - **Frais** : déduits dans le chiffre prudent (1 % par achat-vente) et dans les portefeuilles simulés, pas dans les études
-  de règles (elles comparent des groupes entre eux). Impôts : aucun dans un PEA tant que l'argent y reste.
+  de règles (elles comparent des groupes entre eux). Impôts : aucun dans un PEA tant que l'argent y reste. Les 0,3 % par sens
+  des portefeuilles simulés supposent des lignes assez grosses : un minimum de frais par ordre (souvent plus élevé hors
+  d'Euronext, avec le change en plus) pèse bien davantage sur une petite ligne, et chaque ligne est achetée puis vendue tous les
+  6 mois (à 1 % par sens, environ −4 points par an au lieu de −1,2 à 0,3 %).
+- **Devises** (relevé à l'audit du 29/12/2026) : les rendements des études et des portefeuilles simulés sont calculés dans la
+  devise de cotation, pas en euros ; le change ne sert qu'à mesurer la liquidité (`survivant_eodhd.py`,
+  `performance_sans_eodhd.py`). Dans un PEA, une action suédoise ou norvégienne rapporte aussi le mouvement de sa couronne face
+  à l'euro : environ −0,8 point par an pour la couronne suédoise et −1,1 pour la norvégienne sur 2001-2026 (change moyen de 2001
+  de la BCE face à celui du 28/12/2026 ; la couronne danoise suit l'euro), avec de fortes baisses certaines années. Les
+  comparaisons entre règles en sont peu touchées ; l'avance sur la société moyenne l'est si la méthode penche vers ces bourses
+  (5 choix sur 5 en couronnes le 28/12/2026, 18 sur 20 en décembre). Non mesuré.
 - **Charge de la preuve** : les nouvelles idées doivent battre la règle en place dans chaque période avec t ≥ 3, mais aucune
   règle en place ne passe elle-même cette barre ; à égalité, la règle en place gagne (biais du statu quo, 18/12/2026, ligne
   « Biais de confirmation et autres biais »). Corrigé pour l'après-2028 : les règles en place seront jugées à la même barre
