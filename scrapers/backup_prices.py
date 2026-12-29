@@ -184,6 +184,18 @@ def put_isin(out, isin, sym, cur):
         out[isin] = [sym, cur]
 
 
+def tradingview_isins(path=None):
+    """ISIN de Stockholm, Helsinki et Copenhague lus par TradingView ce soir (data/tradingview.json, 9e colonne) → {ISIN :
+    [symbole Yahoo, devise]}. Remplace la liste de Nasdaq Nordic, injoignable depuis GitHub depuis le 17/12/2026 (29/12/2026).
+    Fichier absent, illisible ou sans ISIN : {}."""
+    js = read_json(path or DATA / "tradingview.json", None)
+    out = {}
+    for sym, v in ((js.get("items") if isinstance(js, dict) else None) or {}).items():
+        if isinstance(v, list) and len(v) > 8 and isinstance(v[8], str) and str(sym).rsplit(".", 1)[-1] in NORDIC:
+            put_isin(out, v[8], sym, v[5] if isinstance(v[5], str) else NORDIC[str(sym).rsplit(".", 1)[-1]])
+    return out
+
+
 def keep_nordic_isins(table, old):
     """Listes nordiques muettes ce soir : ISIN de Stockholm, Helsinki et Copenhague de la table de la veille (old, contenu de
     data/backup-isins.json) remis dans la table du soir. Du 17 au 29/12/2026, la table réécrite chaque soir les avait perdus :
@@ -958,8 +970,12 @@ def main():
     table = dict(nordic.isins)
     for isin, v in isins.items():
         put_isin(table, isin, v[0], v[1])
-    if not nordic.isins:
+    if not nordic.isins:  # listes nordiques muettes : ISIN de TradingView, puis ceux de la veille
+        tvi = tradingview_isins()
+        for isin, v in tvi.items():
+            put_isin(table, isin, v[0], v[1])
         keep_nordic_isins(table, read_json(DATA / "backup-isins.json", {}))
+        log(f"ISIN de Stockholm, Helsinki et Copenhague : {len(tvi)} lus chez TradingView (listes Nasdaq Nordic muettes)")
     if len(table) >= ISIN_TABLE_MIN:  # ISIN → symbole Yahoo des listes officielles : secours de la recherche des cotations (prices.py)
         write_json(DATA / "backup-isins.json", {"date": today, "isins": table})
     (DATA / "diagnostics").mkdir(parents=True, exist_ok=True)

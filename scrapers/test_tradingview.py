@@ -33,10 +33,10 @@ def case(name):
     return deco
 
 
-def row(name, close=10.0, cur="EUR", ts=NOV17, f9=7, fy=FY25):
-    # ordre de T.COLS : name, close, open, high, low, currency, daily-bar.time, piotroski_f_score_fy, fiscal_period_end_fy
+def row(name, close=10.0, cur="EUR", ts=NOV17, f9=7, fy=FY25, isin=None):
+    # ordre de T.COLS : name, close, open, high, low, currency, daily-bar.time, piotroski_f_score_fy, fiscal_period_end_fy, isin
     hi, lo = (close + 1, close - 1) if close else (None, None)
-    return {"s": "X:" + name, "d": [name, close, close, hi, lo, cur, ts, f9, fy]}
+    return {"s": "X:" + name, "d": [name, close, close, hi, lo, cur, ts, f9, fy, isin]}
 
 
 @case("symboles TradingView → Yahoo (Londres, Nordiques, Xetra)")
@@ -59,7 +59,7 @@ def _():
                    row("Y", 5, ts=None), {"s": "bad", "d": [1, 2]}, row("Z", 3, f9=11), row("AZN", 1)]}
     got = T.parse(js, "L", "Europe/London")
     assert set(got) == {"AZN.L", "BA.L", "Z.L"}, got
-    assert got["AZN.L"] == ["2026-11-17", 13802.0, 13802.0, 13803.0, 13801.0, "GBp", 7, "2025-12-31"], got["AZN.L"]
+    assert got["AZN.L"] == ["2026-11-17", 13802.0, 13802.0, 13803.0, 13801.0, "GBp", 7, "2025-12-31", None], got["AZN.L"]
     assert got["AZN.L"][1] == 13802.0  # premier gardé (tri par capitalisation)
     assert got["BA.L"][6] is None and got["Z.L"][6] is None  # F-score absent ou hors de 0 à 9
 
@@ -77,7 +77,7 @@ def _():
     assert len(asked) == len(T.PLACES) == 15
     assert ("https://scanner.tradingview.com/germany/scan", ["germany"], "XETR") in asked
     assert set(errors) == {"VI"} and "refusé" in errors["VI"]
-    assert items == {"SAP.DE": ["2026-11-17", 201.5, 201.5, 202.5, 200.5, "EUR", 7, "2025-12-31"]}
+    assert items == {"SAP.DE": ["2026-11-17", 201.5, 201.5, 202.5, 200.5, "EUR", 7, "2025-12-31", None]}
     assert info["DE"] == {"rows": 1, "session": "2026-11-17"} and info["PA"] == {"rows": 0, "session": None}
 
 
@@ -99,6 +99,26 @@ def _():
             assert T.main() == 0 and json.loads(T.OUT.read_text())["items"]["SAP.DE"][1] == 201.5
         finally:
             T.DATA, T.OUT, T.fetch = old_data, old_out, old_fetch
+
+
+@case("ISIN (29/12/2026, à la place des listes Nasdaq Nordic) : lu, vérifié, nordiques seulement pour la table ISIN → symbole")
+def _():
+    got = T.parse({"data": [row("VOLV_B", 300, "SEK", isin="SE0000115446"), row("AZN", 1500, "SEK", isin="gb0009895292"),
+                            row("BAD", 5, "SEK", isin="SE123"), row("NONE", 5, "SEK", isin=None)]}, "ST", "Europe/Stockholm")
+    assert got["VOLV-B.ST"][8] == "SE0000115446" and got["AZN.ST"][8] == "GB0009895292", got
+    assert got["BAD.ST"][8] is None and got["NONE.ST"][8] is None
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "tradingview.json"
+        p.write_text(json.dumps({"date": "2026-12-29", "items": {
+            "VOLV-B.ST": ["2026-12-29", 300, None, None, None, "SEK", 7, None, "SE0000115446"],
+            "AZN.ST": ["2026-12-29", 1500, None, None, None, "SEK", 6, None, "GB0009895292"],
+            "NOVO-B.CO": ["2026-12-29", 400, None, None, None, "DKK", 8, None, "DK0062498333"],
+            "SAP.DE": ["2026-12-29", 200, None, None, None, "EUR", 7, None, "DE0007164600"],  # hors Nordiques : déjà ailleurs
+            "OLD.ST": ["2026-12-29", 1, None, None, None, "SEK", 7, None],  # fichier d'avant la colonne ISIN
+            "X.HE": "?"}}))
+        assert B.tradingview_isins(p) == {"SE0000115446": ["VOLV-B.ST", "SEK"], "GB0009895292": ["AZN.ST", "SEK"],
+                                          "DK0062498333": ["NOVO-B.CO", "DKK"]}
+        assert B.tradingview_isins(Path(d) / "absent.json") == {}
 
 
 def tv_file(d, date, items):
