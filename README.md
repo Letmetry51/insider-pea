@@ -149,7 +149,7 @@ Les collecteurs lisent des sources publiques ; **vérifiez leurs conditions d'ut
 |---|---|---|
 | Yahoo Finance (via `yfinance`) | cours, volumes, comptes, résultats, avis d'analystes, description d'activité | usage personnel ; la redistribution des données n'est en principe pas autorisée |
 | Euronext (liste des actions), Nasdaq Nordic | clôture du soir quand Yahoo ne l'a pas (`scrapers/backup_prices.py`) | sites publics des bourses ; usage personnel |
-| TradingView (screener public) | clôture du soir de toutes les bourses en dernier recours, F-score comparé au nôtre, ISIN de Stockholm, Helsinki et Copenhague depuis la panne de Nasdaq Nordic (`scrapers/tradingview.py`) | accès non officiel ; usage personnel ; données jamais publiées (seul le rapport du contrôle l'est) |
+| TradingView (screener public) | clôture du soir de toutes les bourses en dernier recours, F-score comparé au nôtre, ISIN de Stockholm, Helsinki et Copenhague depuis la panne de Nasdaq Nordic (`scrapers/tradingview.py`) | accès non officiel ; usage personnel ; cours et F-scores jamais publiés (seuls le rapport du contrôle et la table ISIN → symbole le sont) |
 | AMF (France), Finansinspektionen (Suède), FSMA (Belgique), AFM (Pays-Bas) | déclarations des dirigeants | registres publics ; contiennent des noms de personnes (RGPD) |
 | AMF, Consob, CNMV, AFM, FSMA, Bundesanzeiger, FCA | ventes à découvert déclarées | registres publics |
 | Google News (flux RSS) | titres de presse des sociétés suivies | titres et liens seulement |
