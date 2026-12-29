@@ -11300,7 +11300,7 @@
         ? n + ' société' + (n > 1 ? 's' : '') + (nBuy < n ? ', ' + nBuy + ' à acheter maintenant' : '')
         : 'aucune société ne passe les règles');
     var intro =
-      "Règles du bouton 🎯 (testées sur 1997-2026) : PEA, comptes solides, pente forte, +60 à +200 % sur 12 mois (dès +30 % ou pente moyenne avec un 📣 bond, ou pour compléter à 5), volumes en hausse puis 📣 bond sur gros volume d'abord, 2 par secteur, sans cours très volatil ni vente à découvert importante (Paris). Une place sur 5 revient au meilleur 📣 démarrage sur bond (semaine à +8 % ou plus sur 3 fois le volume habituel, ou 2 fois au plus haut de l'année ; portefeuille simulé 1998-2026 : +1,3 point par an). Sur 29 ans, 6 mois après : 2 fois sur 3 en hausse, 1 sur 3 à +20 %, 1 sur 14 à −25 %. Ensuite : lignes égales, garder 6 mois, protection à −30 %.";
+      "Règles du bouton 🎯 (testées sur 1997-2026) : PEA, comptes solides, pente forte, +60 à +200 % sur 12 mois (dès +30 % ou pente moyenne avec un 📣 bond, ou pour compléter à 5), volumes en hausse puis 📣 bond sur gros volume d'abord, 2 par secteur, sans cours très volatil ni vente à découvert importante (Paris). Une place sur 5 revient au meilleur 📣 démarrage sur bond (semaine à +8 % ou plus sur 3 fois le volume habituel, ou 2 fois au plus haut de l'année ; +1,3 point par an sur les sociétés encore cotées, rien une fois les disparues comptées : à confirmer par le suivi réel). Sur 29 ans, 6 mois après : 2 fois sur 3 en hausse, 1 sur 3 à +20 %, 1 sur 14 à −25 %. Ensuite : lignes égales, garder 6 mois, protection à −30 %.";
     var BOND = '📣 Démarrage sur bond : place réservée au signal précoce';
     // 🚩 figure qui a tenu dans chaque période (ES.flagBond), affichée seulement
     var FLAG = function (x) {
