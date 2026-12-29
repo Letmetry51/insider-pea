@@ -46,6 +46,12 @@ avec la société moyenne de la même semaine). Le détail chiffré est dans l'o
   momentum européen de Kenneth French, calculé avec les disparues : +9,7 % par an contre +10,0 % pour nous (1998-2026) ;
 - **beaucoup de variantes testées** (512 réglages) : chiffre retenu sur des années jamais vues ; la priorité 📣 n'y résiste pas,
   elle reste à confirmer par le suivi réel ;
+- **le chiffre le plus prudent qu'on sache refaire aujourd'hui** (cours gratuits, toutes les sociétés du catalogue éligibles au
+  PEA avec leur liquidité à la date, portefeuille réel au seuil de 3 M€, 0,3 % de frais par sens, 2001-2026 ; refait le
+  29/12/2026 avec `research/performance_sans_eodhd.py` et `research/biais_methode.py`) : +13,8 % par an contre +9,0 % pour la
+  société moyenne, soit +4,8 points (t = 1,4, pas significatif), derrière elle sur 2009-2017 ; +2,9 points sans couper les
+  séries après un saut ; les sociétés disparues manquent encore. Le momentum simple (5 plus fortes hausses sur 12 mois) fait
+  aussi bien que la méthode (−0,7 point par an en moyenne sur 2 ans) ;
 - **contrôle sur les États-Unis** (≈ 1 500 sociétés du S&P 1500, mêmes règles, aucun réglage, `research/us_check.py`) :
   +3,6 points à 6 mois sur 1997-2026 (t = 2,3), moitié moins qu'en Europe, et +2,5 sur 2013-2026 (t = 1,0, pas significatif ;
   ≈ 0 avec frais et faillites supposées) : l'avantage n'est pas universel ;

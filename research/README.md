@@ -148,6 +148,11 @@ Sharpe de 0,27 et une pire baisse de −60 %. L'iShares STOXX Europe 600, divide
   incertain, entre +13,6 et +18,7 % par an. Son avance sur la société moyenne vaut +4,7 points par an ici (t 1,3, sous la société
   moyenne en 2009-2017), contre environ +9 points avec EODHD. Sans le nettoyage qui coupe les séries après un saut (18/12/2026, « Biais de
   confirmation et autres biais »), elle tombe à +2,9 points par an.
+- Refait à l'audit du 29/12/2026 (`performance_sans_eodhd.py`, `biais_methode.py`, deux semaines de cours en plus) : +13,8 % par
+  an contre +9,0 % (+4,8 points, t 1,4 ; 2009-2017 : +13,9 contre +16,3), volatilité 21,6 %, Sharpe 0,64, pire baisse −48 % ;
+  +2,9 points sans la coupure des séries (t de l'écart −2,3) ; bilan rejoué sur 314 fenêtres : on continue 71 % du temps, 59 %
+  face à la seule société moyenne, 18 % pour une sélection tirée au hasard ; méthode − momentum simple −0,7 ± 7,7 points par an
+  sur 2 ans. Les chiffres publiés se retrouvent, aux arrondis près.
 
 **Plan figé (14/12/2026).** Décidé après le test d'Aronson, sur proposition et avec l'accord de François (« Faire pertinent ») :
 choisir maintenant d'autres réglages reviendrait à refaire de la fouille de données.
