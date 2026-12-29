@@ -13,14 +13,18 @@ Ce que l'outil en fait :
   seulement, avec les mêmes garde-fous (séance attendue, devise, fourchette ÷2 à ×2) ; volume jamais repris ;
 - F-score : simple contrôle affiché dans l'onglet Aide, jamais utilisé par le classement (barème figé jusqu'au 31/12/2028, plan figé du 14/12/2026).
 
+- ISIN (29/12/2026) : depuis la panne de Nasdaq Nordic (17/12/2026), seule source des ISIN de Stockholm, Helsinki et Copenhague
+  pour la table ISIN → symbole de scrapers/backup_prices.py (pays du siège pour le PEA, secours de la recherche des cotations).
+
 Format écrit (data/tradingview.json, fichier de travail jamais publié : supprimé à la publication comme data/prices.json) :
   {"date", "at", "places": {suffixe: {"rows", "session"}}, "errors": {suffixe: texte},
-   "items": {symbole Yahoo: [séance, clôture, ouverture, plus haut, plus bas, devise, F-score, fin d'exercice]}}
+   "items": {symbole Yahoo: [séance, clôture, ouverture, plus haut, plus bas, devise, F-score, fin d'exercice, ISIN]}}
 Une bourse injoignable est notée dans « errors » sans faire échouer l'étape : l'outil tourne alors comme avant.
 
   python scrapers/tradingview.py
 """
 import json
+import re
 import sys
 import time
 from collections import Counter
@@ -33,7 +37,8 @@ OUT = DATA / "tradingview.json"
 URL = "https://scanner.tradingview.com/{}/scan"
 HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
            "Content-Type": "application/json", "Origin": "https://www.tradingview.com", "Referer": "https://www.tradingview.com/"}
-COLS = ["name", "close", "open", "high", "low", "currency", "daily-bar.time", "piotroski_f_score_fy", "fiscal_period_end_fy"]
+COLS = ["name", "close", "open", "high", "low", "currency", "daily-bar.time", "piotroski_f_score_fy", "fiscal_period_end_fy", "isin"]
+ISIN_RE = re.compile(r"[A-Z]{2}[A-Z0-9]{9}[0-9]")
 # (marché TradingView, place TradingView, suffixe Yahoo, fuseau de la bourse) ; une requête par ligne
 PLACES = (("france", "EURONEXT", "PA", "Europe/Paris"), ("netherlands", "EURONEXT", "AS", "Europe/Amsterdam"),
           ("belgium", "EURONEXT", "BR", "Europe/Brussels"), ("portugal", "EURONEXT", "LS", "Europe/Lisbon"),
@@ -102,8 +107,9 @@ def parse(js, suffix, tz):
         f9 = r["piotroski_f_score_fy"]
         f9 = int(f9) if isinstance(f9, (int, float)) and not isinstance(f9, bool) and 0 <= f9 <= 9 and f9 == int(f9) else None
         cur = r["currency"] if isinstance(r["currency"], str) else None
+        isin = str(r["isin"] or "").strip().upper()
         out[sym] = [day, close, num(r["open"]), num(r["high"]), num(r["low"]), CURRENCY.get(cur, cur), f9,
-                    day_of(r["fiscal_period_end_fy"], "UTC")]
+                    day_of(r["fiscal_period_end_fy"], "UTC"), isin if ISIN_RE.fullmatch(isin) else None]
     return out
 
 
