@@ -517,11 +517,23 @@ def evaluate(pos, rows, stats, txs, today, in_pick=None, splits=None, adjusted=F
     if not after:
         return [], None
     buy = now_basis(pos["price"], pos["date"])
+    unit = ""
     if adjusted:
         at_buy = [c for d, c in closes if d <= pos["date"]][-1:] or [None]
         paid, buy = buy, split_base(buy, at_buy[0])
         if buy != paid:  # prix d'achat remplacé par le cours ajusté (division depuis l'achat) : dividendes déjà compris dedans
             dividends = None
+    else:
+        # prix saisi dans une autre unité que la cotation (euros pour une action cotée en couronnes, livres pour des pence) : plus de
+        # 3 fois l'écart avec la clôture du jour de l'achat, ce qu'aucun achat réel ne donne. La performance était alors fausse
+        # (+1 000 % pour un prix en euros d'une action suédoise) et la protection à −30 % ne partait jamais (29/12/2026). La clôture
+        # du jour de l'achat sert de prix, comme pour les fiches du catalogue (split_base), et l'email le dit.
+        at_buy = [now_basis(c, d) for d, c in closes if d <= pos["date"]][-1:]
+        if at_buy and at_buy[0] > 0 and buy > 0 and not (1 / 3 <= buy / at_buy[0] <= 3):
+            buy = at_buy[0]
+            unit = (" ; prix d'achat indiqué (%s) loin du cours de ce jour-là (%s) : saisi dans une autre devise que celle de la cotation ?"
+                    " Le cours de clôture du jour de l'achat sert de prix" % (("%.2f" % pos["price"]).replace(".", ","),
+                                                                              ("%.2f" % buy).replace(".", ",")))
     div = 0.0
     last_day = closes[-1][0] if closes else None
     for x in dividends or []:
@@ -546,10 +558,10 @@ def evaluate(pos, rows, stats, txs, today, in_pick=None, splits=None, adjusted=F
         if near and c0 > 0 and c1 / c0 - 1 <= -0.20 and (gap is None or c1 / c0 - 1 < gap[1]):
             gap = (d1, c1 / c0 - 1)
     note = ("" if not gap else " ; dont %s le %s/%s/%s en une seule séance : vérifier d'abord une augmentation de capital (détachement de "
-            "droits), une scission ou une distribution, que Yahoo n'ajuste pas" % (pc(gap[1] * 100), gap[0][8:10], gap[0][5:7], gap[0][:4]))
+            "droits), une scission ou une distribution, que Yahoo n'ajuste pas" % (pc(gap[1] * 100), gap[0][8:10], gap[0][5:7], gap[0][:4])) + unit
     ev = []
     if pos.get("target") and perf >= pos["target"]:
-        ev.append(("obj" + str(int(pos["target"])), "objectif de +%d %% atteint (%s depuis votre achat)" % (pos["target"], pc(perf))))
+        ev.append(("obj" + str(int(pos["target"])), "objectif de +%d %% atteint (%s depuis votre achat%s)" % (pos["target"], pc(perf), unit)))
     stop = abs(pos.get("stop") or STOP_DEFAULT)  # règle testée : protection à −30 % si rien n'a été indiqué
     if perf <= -stop:
         ev.append(("stop" + str(int(stop)), "seuil de protection de -%d %% franchi (%s depuis votre achat) : la règle testée est de vendre%s" % (stop, pc(perf), note)))
@@ -576,7 +588,7 @@ def evaluate(pos, rows, stats, txs, today, in_pick=None, splits=None, adjusted=F
             nxt = "elle n'est plus dans le 🎯 ni le 💎 : la règle est de vendre et de réinvestir dans une société proposée"
         else:
             nxt = "vendre, puis racheter seulement si elle figure encore dans le 🎯"
-        ev.append(("6mois", "6 mois depuis votre achat (%s) : c'est l'horizon testé (62 %% de gagnants sur 29 ans) ; %s" % (pc(perf), nxt)))
+        ev.append(("6mois", "6 mois depuis votre achat (%s%s) : c'est l'horizon testé (62 %% de gagnants sur 29 ans) ; %s" % (pc(perf), unit, nxt)))
     return ev, {"last": last, "perf": perf, "peak": peak, "div": div, "buy": buy}
 
 

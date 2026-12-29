@@ -1100,7 +1100,7 @@ function vSecCo() {
     }
   } else h += '<p class="muted small">Plan d\'entrée : pas assez de cours journaliers (6 mois au moins).</p>';
   h += '</details>';
-  if (!es && dser.length) h += catBuyBox(sym, dser[dser.length - 1][1]);
+  if (!es && dser.length) h += catBuyBox(sym, dser[dser.length - 1][1], cur);
   if (more)
     h +=
       '<details class="card fold comore" data-k="comore"><summary>➕ Plus de détails <span class="muted">· ' +
@@ -1114,7 +1114,7 @@ function vSecCo() {
   return h;
 }
 /** « Je l'ai acheté » pour une société du catalogue (sans ISIN) : même email que les fiches Euro Signal, identifiée par son symbole Yahoo. */
-function catBuyBox(sym, last) {
+function catBuyBox(sym, last, cur) {
   var email = S.email || '', // adresse jamais gardée sur l'appareil : champ vide à chaque visite
     tgt = lsGet('target', '50'),
     stp = lsGet('stop', '30');
@@ -1131,7 +1131,7 @@ function catBuyBox(sym, last) {
       '<input id="pos-email" type="email" autocomplete="email" value="' + esc(email) + '" placeholder="vous@gmail.com">'
     ) +
     fld(
-      "Prix d'achat",
+      priceLabel(cur),
       '<input id="pos-price" inputmode="decimal" value="' +
         (last ? String(+(+last).toFixed(4)).replace('.', ',') : '') +
         '">'

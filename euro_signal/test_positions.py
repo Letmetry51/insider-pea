@@ -199,6 +199,25 @@ def _():
     assert "une seule séance" not in dict(ev3)["stop30"], "deux cours à trois mois d'écart : pas une séance"
 
 
+@case("Prix d'achat saisi en euros pour une action cotée en couronnes (29/12/2026) : protection à −30 % quand même, avec l'avertissement")
+def _():
+    d = date(2026, 12, 28)
+    rows = [["2026-12-29", 0, 0, 0, 300.8, 0], ["2027-01-15", 0, 0, 0, 280.0, 0], ["2027-02-20", 0, 0, 0, 200.0, 0]]
+    pos = {"isin": "SE0009858152", "price": 26.9, "date": "2026-12-29"}  # 300,8 SEK ≈ 26,9 €
+    ev, info = P.evaluate(pos, rows, {}, [], d, splits=[])
+    ev = dict(ev)
+    assert "stop30" in ev and "autre devise" in ev["stop30"] and abs(info["perf"] - (200 / 300.8 - 1) * 100) < 0.01, (ev, info)
+    assert abs(info["buy"] - 300.8) < 1e-9
+    ev2, info2 = P.evaluate(dict(pos, price=26.9, target=50), rows[:2], {}, [], d, splits=[])
+    assert not ev2 and info2["perf"] < 0, "plus de faux « objectif atteint » à +1 000 %"
+    # prix réel en couronnes, un peu au-dessus de la clôture (achat en séance) : gardé tel quel, sans avertissement
+    ev3, info3 = P.evaluate(dict(pos, price=310.0), rows, {}, [], d, splits=[])
+    assert info3["buy"] == 310.0 and "autre devise" not in dict(ev3).get("stop30", ""), (ev3, info3)
+    # achat avant le premier cours connu : rien à comparer, prix gardé
+    _, info4 = P.evaluate(dict(pos, date="2026-12-01"), rows, {}, [], d, splits=[])
+    assert info4["buy"] == 26.9
+
+
 @case("Séance à −20 % ou pire (détachement de droits que Yahoo n'ajuste pas) : alerte maintenue, avec l'avertissement")
 def _():
     pos = {"isin": "FR0000131757", "price": 100.0, "date": "2026-06-01"}

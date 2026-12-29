@@ -657,6 +657,13 @@ function lsSet(k, v) {
     window.localStorage.setItem('es.' + k, v);
   } catch (e) {}
 }
+/** Libellé du prix d'achat avec la devise de la cotation (29/12/2026) : comparé aux cours de la cotation chaque soir, un prix saisi
+ *  en euros pour une action cotée en couronnes (SEK, NOK, DKK) faussait la performance et la protection à −30 % ne partait plus. */
+function priceLabel(cur) {
+  var c = String(cur || '').trim();
+  if (!c || c === 'EUR') return "Prix d'achat (€)";
+  return "Prix d'achat en " + (c === 'GBp' || c === 'GBX' ? 'pence (GBp)' : esc(c)) + ' (devise de cotation, pas en €)';
+}
 function adviceSection(i, c) {
   var x = S.inst[i],
     sc = c.score,
@@ -804,7 +811,7 @@ function adviceSection(i, c) {
       '<input id="pos-email" type="email" autocomplete="email" value="' + esc(email) + '" placeholder="vous@gmail.com">'
     ) +
     fld(
-      "Prix d'achat",
+      priceLabel(x.currency),
       '<input id="pos-price" inputmode="decimal" value="' +
         (last ? String(+last.toFixed(4)).replace('.', ',') : '') +
         '">'
