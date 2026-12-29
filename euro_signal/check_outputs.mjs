@@ -353,14 +353,27 @@ check(
 );
 // « en panne » : fichier illisible, positions de la veille gardées ; « non mis à jour » : fichier lu, mais le régulateur ne publie
 // plus (dernière notification trop ancienne) ; dans les deux cas l'exclusion 🐻 de Paris tourne sur des positions anciennes
+// Panne d'un soir d'un régulateur étranger (CNMV : 3 soirs sur 7 fin décembre 2026, ConnectionError) : ses positions de la veille
+// sont gardées et seule l'AMF sert à écarter (🐻, Paris) ; dite dans la ligne, sans alerte. Alerte si l'AMF est en panne, ou si un
+// autre régulateur n'a plus été lu depuis plus de 4 jours (jusqu'au 29/12/2026, email de contrôle à chaque panne d'un soir)
 const ssrc = main.shortsSrc || {},
   ssBad = Object.keys(ssrc).filter((c) => ssrc[c] && ssrc[c].status !== 'ok'),
   ssDown = ssBad.filter((c) => ssrc[c].status !== 'perime'),
-  ssOld = ssBad.filter((c) => ssrc[c].status === 'perime');
+  ssOld = ssBad.filter((c) => ssrc[c].status === 'perime'),
+  ssLast = (c) => String(((SHS && SHS.sources && SHS.sources[c]) || {}).lastSuccess || '').slice(0, 10),
+  ssLong = ssDown.filter((c) => c === 'FR' || !ssLast(c) || yearsBetween(ssLast(c), today) * 365 > 4),
+  ssShort = ssDown.filter((c) => ssLong.indexOf(c) < 0);
 check(
-  Object.keys(ssrc).length >= 5 && !ssBad.length,
+  Object.keys(ssrc).length >= 5 && !ssLong.length && !ssOld.length,
   `régulateurs des ventes à découvert : ${Object.keys(ssrc).length - ssBad.length}/${Object.keys(ssrc).length} à jour` +
-    (ssDown.length ? ' (en panne : ' + ssDown.map((c) => ssrc[c].name || c).join(', ') + ')' : '') +
+    (ssLong.length ? ' (en panne : ' + ssLong.map((c) => ssrc[c].name || c).join(', ') + ')' : '') +
+    (ssShort.length
+      ? ' (en panne ce soir seulement, positions de la veille gardées : ' +
+        ssShort
+          .map((c) => (ssrc[c].name || c) + ', lu le ' + ssLast(c).slice(8, 10) + '/' + ssLast(c).slice(5, 7))
+          .join(', ') +
+        ')'
+      : '') +
     (ssOld.length
       ? ' (non mis à jour par le régulateur : ' +
         ssOld
@@ -788,18 +801,21 @@ if (BK && !BK.__error && tonight(BK) && BK.complete && BK.complete.catalogue) {
       true
     );
   // registres de déclarations de dirigeants : une collecte en échec ou interrompue (AMF, FSMA, FI) n'avait aucune ligne de contrôle
-  // (l'AFM, « partielle » en permanence : export public sans ISIN ni prix, n'est pas signalée chaque soir)
+  // (l'AFM, « partielle » en permanence : export public sans ISIN ni prix, n'est pas signalée chaque soir ; injoignable, elle ne
+  // l'est plus non plus depuis le 29/12/2026 : ses déclarations ne servent à rien, l'alerte du 18/12/2026 ne demandait rien)
   const src = main.src || {},
     decl = Object.keys(src).filter((n) => src[n] && src[n].kind === 'déclarations'),
-    dDown = decl.filter((n) => src[n].status === 'echec'),
+    dDown = decl.filter((n) => src[n].status === 'echec' && n !== 'AFM'),
     dPart = decl.filter((n) => src[n].status === 'partiel' && n !== 'AFM'),
+    afmDown = decl.indexOf('AFM') > -1 && src.AFM.status === 'echec',
     why = (n) => n + (src[n].note ? ' : ' + String(src[n].note).slice(0, 120) : '');
   if (decl.length)
     check(
       !dDown.length && !dPart.length,
-      `registres de déclarations de dirigeants : ${decl.length - dDown.length}/${decl.length} lus ce soir` +
+      `registres de déclarations de dirigeants : ${decl.length - dDown.length - (afmDown ? 1 : 0)}/${decl.length} lus ce soir` +
         (dDown.length ? ' (en panne : ' + dDown.map(why).join(' ; ') + ')' : '') +
-        (dPart.length ? ' (partiels : ' + dPart.map(why).join(' ; ') + ')' : ''),
+        (dPart.length ? ' (partiels : ' + dPart.map(why).join(' ; ') + ')' : '') +
+        (afmDown ? " (AFM injoignable ce soir : sans effet, son export public n'est pas exploitable)" : ''),
       true
     );
 }
