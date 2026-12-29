@@ -269,3 +269,28 @@ semaine;liste;rang;date;cle;nom;cours;jour_du_cours;bond;enregistre_le
 2026-W52;valeur;8;2026-12-21;SE0010948588;BHG Group AB (publ);24.64;;;2026-12-22
 2026-W52;valeur;9;2026-12-21;VCT.PA;Vicat S.A.;64.5;;;2026-12-22
 2026-W52;valeur;10;2026-12-21;TIT.MI;Telecom Italia S.p.A.;5.89;;;2026-12-22
+2026-W53;choix;1;2026-12-28;ZAP.OL;Zaptec ASA;78;;;2026-12-29
+2026-W53;choix;2;2026-12-28;HLUN-B.CO;H. Lundbeck A/S;77.65;;;2026-12-29
+2026-W53;choix;3;2026-12-28;SE0000584948;Clas Ohlson AB (publ);526.5;;;2026-12-29
+2026-W53;choix;4;2026-12-28;SE0007439443;Storytel AB (publ);132.3;;;2026-12-29
+2026-W53;choix;5;2026-12-28;SE0009858152;Bonesupport Holding AB (publ);300.8;;;2026-12-29
+2026-W53;suivi;1;2026-12-28;ZAP.OL;Zaptec ASA;78;;;2026-12-29
+2026-W53;suivi;2;2026-12-28;HLUN-B.CO;H. Lundbeck A/S;77.65;;;2026-12-29
+2026-W53;suivi;3;2026-12-28;SE0000584948;Clas Ohlson AB (publ);526.5;;;2026-12-29
+2026-W53;suivi;4;2026-12-28;SE0007439443;Storytel AB (publ);132.3;;;2026-12-29
+2026-W53;suivi;5;2026-12-28;SE0009858152;Bonesupport Holding AB (publ);300.8;;;2026-12-29
+2026-W53;suivi;6;2026-12-28;SUBC.OL;Subsea 7 S.A.;405;;;2026-12-29
+2026-W53;suivi;7;2026-12-28;LOTB.BR;Lotus Bakeries NV;14780;;;2026-12-29
+2026-W53;suivi;8;2026-12-28;FRO.OL;Frontline plc;508;;;2026-12-29
+2026-W53;suivi;9;2026-12-28;DEC.PA;JCDecaux SE;27.34;;;2026-12-29
+2026-W53;suivi;10;2026-12-28;DOFG.OL;DOF Group ASA;152.8;;;2026-12-29
+2026-W53;valeur;1;2026-12-28;FR0010386334;Clariane SE;4.63;;;2026-12-29
+2026-W53;valeur;2;2026-12-28;CAI.VI;CA Immobilien Anlagen AG;19.04;;;2026-12-29
+2026-W53;valeur;3;2026-12-28;SE0001662230;Husqvarna AB (publ);32.4;;;2026-12-29
+2026-W53;valeur;4;2026-12-28;DUE.DE;Dürr Aktiengesellschaft;14.4;;;2026-12-29
+2026-W53;valeur;5;2026-12-28;DRW3.DE;Drägerwerk AG & Co. KGaA;124;;;2026-12-29
+2026-W53;valeur;6;2026-12-28;BMAX.ST;Byggmax Group AB (publ);66;;;2026-12-29
+2026-W53;valeur;7;2026-12-28;SE0029856053;Sveafastigheter AB (publ);37.4;;;2026-12-29
+2026-W53;valeur;8;2026-12-28;VCT.PA;Vicat S.A.;65.9;;;2026-12-29
+2026-W53;valeur;9;2026-12-28;TIT.MI;Telecom Italia S.p.A.;5.993;;;2026-12-29
+2026-W53;valeur;10;2026-12-28;EDPR.LS;EDP Renewables, S.A.;14.02;;;2026-12-29
