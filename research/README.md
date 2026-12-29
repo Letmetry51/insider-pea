@@ -173,6 +173,9 @@ choisir maintenant d'autres réglages reviendrait à refaire de la fouille de do
     fausse panique générale. Seuils inchangés.
   - 29/12/2026 (audit), erreur de saisie : un prix d'achat plus de 3 fois loin de la clôture du jour de l'achat (euros saisis pour
     une action cotée en couronnes) est remplacé par cette clôture, sinon la protection à −30 % ne partait plus. Règle inchangée.
+  - 29/12/2026 (audit), contrainte légale : Autoliv, Inc. (certificats suédois ALIV-SDB.ST) est exclue du PEA. La société est
+    immatriculée au Delaware ; Yahoo donnait le pays de ses bureaux (Stockholm). Exclusion ciblée (`NONPEA_SYMBOLS` de
+    `scrapers/sectors.py`), règle inchangée.
 - **Amendements** du plan lui-même, décidés par François avant tout résultat, datés ici et dans `AMENDEMENTS` du garde-fou :
   18/12/2026, bilan face à la seule société moyenne et même barre pour les règles en place après le bilan (ci-dessous).
 - **Revues** (31/01/2027 et suivantes) : elles contrôlent le suivi réel et les erreurs, sans changer de règle. Les pistes de la

@@ -515,6 +515,15 @@ def _():
     assert S.daily_volumes(V, "AAA.PA", idx[:-5])[-1] == 75000  # alignées sur les dates des cours, pas sur la fin des volumes
 
 
+@case("PEA : société cotée dans l'UE mais immatriculée hors UE / EEE (Autoliv, Delaware) exclue ; société suédoise gardée")
+def _():
+    inf = {"country": "Sweden", "currency": "SEK", "marketCap": 1e11, "currentPrice": 1000.0, "averageVolume": 1e5}
+    base = {"country": "SE", "exchange": "STO"}
+    assert S.make_item("ALIV-SDB.ST", base, inf, {"SEK": 11.0})["pea"] is False
+    assert S.make_item("VOLV-B.ST", base, inf, {"SEK": 11.0})["pea"] is True
+    assert "ALIV-SDB.ST" in S.NONPEA_SYMBOLS and all(S.NONPEA_SYMBOLS.values())
+
+
 if __name__ == "__main__":
     for st, name, err in results:
         print(f"{st} {name}" + (f"\n     {err}" if err else ""))

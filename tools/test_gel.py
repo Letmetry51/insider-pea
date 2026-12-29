@@ -66,6 +66,11 @@ EXCEPTIONS = [  # (date, motif, fichier, ancienne ligne, nouvelle ligne) : erreu
      "règle inchangée",
      "euro_signal/positions.py", "(aucune : contrôle ajouté)",
      "        if at_buy and at_buy[0] > 0 and buy > 0 and not (1 / 3 <= buy / at_buy[0] <= 3):"),
+    ("2026-12-29",
+     "contrainte légale (audit du 29/12/2026) : Autoliv, Inc. (certificats suédois ALIV-SDB.ST) est immatriculée au Delaware, "
+     "donc hors PEA ; Yahoo donne le pays des bureaux (Stockholm). Exclusion ciblée, règle inchangée",
+     "scrapers/sectors.py", "(aucune : contrôle ajouté)",
+     '        if sym in NONPEA_SYMBOLS:  # siège statutaire hors UE / EEE : pas de PEA (contrainte légale)'),
 ]
 AMENDEMENTS = [  # (date, motif et décision de François, fichier, ancienne ligne, nouvelle ligne), décidés avant tout résultat
     ("2026-12-18",
