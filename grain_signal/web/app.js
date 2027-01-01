@@ -1165,7 +1165,7 @@ function vMethode() {
   const txt = [
     [
       'Chaque matin',
-      "Bulletin des grains relève les cours Euronext (blé, colza, maïs) et leurs courbes, les prix physiques (Rouen, Creil, orges brassicoles), les marchés américains, le gaz TTF, le Brent, l'euro-dollar, les positions des fonds (Euronext et CFTC), les prix des engrais en France, le Pink Sheet de la Banque mondiale, la météo de 16 zones de production (9 régions françaises, 7 zones mondiales) et une centaine de titres d'actualité. Il en tire une lecture par culture et envoie le rapport du matin vers 7 h 30, avec la synthèse PDF.",
+      "Bulletin des grains relève les cours Euronext (blé, colza, maïs) et leurs courbes, les prix physiques (Rouen, Creil, orges brassicoles), les marchés américains, le gaz TTF, le Brent, l'euro-dollar, les positions des fonds (Euronext et CFTC), les prix des engrais en France, le Pink Sheet de la Banque mondiale, la météo de 16 zones de production (9 régions françaises, 7 zones mondiales) et une centaine de titres d'actualité. Il en tire une lecture par culture, mise à jour chaque matin sur cette page, et envoie un seul email par semaine, le lundi vers 7 h 30 (résumé de la semaine, prévisions de la semaine qui vient, alertes), avec la synthèse PDF.",
     ],
     [
       'Lecture technique',
@@ -1185,7 +1185,7 @@ function vMethode() {
     ],
     [
       'Lecture de la semaine',
-      "Chaque lundi, l'API Claude, avec la recherche web, lit les chiffres du matin et cherche ce que l'outil ne mesure pas (bilans, mer Noire, météo, demande). Elle rend, par culture, les arguments haussiers et baissiers et la donnée à surveiller, avec un calendrier : jamais de consigne de vente ou d'achat.",
+      "Chaque lundi, l'API Claude, avec la recherche web, lit les chiffres du matin et cherche ce que l'outil ne mesure pas (bilans, mer Noire, météo, demande). Elle rend le résumé de la semaine écoulée, l'orientation probable de la semaine qui vient (comparée le lundi suivant aux prix réels, bilan dans l'email), et par culture les arguments haussiers et baissiers et la donnée à surveiller, avec un calendrier : jamais de consigne de vente ou d'achat.",
     ],
     [
       'Vos seuils',

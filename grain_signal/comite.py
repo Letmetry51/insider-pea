@@ -194,9 +194,35 @@ def parse_decision(text):
         raise ValueError("aucune culture lue")
     cal = [{"date": c["date"], "evenement": phr(c.get("evenement"), 140)} for c in (j.get("calendrier") or [])
            if isinstance(c, dict) and re.match(r"^\d{4}-\d{2}-\d{2}$", str(c.get("date", ""))) and phr(c.get("evenement"))]
+    # la semaine qui vient : orientation probable par culture (haussière, baissière ou neutre) et sa raison principale
+    sem = {}
+    for k, v in (j.get("semaine") or {}).items() if isinstance(j.get("semaine"), dict) else []:
+        o = str((v or {}).get("orientation", "")).strip().lower().replace("è", "e") if isinstance(v, dict) else ""
+        if k in CLES and o in ("haussiere", "baissiere", "neutre"):
+            sem[k] = {"orientation": o, "raison": phr(v.get("raison"), 200)}
     cut = text.rfind("```json")
     report = (text[:cut] if cut >= 0 else text).strip()
-    return {"resume": str(j.get("resume", ""))[:600], "cultures": cultures, "calendrier": cal[:20]}, report
+    return {"resume": str(j.get("resume", ""))[:600], "cultures": cultures, "semaine": sem, "calendrier": cal[:20]}, report
+
+
+def bilan_previsions(last, dash, today):
+    """Vérifie les orientations annoncées le lundi précédent avec la variation réelle de la semaine (5 séances, €/t) et tient le
+    compte : une orientation haussière est juste si le prix a monté, baissière s'il a baissé ; « neutre » n'est pas compté.
+    Journal dans data/grain/comites-previsions.json. Renvoie {"justes", "total", "depuis", "semaine"} ou None."""
+    path = OUT / "comites-previsions.json"
+    journal = load(path, [])
+    d0 = last.get("date")
+    if last.get("semaine") and d0 and 4 <= (today - date.fromisoformat(d0)).days <= 10 and not any(x.get("annonce") == d0 for x in journal):
+        for k, v in last["semaine"].items():
+            var = ((dash.get("cultures") or {}).get(k) or {}).get("var_sem")
+            if v.get("orientation") in ("haussiere", "baissiere") and var is not None:
+                journal.append({"annonce": d0, "culture": k, "orientation": v["orientation"], "var": var,
+                                "juste": (var > 0) if v["orientation"] == "haussiere" else (var < 0)})
+        save(path, journal[-600:])
+    if not journal:
+        return None
+    return {"justes": sum(1 for x in journal if x["juste"]), "total": len(journal), "depuis": journal[0]["annonce"],
+            "semaine": [x for x in journal if x["annonce"] == journal[-1]["annonce"]]}
 
 
 def main():
@@ -296,6 +322,7 @@ def main():
         return 1
     cost = cout(usage, CFG["comite"]["modele"])
     res = {"format": "lecture", "date": today.isoformat(), "mode": mode, "consigne": consigne, "modele": CFG["comite"]["modele"], **decision,
+           "bilan_previsions": bilan_previsions(last, dash, today),
            "rapport_md": report, "rapport_html": safe_html(report), "sources": sources[:60], "usage": usage,
            "cout_usd": round(cost, 2), "duree_s": round(time.time() - t0)}
     save(OUT / "comite.json", res)

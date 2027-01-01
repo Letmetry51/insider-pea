@@ -3,9 +3,9 @@ Bulletin des grains — emails (Gmail SMTP). Compte d'envoi : GMAIL_USER, GMAIL_
 Destinataires : GRAIN_ALERT_TO (propre au Bulletin des grains), sinon ALERT_TO (Euro Signal), sinon GMAIL_USER.
 Sans secrets : mode simulation (rien n'est envoyé, le contenu est affiché dans le journal).
 
-Un seul email par calcul, à partir de data/grain/prive/a-envoyer.json : la lecture hebdomadaire du marché (le lundi), sinon le
-rapport du matin (une fois par jour), sinon les alertes d'un calcul relancé. Chacun montre le marché du matin (cours, technique,
-actualité) et les alertes ; son objet donne le fait marquant du jour. Jamais de conseil de vente ou d'achat.
+Un seul email par semaine, le lundi matin : résumé de la semaine écoulée et prévisions de la semaine qui vient (lecture
+hebdomadaire du marché), les cours et leur variation sur la semaine, et les alertes des 7 derniers jours. Les autres jours,
+rien n'est envoyé : les alertes attendent le lundi et restent visibles sur la page. Jamais de conseil de vente ou d'achat.
 Un envoi réussi est noté dans data/grain/etat.json (« envoyes ») : jamais renvoyé. Un envoi en échec reste dans la file (retenté demain).
 GS_TEST_EMAIL=true : envoie aussi un email de test avec l'état du jour.
 """
@@ -37,13 +37,13 @@ def aujourdhui():
 
 
 def rapport_attendu(out=None):
-    """Identifiant du rapport du matin s'il reste à envoyer aujourd'hui (un par jour, du lundi au samedi, sur le calcul du jour)."""
+    """Identifiant du rapport de la semaine s'il reste à envoyer aujourd'hui (le lundi seulement, sur le calcul du jour)."""
     out = out or OUT
     j = aujourdhui()
     dash = load(out / "grain-signal.json", {}) or {}
     sent = (load(out / "etat.json", {}) or {}).get("envoyes") or {}
     rid = f"rapport:{j.isoformat()}"
-    return rid if j.weekday() < 6 and str(dash.get("date")) == j.isoformat() and rid not in sent else None
+    return rid if j.weekday() == 0 and str(dash.get("date")) == j.isoformat() and rid not in sent else None
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "grain"
@@ -91,8 +91,9 @@ ORIENT_TXT = {"hausse": ("↑ nettement à la hausse", "#1f7a3e"), "legere_hauss
               "legere_baisse": ("↘ légèrement à la baisse", "#b0281f"), "baisse": ("↓ nettement à la baisse", "#b0281f")}
 
 
-def table_marche(dash):
-    """Le marché ce matin, une ligne par culture et une pour l'azote : cours, variation, lecture technique, effet de l'actualité."""
+def table_marche(dash, hebdo=False):
+    """Le marché ce matin, une ligne par culture et une pour l'azote : cours, variation (de la séance, ou sur la semaine pour
+    l'email du lundi), lecture technique, effet de l'actualité."""
     td = "padding:7px 8px;border-bottom:1px solid #ddd;vertical-align:top"
     rows = []
     cults = dash.get("cultures") or {}
@@ -112,8 +113,9 @@ def table_marche(dash):
                     else "Chicago : pas de cours")
                    + (f" · fiable {f(b['part'] / 10, 1)}/10" if m and b.get("part") and not c.get("proxy") else ""))
             ori = f"<span style='color:{col};white-space:nowrap'><b>{e(t)}</b></span><br><span style='color:#666;font-size:12px'>{e(det)}</span>"
-        var = c.get("var1j")
+        var = c.get("var_sem" if hebdo else "var1j")
         cours = (f"<b>{f(c['cours'])}</b>" + (f" <span style='color:{'#1f7a3e' if var > 0 else '#b0281f' if var < 0 else '#666'}'>{sg(var)}</span>" if var else "")
+                 + ("<br><span style='color:#666;font-size:12px'>sur la semaine</span>" if hebdo and var is not None else "")
                  + ("<br><span style='color:#666;font-size:12px'>physique Creil</span>" if c.get("physique") else "")) if c.get("cours") else "—"
         rows.append(f"<tr><td style='{td}'><b>{e(c['nom'].replace(' brassicole', '').replace(' tendre', ''))}</b></td>"
                     f"<td style='{td};text-align:right;white-space:nowrap'>{cours}</td><td style='{td}'>{ori}</td>"
@@ -139,19 +141,45 @@ def table_marche(dash):
                if any((c.get("ouverture") or {}).get("orientation") for c in cults.values()) else ""))
 
 
-def fait_marquant(dash, trig):
-    """Objet de l'email : l'actualité majeure, sinon un seuil franchi, sinon un plus haut ou plus bas de 3 mois, sinon le plus fort
-    mouvement de la séance (jamais une panne de source)."""
-    for test in (lambda x: x.get("type") == "actu", lambda x: ":seuil:" in x["id"], lambda x: x["id"].endswith(("bas3m", "haut3m"))):
+def fait_semaine(dash, trig):
+    """Objet de l'email du lundi : l'actualité majeure de la semaine, sinon un seuil franchi, sinon le plus fort mouvement de la
+    semaine (€/t sur 5 séances)."""
+    for test in (lambda x: x.get("type") == "actu", lambda x: ":seuil:" in x["id"]):
         x = next((x for x in trig if test(x)), None)
         if x:
             return x["titre"]
-    mv = [(abs(c["var1j"] / c["cours"]), c) for c in (dash.get("cultures") or {}).values()
-          if c.get("var1j") and c.get("cours") and not c.get("physique")]
+    mv = [(abs(c["var_sem"] / c["cours"]), c) for c in (dash.get("cultures") or {}).values() if c.get("var_sem") and c.get("cours")]
     if mv:
         c = max(mv, key=lambda t: t[0])[1]
-        return f"{c['nom'].replace(' tendre', '')} {sg(c['var1j'])} €/t à {f(c['cours'])}"
+        return f"{c['nom'].replace(' tendre', '').replace(' brassicole', '')} {sg(c['var_sem'])} €/t sur la semaine, à {f(c['cours'])}"
     return "marché calme"
+
+
+NOMS = {"ble": "blé", "escourgeon": "escourgeon", "orge_printemps": "orge de printemps", "colza": "colza", "mais": "maïs", "engrais": "azote"}
+
+
+def bilan_html(comite):
+    """Fiabilité des prévisions des lundis précédents : comptées sur les prix réels, pour juger la lecture de la semaine."""
+    b = comite.get("bilan_previsions") or {}
+    if not b.get("total"):
+        return ("<p style='color:#555;font-size:13px'>🎯 Les orientations de « la semaine qui vient » seront comparées chaque lundi aux "
+                "prix réels ; le bilan s'affichera ici. Une orientation, pas une certitude.</p>")
+    d = b.get("depuis", "")
+    der = " ; ".join(f"{NOMS.get(x['culture'], x['culture'])} {'↑' if x['orientation'] == 'haussiere' else '↓'} "
+                     f"{sg(x['var'])} €/t {'✓' if x['juste'] else '✗'}" for x in b.get("semaine") or [])
+    return (f"<p style='color:#555;font-size:13px'>🎯 Prévisions des lundis précédents : <b>{b['justes']} justes sur {b['total']}</b>"
+            f" depuis le {d[8:10]}/{d[5:7]} (la moitié, c'est le hasard ; l'azote et les « neutre » ne sont pas comptés)."
+            + (f"<br>La semaine dernière : {e(der)}." if der else "") + "</p>")
+
+
+def calendrier_html(comite, j):
+    """Rendez-vous des 7 prochains jours, d'après la dernière lecture du marché."""
+    fin = j.toordinal() + 7
+    ev = [c for c in comite.get("calendrier") or [] if j.isoformat() <= c["date"] and datetime.fromisoformat(c["date"]).toordinal() <= fin]
+    if not ev:
+        return ""
+    return ("<h3>📅 Cette semaine</h3><ul style='padding-left:18px'>"
+            + "".join(f"<li>{c['date'][8:10]}/{c['date'][5:7]} : {e(c['evenement'])}</li>" for c in ev) + "</ul>")
 
 
 ACTU_NOMS = {"ble": "blé", "orge": "orges", "colza": "colza", "mais": "maïs", "engrais": "azote"}
@@ -234,8 +262,8 @@ def main():
         if x["id"] in sent:
             continue
         m = re.search(r"\d{4}-\d{2}-\d{2}", x["id"])
-        if m and (aujourdhui() - datetime.fromisoformat(m.group(0)).date()).days > 3:
-            sent[x["id"]] = "périmé"  # alerte de plus de 3 jours jamais envoyée (Gmail absent ou en panne) : plus d'actualité
+        if m and (aujourdhui() - datetime.fromisoformat(m.group(0)).date()).days > 8:
+            sent[x["id"]] = "périmé"  # alerte d'avant le lundi précédent jamais envoyée (Gmail absent ou en panne) : plus d'actualité
             continue
         outbox.append(x)
     dash = load(OUT / "grain-signal.json", {})
@@ -249,30 +277,24 @@ def main():
                     f"<br><span style='color:#555'>{e(x.get('detail'))}</span>"
                     + (f" <a href='{e(x['url'])}' style='color:#0d6a56'>Lire</a>" if str(x.get("url", "")).startswith("http") else "")
                     + "</li>" for x in sorted(trig, key=lambda x: (x.get("type") != "actu", not x.get("grave"))))
-    alertes_h = f"<h3>⚠️ Alertes</h3><ul style='padding-left:18px'>{items}</ul>" if trig else ""
+    alertes_h = f"<h3>⚠️ Alertes de la semaine</h3><ul style='padding-left:18px'>{items}</ul>" if trig else ""
     coms = [x for x in outbox if x.get("type") == "comite" and comite.get("rapport_html")]
     for x in [x for x in outbox if x.get("type") == "comite" and not comite.get("rapport_html")]:
         sent[x["id"]] = "sans rapport"
-    for x in coms[:-1]:  # plusieurs comités en attente (envoi en échec la veille) : seul le dernier rapport part, il remplace les autres
+    for x in coms[:-1]:  # plusieurs comités en attente (envoi en échec la semaine passée) : seul le dernier rapport part
         sent[x["id"]] = "remplacé"
-    ids = [x["id"] for x in trig] + ([rid] if rid else [])
-    # un seul email par calcul : celui du comité s'il s'est réuni, sinon le rapport du matin (une fois par jour), sinon les alertes
-    # d'un calcul relancé dans la journée ; chacun emporte les alertes du calcul
-    marche = f"<h3>Le marché ce matin</h3>{table_marche(dash)}"
-    tete = fait_marquant(dash, trig)
-    if coms:
-        x = coms[-1]
-        inner = (f"{alertes_h}<p style='background:#eef2ee;padding:10px;border-radius:6px'>{e(comite.get('resume'))}</p>"
-                 f"{marche}{bloc_actu()}<hr style='margin:18px 0'>{comite['rapport_html']}{ligne_cout(comite)}")
-        mails.append(([x["id"]] + ids, f"🌾 {x['titre']} — {jour} : {tete}"[:180], wrap(x["titre"], inner + PDF_NOTE)))
-    elif rid:
-        mails.append((ids, f"🌾 Bulletin des grains — {jour} : {tete}"[:180], wrap(f"Le marché du {jour}", f"{alertes_h}{marche}{bloc_actu()}{PDF_NOTE}")))
-    elif trig:
-        # email d'alertes seules : l'objet nomme l'alerte (une panne seulement s'il n'y a qu'elle)
-        tri = sorted(trig, key=lambda x: (x.get("type") != "actu", ":seuil:" not in x["id"], not x.get("grave"), ":panne:" in x["id"] or ":retablie:" in x["id"]))
-        tete = fait_marquant(dash, trig) if any(":seuil:" in x["id"] or x.get("type") == "actu" for x in trig) else tri[0]["titre"]
-        mails.append((ids, f"🌾 Bulletin des grains — {len(trig)} alerte{'s' if len(trig) > 1 else ''} : {tete}"[:180],
-                      wrap("Alertes du jour", f"{alertes_h}{bloc_actu()}{marche}")))
+    # un seul email par semaine, le lundi : résumé de la semaine écoulée et prévisions de la semaine qui vient (lecture du comité),
+    # cours et variation sur la semaine, alertes des 7 derniers jours. Une lecture relancée à la main en semaine part aussi.
+    if coms or rid:
+        ids = [x["id"] for x in trig] + ([rid] if rid else []) + ([coms[-1]["id"]] if coms else [])
+        sem = f"{j.day} {MOIS[j.month - 1]}"
+        cours = f"<h3>📈 Les cours : dernière séance et variation sur la semaine</h3>{table_marche(dash, hebdo=True)}"
+        if coms:
+            inner = f"{alertes_h}{cours}<hr style='margin:18px 0'>{comite['rapport_html']}{bilan_html(comite)}{ligne_cout(comite)}"
+        else:  # lecture du comité absente ce lundi (API en panne) : cours, actualité et calendrier de la dernière lecture
+            inner = f"{alertes_h}{cours}{bloc_actu()}{calendrier_html(comite, j)}"
+        titre = f"Semaine du {sem}" if rid else "Lecture du marché (relancée)"
+        mails.append((ids, f"🌾 Bulletin des grains — {titre.lower() if rid else titre} : {fait_semaine(dash, trig)}"[:180], wrap(titre, inner + PDF_NOTE)))
     if os.environ.get("GS_TEST_EMAIL", "").lower() == "true" and not mails:
         from zoneinfo import ZoneInfo
 

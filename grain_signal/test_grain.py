@@ -139,6 +139,25 @@ check(dec["calendrier"] == [{"date": "2026-11-10", "evenement": "WASDE"}], "cale
 hs = comite.safe_html(rep)
 check("<script" not in hs and "javascript:" not in hs.lower(), "rapport sans script ni lien javascript")
 check('href="https://example.com/a"' in hs, "lien https conservé")
+_ds, _ = comite.parse_decision(TXT.replace('"calendrier"', '"semaine": {"ble": {"orientation": "Haussière", "raison": "ports"}, '
+                                                        '"colza": {"orientation": "vendre"}, "mais": {"orientation": "neutre"}}, "calendrier"'))
+check(_ds["semaine"] == {"ble": {"orientation": "haussiere", "raison": "ports"}, "mais": {"orientation": "neutre", "raison": None}},
+      "semaine qui vient : orientation haussière, baissière ou neutre seulement")
+_tb = Path(tempfile.mkdtemp())
+_old_cout = comite.OUT
+try:
+    comite.OUT = _tb
+    _last = {"date": "2027-01-04", "semaine": {"ble": {"orientation": "haussiere"}, "colza": {"orientation": "baissiere"},
+                                               "mais": {"orientation": "neutre"}, "engrais": {"orientation": "haussiere"}}}
+    _dk = {"cultures": {"ble": {"var_sem": 3.5}, "colza": {"var_sem": 2.0}, "mais": {"var_sem": -1.0}}}
+    _b1 = comite.bilan_previsions(_last, _dk, date(2027, 1, 11))
+    _b2 = comite.bilan_previsions(_last, _dk, date(2027, 1, 11))  # relance le même jour : pas compté deux fois
+    check(_b1 == _b2 and _b1["justes"] == 1 and _b1["total"] == 2 and _b1["depuis"] == "2027-01-04"
+          and comite.bilan_previsions({"date": "2026-12-01", "semaine": _last["semaine"]}, _dk, date(2027, 1, 11))["total"] == 2,
+          f"bilan des prévisions : juste si le prix a suivi, neutre et azote non comptés, une seule fois par semaine ({_b1})")
+finally:
+    comite.OUT = _old_cout
+    shutil.rmtree(_tb, ignore_errors=True)
 _p = (HERE / "prompt.md").read_text(encoding="utf-8")
 check("INTERDIT" in _p and '"haussier"' in _p and '"signal"' not in _p and "ordres" not in _p, "consigne de la lecture : aucun conseil demandé")
 
@@ -254,8 +273,15 @@ try:
         check("<h2>Actualité</h2>" in page and "Novorossiisk" in page and "<script>alert" not in page,
               "synthèse PDF : actualité traduite, texte échappé")
         p2 = subprocess.run([sys.executable, str(tmp / "grain_signal" / "send_alerts.py")], capture_output=True, text=True, env=env)
-        check(p2.returncode == 0 and p2.stdout.count("SIMULATION") == 1 and "Bulletin des grains — samedi 7 nov. : Actualité majeure" in p2.stdout,
-              "rapport du matin : un seul email, l'actualité majeure en objet" + (": " + p2.stdout[-400:] if p2.returncode == 0 else "")
+        _gj = tmp / "data" / "grain" / "grain-signal.json"
+        _gd = json.loads(_gj.read_text(encoding="utf-8"))
+        _gj.write_text(json.dumps({**_gd, "date": "2026-11-09"}), encoding="utf-8")  # le lundi suivant
+        p2b = subprocess.run([sys.executable, str(tmp / "grain_signal" / "send_alerts.py")], capture_output=True, text=True,
+                             env={**env, "GS_TODAY": "2026-11-09"})
+        check(p2.returncode == 0 and "rien à envoyer" in p2.stdout and p2b.returncode == 0 and p2b.stdout.count("SIMULATION") == 1
+              and "Bulletin des grains — semaine du 9 nov. : Actualité majeure" in p2b.stdout,
+              "email : rien le samedi, un seul le lundi avec les alertes de la semaine (actualité majeure en objet)"
+              + (": " + p2.stdout[-300:] + p2b.stdout[-300:] if p2.returncode == 0 else "")
               + ("" if p2.returncode == 0 else " : " + p2.stderr[-300:]))
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
@@ -556,11 +582,18 @@ _ts2 = _sa.table_marche({"cultures": {}, "engrais": {"actualite": {"sens": "bais
                                                     "france": {"uree": {"prix": 600, "var1m": 5.0, "var1m_depuis": "2026-10-19"}}}})
 check("color:#b0281f'>+5,0 % depuis le 19/10" in _ts2 and "color:#1f7a3e;white-space:nowrap'>▼ moins cher" in _ts2,
       "email : azote acheté, une hausse de prix en rouge, une baisse en vert")
-check(_sa.fait_marquant(_dash, []) == "Colza -8,25 €/t à 522,75", f"objet : plus fort mouvement de la séance ({_sa.fait_marquant(_dash, [])})")
+_dash["cultures"]["colza"]["var_sem"], _dash["cultures"]["ble"]["var_sem"] = -12.5, 3.0
+check(_sa.fait_semaine(_dash, []) == "Colza -12,50 €/t sur la semaine, à 522,75", f"objet du lundi : plus fort mouvement de la semaine ({_sa.fait_semaine(_dash, [])})")
 _tr = [{"id": "2026-11-07:panne:x", "titre": "⚠️ Source en panne"}, {"id": "2026-11-07:EBM:haut3m", "titre": "Blé : plus haut de 3 mois"},
        {"id": "2026-11-07:seuil:ble:>240", "titre": "Blé : votre seuil"}]
-check(_sa.fait_marquant(_dash, _tr) == "Blé : votre seuil" and _sa.fait_marquant(_dash, _tr[:2]) == "Blé : plus haut de 3 mois"
-      and _sa.fait_marquant(_dash, _tr[:1]).startswith("Colza"), "objet : seuil, puis extrême de 3 mois, jamais une panne de source")
+check(_sa.fait_semaine(_dash, _tr) == "Blé : votre seuil" and _sa.fait_semaine(_dash, _tr[:2]).startswith("Colza"),
+      "objet du lundi : seuil franchi, sinon le plus fort mouvement de la semaine, jamais une panne de source")
+_tw = _html.unescape(_sa.table_marche(_dash, hebdo=True))
+check("-12,50" in _tw and "sur la semaine" in _tw and "-8,25" not in _tw, "email du lundi : variation sur la semaine à la place de celle de la séance")
+_bh = _sa.bilan_html({"bilan_previsions": {"justes": 7, "total": 12, "depuis": "2027-01-04",
+                                          "semaine": [{"culture": "ble", "orientation": "haussiere", "var": 3.0, "juste": True}]}})
+check("7 justes sur 12" in _bh and "04/01" in _bh and "blé ↑ +3,00 €/t ✓" in _html.unescape(_bh) and "seront comparées" in _sa.bilan_html({}),
+      "email du lundi : bilan des prévisions précédentes sur les prix réels")
 
 # collecte des positions Euronext : une erreur réseau n'est jamais une « semaine sans rapport », mercredi de la même semaine
 _tmp2 = Path(tempfile.mkdtemp())
@@ -875,24 +908,24 @@ check(_sa.ligne_cout({"modele": "claude-sonnet-5-5", "cout_usd": 0.62, "usage": 
       and _sa.ligne_cout({"cout_usd": None, "modele": "claude-sonnet-5-5"}) == "" and _sa.ligne_cout({}) == "",
       "lecture hebdo : modèle, recherches web et coût de l'API en pied d'email (rien si le coût manque)")
 
-# rapport du matin : un par jour, du lundi au samedi, seulement sur le calcul du jour
+# rapport de la semaine : le lundi seulement, sur le calcul du jour
 _tr = Path(tempfile.mkdtemp())
 try:
     import send_alerts as _sa2  # noqa: E402
 
-    (_tr / "grain-signal.json").write_text(json.dumps({"date": "2026-11-10"}), encoding="utf-8")
+    (_tr / "grain-signal.json").write_text(json.dumps({"date": "2026-11-09"}), encoding="utf-8")
     _old_today = os.environ.get("GS_TODAY")
-    os.environ["GS_TODAY"] = "2026-11-10"
+    os.environ["GS_TODAY"] = "2026-11-09"
     _a1 = _sa2.rapport_attendu(_tr)
-    (_tr / "etat.json").write_text(json.dumps({"envoyes": {"rapport:2026-11-10": "2026-11-10T06:31:00+00:00"}}), encoding="utf-8")
+    (_tr / "etat.json").write_text(json.dumps({"envoyes": {"rapport:2026-11-09": "2026-11-09T06:31:00+00:00"}}), encoding="utf-8")
     _a2 = _sa2.rapport_attendu(_tr)
-    os.environ["GS_TODAY"] = "2026-11-11"
+    os.environ["GS_TODAY"] = "2026-11-16"
     _a3 = _sa2.rapport_attendu(_tr)  # données de la veille : calcul du jour pas encore passé
-    os.environ["GS_TODAY"] = "2026-11-15"
-    (_tr / "grain-signal.json").write_text(json.dumps({"date": "2026-11-15"}), encoding="utf-8")
-    _a4 = _sa2.rapport_attendu(_tr)  # dimanche
-    check(_a1 == "rapport:2026-11-10" and _a2 is None and _a3 is None and _a4 is None,
-          "rapport du matin : attendu une fois par jour, pas sur des données de la veille ni le dimanche")
+    os.environ["GS_TODAY"] = "2026-11-10"
+    (_tr / "grain-signal.json").write_text(json.dumps({"date": "2026-11-10"}), encoding="utf-8")
+    _a4 = _sa2.rapport_attendu(_tr)  # mardi
+    check(_a1 == "rapport:2026-11-09" and _a2 is None and _a3 is None and _a4 is None,
+          "rapport de la semaine : le lundi seulement, une fois, pas sur des données de la veille")
 finally:
     if _old_today is None:
         os.environ.pop("GS_TODAY", None)

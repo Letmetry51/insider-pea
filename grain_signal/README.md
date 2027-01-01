@@ -16,10 +16,11 @@ prix) et **Méthode** (calculs, backtests, historique, sources). L'email et la s
 
 | Quand | Quoi |
 |---|---|
-| Du lundi au samedi, vers 7 h 30 | collecte, calcul, **rapport du matin** par email avec la synthèse PDF, publication (calcul lancé à 7 h 03 par une tâche planifiée Claude ; le créneau de secours de GitHub ne recalcule rien si le rapport est déjà parti) |
+| Du lundi au samedi, vers 7 h 30 | collecte, calcul, publication de la page (calcul lancé à 7 h 03 par une tâche planifiée Claude ; le créneau de secours de GitHub ne recalcule rien si le calcul du jour est déjà publié) |
+| Le lundi, vers 7 h 30 | **le seul email de la semaine**, avec la synthèse PDF : résumé de la semaine écoulée, prévisions de la semaine qui vient (orientation par culture, comparée chaque lundi suivant aux prix réels : bilan en pied d'email), cours et variation sur la semaine, alertes des 7 derniers jours |
 | Chaque matin | **actualités traduites** : titres du jour classés par l'IA (Claude Haiku, moins d'un centime) |
-| Le lundi | **lecture du marché de la semaine** par l'API Claude (Sonnet) avec recherche web : arguments haussiers et baissiers par culture, à surveiller, calendrier. Coût en pied d'email : ≈ 0,5 à 1 $ attendu depuis le 16/11/2026, au lieu de 4 $ avec Opus (séries des graphiques résumées, données du matin relues depuis le cache de l'API) |
-| Dès qu'il se passe quelque chose | alerte dans le rapport : fait majeur dans l'actualité, seuil de prix franchi, plus haut ou plus bas de 3 mois, changement de lecture technique, source en panne |
+| Le lundi | **lecture du marché de la semaine** par l'API Claude (Sonnet) avec recherche web : résumé de la semaine, orientation de la semaine qui vient, arguments haussiers et baissiers par culture, à surveiller, calendrier. Coût en pied d'email : ≈ 0,5 à 1 $ attendu depuis le 16/11/2026, au lieu de 4 $ avec Opus (séries des graphiques résumées, données du matin relues depuis le cache de l'API) |
+| Dès qu'il se passe quelque chose | alerte sur la page, reprise dans l'email du lundi : fait majeur dans l'actualité, seuil de prix franchi, plus haut ou plus bas de 3 mois, changement de lecture technique, source en panne |
 | À la demande | onglet Actions → « Bulletin des grains » → Run workflow (cases « lecture » et « email de test ») |
 
 ## Lectures

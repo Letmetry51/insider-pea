@@ -920,10 +920,12 @@ def main():
         if sur_ble:  # pas de marché à terme : prix physique Creil, technique et repères du blé Euronext
             g = [r for r in o.get("graphique") or [] if r[1] is not None]
             e.update(cours=o.get("prix"), physique=True, date=o.get("date"),
-                     var1j=round(g[-1][1] - g[-2][1], 2) if len(g) >= 2 else None, var1m=o.get("var1m"))
+                     var1j=round(g[-1][1] - g[-2][1], 2) if len(g) >= 2 else None, var1m=o.get("var1m"),
+                     var_sem=round(g[-1][1] - g[-6][1], 2) if len(g) >= 6 else None)
         else:
             e.update(cours=ci.get("dernier_reel"), physique=False, date=ci.get("seance"),
-                     var1j=round(ser[-1] - ser[-2], 2) if len(ser) >= 2 else None, var1s=(ci.get("technique") or {}).get("var1s"))
+                     var1j=round(ser[-1] - ser[-2], 2) if len(ser) >= 2 else None, var1s=(ci.get("technique") or {}).get("var1s"),
+                     var_sem=round(ser[-1] - ser[-6], 2) if len(ser) >= 6 else None)  # €/t sur 5 séances (email du lundi)
         lec = dict(ci.get("lecture") or {}) or None
         if lec and sur_ble:  # niveaux du blé ramenés au niveau de l'orge (écart physique − blé du jour)
             gap = o.get("ecart_ble")
