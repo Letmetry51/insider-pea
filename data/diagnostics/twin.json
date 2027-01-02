@@ -1,0 +1,85 @@
+{
+ "date": "2027-01-01",
+ "at": "2027-01-01T18:57:51+00:00",
+ "engineAt": "2027-01-01T18:57:32.964Z",
+ "rows": 1679,
+ "catalogue": 3711,
+ "diffs": 0,
+ "byField": {},
+ "byLabel": {},
+ "examples": [],
+ "selection": {
+  "same": true,
+  "engine": [
+   "Zaptec ASA",
+   "H. Lundbeck A/S",
+   "Clas Ohlson AB (publ)",
+   "Storytel AB (publ)",
+   "Bonesupport Holding AB (publ)"
+  ],
+  "twin": [
+   "Zaptec ASA",
+   "H. Lundbeck A/S",
+   "Clas Ohlson AB (publ)",
+   "Storytel AB (publ)",
+   "Bonesupport Holding AB (publ)"
+  ]
+ },
+ "pick10": {
+  "same": true,
+  "engine": [
+   "Zaptec ASA",
+   "H. Lundbeck A/S",
+   "Clas Ohlson AB (publ)",
+   "Storytel AB (publ)",
+   "Bonesupport Holding AB (publ)",
+   "Subsea 7 S.A.",
+   "Frontline plc",
+   "Wallenius Wilhelmsen ASA",
+   "Lotus Bakeries NV",
+   "JCDecaux SE"
+  ],
+  "twin": [
+   "Zaptec ASA",
+   "H. Lundbeck A/S",
+   "Clas Ohlson AB (publ)",
+   "Storytel AB (publ)",
+   "Bonesupport Holding AB (publ)",
+   "Subsea 7 S.A.",
+   "Frontline plc",
+   "Wallenius Wilhelmsen ASA",
+   "Lotus Bakeries NV",
+   "JCDecaux SE"
+  ]
+ },
+ "value10": {
+  "same": true,
+  "engine": [
+   "Clariane SE",
+   "CA Immobilien Anlagen AG",
+   "Husqvarna AB (publ)",
+   "Dürr Aktiengesellschaft",
+   "Drägerwerk AG & Co. KGaA",
+   "Byggmax Group AB (publ)",
+   "Sveafastigheter AB (publ)",
+   "Vicat S.A.",
+   "Telecom Italia S.p.A.",
+   "EDP Renewables, S.A."
+  ],
+  "twin": [
+   "Clariane SE",
+   "CA Immobilien Anlagen AG",
+   "Husqvarna AB (publ)",
+   "Dürr Aktiengesellschaft",
+   "Drägerwerk AG & Co. KGaA",
+   "Byggmax Group AB (publ)",
+   "Sveafastigheter AB (publ)",
+   "Vicat S.A.",
+   "Telecom Italia S.p.A.",
+   "EDP Renewables, S.A."
+  ]
+ },
+ "gaps": [],
+ "error": null,
+ "seconds": 1.5
+}

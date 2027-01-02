@@ -1,0 +1,41 @@
+{
+ "status": 200,
+ "contentType": null,
+ "bytes": 690561,
+ "encoding": "cp1252",
+ "head": "\"Transaction\";\"Issuing institution\";\"Notifiable\";\"NotifiableLastName\"\r\n\"2026-12-31 00:00:00\";\"argenx SE\";\"Piret-Gerard S.\";\"Piret-Gerard\"\r\n\"2026-12-30 00:00:00\";\"MotorK PLC\";\"Marlia M.\";\"Marlia\"\r\n\"2026-12-30 00:00:00\";\"Icecat N.V.\";\"Icecat International B.V.\";\"\"\r\n\"2026-12-29 00:00:00\";\"Coca-Cola Europacific Partners plc\";\"Galvin J.\";\"Galvin\"\r\n\"2026-12-29 00:00:00\";\"Refuels N.V.\";\"Gowrie-Smith B.J.\";\"Gowrie-Smith\"\r\n\"2026-12-28 00:00:00\";\"The Kingfish Company N.V.\";\"Eyrir Blue Farms ehf.\";\"\"\r\n\"2026-12-28 00:00:00\";\"MotorK PLC\";\"Toren R.\";\"Toren\"\r\n\"2026-12-24 00:00:00\";\"ASR Nederland N.V.\";\"Dekke",
+ "rawStart": "225472616e73616374696f6e223b2249737375696e672069",
+ "delimiter": ";",
+ "headers": [
+  "Transaction",
+  "Issuing institution",
+  "Notifiable",
+  "NotifiableLastName"
+ ],
+ "sampleRows": [
+  [
+   "2026-12-31 00:00:00",
+   "argenx SE",
+   "Piret-Gerard S.",
+   "Piret-Gerard"
+  ],
+  [
+   "2026-12-30 00:00:00",
+   "MotorK PLC",
+   "Marlia M.",
+   "Marlia"
+  ],
+  [
+   "2026-12-30 00:00:00",
+   "Icecat N.V.",
+   "Icecat International B.V.",
+   ""
+  ]
+ ],
+ "rowCount": 9782,
+ "columnMap": {
+  "issuer": "Issuing institution"
+ },
+ "xmlSample": "<register name=\"transacties-leidinggevenden-mar19-\"><vermelding><meldingid>20261231EB251A83-CF35-4F7D-8BF0-D2C4463211BE</meldingid><transactiedatum>12/31/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>argenx SE</uitgevendeinstelling><meldingsplichtige>Piret-Gerard S.</meldingsplichtige><meldingsplichtigeachternaam>Piret-Gerard</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>Chief Commercialization Officer</functie><lei>7245009C5FZE6G9ODQ71</lei><vermelding>argenx SE - Piret-Gerard S. - </vermelding></vermelding><vermelding><meldingid>202612307C5303EE-5549-4295-A1FB-188541E8CD3A</meldingid><transactiedatum>12/30/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>MotorK PLC</uitgevendeinstelling><meldingsplichtige>Marlia M.</meldingsplichtige><meldingsplichtigeachternaam>Marlia</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>Executive Director (President &amp; Co-Founder)</functie><lei>984500E0A1C4DLBA3878</lei><vermelding>MotorK PLC - Marlia M. - </vermelding></vermelding><vermelding><meldingid>202612309DDE5ADE-7D83-4A20-B1EA-21CA9CED189B</meldingid><transactiedatum>12/30/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>Icecat N.V.</uitgevendeinstelling><meldingsplichtige>Icecat International B.V.</meldingsplichtige><meldingsplichtigeachternaam></meldingsplichtigeachternaam><nauwgelieerdaan>Hoogeveen M.</nauwgelieerdaan><functie>CEO</functie><lei>724500UAZVRRFXOASX35</lei><vermelding>Icecat N.V. - Icecat International B.V. - Hoogeveen M.</vermelding></vermelding><vermelding><meldingid>20261229C4692B42-1325-4246-A6BA-E8BDAECFCDB4</meldingid><transactiedatum>12/29/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>Coca-Cola Europacific Partners plc</uitgevendeinstelling><meldingsplichtige>Galvin J.</meldingsplichtige><meldingsplichtigeachternaam>Galvin</meldingsplichtigeachternaam><nauwgelieerdaan></nauwgelieerdaan><functie>General Manager, Germany Business Unit</functie><lei>549300LTH67W4GWMRF57</lei><vermelding>Coca-Cola Europacific Partners plc - Galvin J. - </vermelding></vermelding><vermelding><meldingid>20261229C91E1AE4-479F-4E60-A230-C16DD721E879</meldingid><transactiedatum>12/29/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>Refuels N.V.</uitgevendeinstelling><meldingsplichtige>Gowrie-Smith B.J.</meldingsplichtige><meldingsplichtigeachternaam>Gowrie-Smith</meldingsplichtigeachternaam><nauwgelieerdaan>Gowrie-Smith B.J.</nauwgelieerdaan><functie>CFO</functie><lei>636700DW8P234UXFM919</lei><vermelding>Refuels N.V. - Gowrie-Smith B.J. - Gowrie-Smith B.J.</vermelding></vermelding><vermelding><meldingid>202612285A819F63-9221-4AB2-9A27-8829480912DD</meldingid><transactiedatum>12/28/2026 12:00:00 AM</transactiedatum><uitgevendeinstelling>The Kingfish Company N.V.</uitgevendeinstelling><meldingsplichtige>Eyrir Blue Farms ehf.</meldingsplichtige><meldingsplichtigeachternaam></meldingsplichtigeachternaam><nauwgelieerdaan>Thordarson A.O.</nauwgelieerdaan><functie>Superv",
+ "at": "2027-01-01T18:16:34.215167+00:00"
+}

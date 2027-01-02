@@ -1,0 +1,79 @@
+{
+ "month": "2027-01",
+ "version": 0,
+ "weights": {},
+ "log": [],
+ "stats": [
+  {
+   "feature": "discountBig",
+   "label": "Décote ≥ 40 %",
+   "nWith": 27,
+   "nWithout": 136,
+   "meanWith": -1.267006568182813,
+   "meanWithout": 2.801843594075205,
+   "t": -0.8460786803431418,
+   "action": "pas assez de cas (27 / 60 requis)"
+  },
+  {
+   "feature": "discountMedium",
+   "label": "Décote 25 à 40 %",
+   "nWith": 43,
+   "nWithout": 120,
+   "meanWith": 2.5215558254199517,
+   "meanWithout": 1.9867887580019503,
+   "t": 0.19855241937286158,
+   "action": "pas assez de cas (43 / 60 requis)"
+  },
+  {
+   "feature": "panic",
+   "label": "Achat dans la panique",
+   "nWith": 41,
+   "nWithout": 122,
+   "meanWith": 3.0537861879348163,
+   "meanWithout": 1.8166911290816763,
+   "t": 0.3981557185440529,
+   "action": "pas assez de cas (41 / 60 requis)"
+  },
+  {
+   "feature": "ceo",
+   "label": "Achat du DG ou du DAF",
+   "nWith": 71,
+   "nWithout": 109,
+   "meanWith": 2.5297124583216632,
+   "meanWithout": -0.224571456948434,
+   "t": 0.9725984682285184,
+   "action": "écart non significatif"
+  },
+  {
+   "feature": "cluster",
+   "label": "Cluster de dirigeants",
+   "nWith": 5,
+   "nWithout": 175,
+   "meanWith": 3.6790575996470176,
+   "meanWithout": 0.7813486156298494,
+   "t": 0.3461492826297001,
+   "action": "pas assez de cas (5 / 60 requis)"
+  },
+  {
+   "feature": "trend",
+   "label": "Tendance de fond haussière (MM50 > MM200)",
+   "nWith": 75,
+   "nWithout": 102,
+   "meanWith": 3.9303689613585364,
+   "meanWithout": -1.2079192962889742,
+   "t": 1.8006178191338142,
+   "action": "écart non significatif"
+  },
+  {
+   "feature": "relStrong",
+   "label": "Plus fort que le marché sur 6 mois",
+   "nWith": 44,
+   "nWithout": 133,
+   "meanWith": 2.470359752631492,
+   "meanWithout": 0.4727374042453323,
+   "t": 0.5051634540909898,
+   "action": "pas assez de cas (44 / 60 requis)"
+  }
+ ],
+ "updatedAt": "2027-01-01T18:57:47.454Z"
+}
