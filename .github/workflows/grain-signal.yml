@@ -1,13 +1,14 @@
 # Bulletin des grains : céréales (blé, escourgeon, orge de printemps, colza, maïs) et engrais azotés.
-# Chaque matin du lundi au samedi (séance de la veille) : collecte, calcul, actualités traduites, lecture du marché de la semaine
-# (le lundi, si le secret ANTHROPIC_API_KEY existe), rapport par email, publication sur la branche site (page grain-signal.html).
+# Chaque matin du lundi au samedi (séance de la veille) : collecte, calcul, actualités traduites, publication sur la branche site
+# (page grain-signal.html). Le lundi seulement : lecture du marché de la semaine (si le secret ANTHROPIC_API_KEY existe) et le
+# seul email de la semaine (résumé de la semaine écoulée, prévisions de la semaine qui vient, alertes des 7 derniers jours).
 # L'outil décrit le marché (cours, technique, actualité) ; il ne donne aucun conseil de vente ou d'achat.
 name: Bulletin des grains (céréales et engrais)
 
 on:
   schedule:
-    # Le calcul est lancé à 7h03 (heure de Paris) par une tâche planifiée Claude « Bulletin des grains : démarrage du matin » : le rapport du
-    # matin part vers 7h30, avant l'ouverture des grains sur Euronext (10h45). Ce créneau GitHub (6h47 UTC) n'est qu'un filet de
+    # Le calcul est lancé à 7h03 (heure de Paris) par une tâche planifiée Claude « Bulletin des grains : démarrage du matin » : l'email du
+    # lundi part vers 7h30, avant l'ouverture des grains sur Euronext (10h45). Ce créneau GitHub (6h47 UTC) n'est qu'un filet de
     # sécurité : ses tâches planifiées partent souvent avec des heures de retard (8h30 le 9/11/2026).
     # Lundi à vendredi seulement : pas de calcul le week-end (économie de crédits).
     - cron: '47 6 * * 1-5'
@@ -38,7 +39,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # créneau de secours de GitHub (souvent parti avec des heures de retard) : rien à faire si le rapport du jour est déjà parti
+  # créneau de secours de GitHub (souvent parti avec des heures de retard) : rien à faire si le calcul du jour est déjà publié
   # (lancé à 7 h 03 par la tâche planifiée) ; évite un second calcul complet et un second passage payant par l'API Claude
   garde:
     if: github.event_name == 'schedule'
@@ -52,11 +53,11 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           jour=$(TZ=Europe/Paris date +%F)
-          if curl -fsS --max-time 30 "https://raw.githubusercontent.com/$REPO/site/data/grain/etat.json" \
-             | python3 -c "import json, sys; e = json.load(sys.stdin); sys.exit(0 if 'rapport:$jour' in (e.get('envoyes') or {}) else 1)"; then
-            echo "fait=1" >> "$GITHUB_OUTPUT"; echo "Rapport du $jour déjà parti : créneau de secours inutile"
+          if curl -fsS --max-time 60 "https://raw.githubusercontent.com/$REPO/site/data/grain/grain-signal.json" \
+             | python3 -c "import json, sys; d = json.load(sys.stdin); sys.exit(0 if str(d.get('date')) == '$jour' else 1)"; then
+            echo "fait=1" >> "$GITHUB_OUTPUT"; echo "Calcul du $jour déjà publié : créneau de secours inutile"
           else
-            echo "fait=0" >> "$GITHUB_OUTPUT"; echo "Rapport du $jour pas encore parti : calcul de secours"
+            echo "fait=0" >> "$GITHUB_OUTPUT"; echo "Calcul du $jour pas encore publié : calcul de secours"
           fi
 
   grain:

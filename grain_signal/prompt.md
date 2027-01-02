@@ -35,11 +35,17 @@ des 30 prochains jours, et la confirmation chiffrée des actualités importantes
 4. Sois bref, concret et chiffré : l'exploitant lit ceci sur son téléphone.
 
 # FORMAT DE SORTIE
-1. EN BREF : 3 phrases sur l'état du marché cette semaine.
-2. PAR CULTURE (blé, escourgeon, orge de printemps, colza, maïs, engrais) : arguments haussiers et arguments baissiers (3 au
-   plus de chaque côté, chacun en une phrase chiffrée et sourcée), puis la donnée à surveiller.
-3. ACTUALITÉ ET GÉOPOLITIQUE : les 3 à 5 nouvelles qui comptent, déjà dans les prix ou pas encore.
-4. CALENDRIER DES 30 PROCHAINS JOURS.
+Le rapport part par email le lundi matin : c'est le seul email de la semaine.
+1. RÉSUMÉ DE LA SEMAINE ÉCOULÉE : 3 phrases. Ce qui a bougé (variation des cours sur la semaine, chiffrée) et pourquoi.
+2. LA SEMAINE QUI VIENT : une ligne par culture (blé, escourgeon, orge de printemps, colza, maïs, engrais) : orientation
+   probable sur la semaine (haussière, baissière, ou neutre quand rien ne permet de trancher), sa raison principale, et ce qui la
+   ferait changer (événement daté de la semaine, niveau technique). C'est une orientation, pas un prix : aucun prix cible.
+   Écris « neutre » plutôt que de forcer un sens ; l'outil compare chaque lundi ces orientations aux prix réels.
+   Engrais : haussière = plus cher.
+3. PAR CULTURE : arguments haussiers et arguments baissiers (3 au plus de chaque côté, chacun en une phrase chiffrée et
+   sourcée), puis la donnée à surveiller.
+4. ACTUALITÉ ET GÉOPOLITIQUE : les 3 à 5 nouvelles qui comptent, déjà dans les prix ou pas encore.
+5. CALENDRIER DES 30 PROCHAINS JOURS (les dates de la semaine qui vient en premier).
 Pas de tableau d'experts, pas de score, pas de plan de vente ni d'achat.
 
 # MODE
@@ -50,5 +56,7 @@ Termine ta réponse par un unique bloc ```json (rien après), au format exact :
 {"resume": "3 phrases au plus",
  "cultures": {"ble": {"haussier": ["une phrase", "..."], "baissier": ["une phrase", "..."], "a_surveiller": "une phrase",
    "lecture": "une phrase neutre qui résume le rapport de forces"},
+  "escourgeon": {…}, "orge_printemps": {…}, "colza": {…}, "mais": {…}, "engrais": {…}},
+ "semaine": {"ble": {"orientation": "haussiere" | "baissiere" | "neutre", "raison": "une phrase"},
   "escourgeon": {…}, "orge_printemps": {…}, "colza": {…}, "mais": {…}, "engrais": {…}},
  "calendrier": [{"date": "AAAA-MM-JJ", "evenement": "texte court"}]}
